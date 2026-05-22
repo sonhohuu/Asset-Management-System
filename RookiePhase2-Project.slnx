@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/Application/">
+    <Project Path="src/Application/RookiePhase2.Repositories/RookiePhase2.Repositories.csproj" />
+    <Project Path="src/Application/RookiePhase2.Services/RookiePhase2.Services.csproj" />
+  </Folder>
+  <Folder Name="/src/Domain/">
+    <Project Path="src/Domain/RookiePhase2.Contracts/RookiePhase2.Contracts.csproj" />
+    <Project Path="src/Domain/RookiePhase2.Domain/RookiePhase2.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/Presenter/">
+    <Project Path="src/Presenter/RookiePhase2.API/RookiePhase2.API.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RookiePhase2.ControllerTests/RookiePhase2.ControllerTests.csproj" />
+    <Project Path="tests/RookiePhase2.RepositoryTests/RookiePhase2.RepositoryTests.csproj" />
+    <Project Path="tests/RookiePhase2.ServiceTests/RookiePhase2.ServiceTests.csproj" />
+  </Folder>
+</Solution>
