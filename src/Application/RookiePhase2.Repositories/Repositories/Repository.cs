@@ -1,8 +1,3 @@
-using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
-using RookiePhase2.Domain.Repositories;
-using RookiePhase2.Repositories.Persistence;
-
 namespace RookiePhase2.Repositories.Repositories;
 
 public class Repository<TEntity>(AppDbContext context) : IRepository<TEntity> where TEntity : class

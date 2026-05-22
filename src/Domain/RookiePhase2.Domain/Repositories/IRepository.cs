@@ -1,5 +1,3 @@
-using System.Linq.Expressions;
-
 namespace RookiePhase2.Domain.Repositories;
 
 public interface IRepository<TEntity> where TEntity : class

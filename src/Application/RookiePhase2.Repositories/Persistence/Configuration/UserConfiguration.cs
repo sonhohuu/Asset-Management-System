@@ -1,8 +1,3 @@
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using RookiePhase2.Domain.Entities;
-using RookiePhase2.Domain.Enums;
-
 namespace RookiePhase2.Repositories.Persistence.Configuration;
 
 public class UserConfiguration : IEntityTypeConfiguration<User>
