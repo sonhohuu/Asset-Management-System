@@ -6,7 +6,6 @@ using RookiePhase2.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGenWithAuth();
 builder.Services
@@ -16,15 +15,13 @@ builder.Services
 builder.Services.AddControllers();
 
 var app = builder.Build();
+// Configure Global Exception Handler
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.UseSwaggerWithUi();
-}
 app.MapOpenApi();
 app.UseSwaggerWithUi();
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
