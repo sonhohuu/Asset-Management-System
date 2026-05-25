@@ -1,11 +1,5 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using RookiePhase2.Domain.Abstraction;
-using RookiePhase2.Domain.Repositories;
-using RookiePhase2.Repositories.Persistence;
-using RookiePhase2.Repositories.Repositories;
-using RookiePhase2.Repositories.Utils;
 
 namespace RookiePhase2.Repositories;
 

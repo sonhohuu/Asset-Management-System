@@ -1,6 +1,12 @@
 namespace RookiePhase2.Domain.Abstraction;
 
-public abstract class Entity
+public class Entity : IEntity
 {
-    public Guid Id { get; set; }
+    [Key] public Guid Id { get; set; }
+
+}
+
+public interface IEntity
+{
+    [Key] public Guid Id { get; set; }
 }

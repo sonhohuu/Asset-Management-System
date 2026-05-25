@@ -1,0 +1,12 @@
+﻿global using RookiePhase2.Domain.Entities;
+global using Microsoft.Extensions.Configuration;
+global using Microsoft.Extensions.DependencyInjection;
+global using RookiePhase2.Services.Abstraction.Services;
+global using RookiePhase2.Services.Abstraction.Validation;
+global using RookiePhase2.Services.Services;
+global using RookiePhase2.Services.Validators;
+global using RookiePhase2.Services.Common.Constants;
+global using System.ComponentModel.DataAnnotations;
+global using RookiePhase2.Domain.Repositories;
+global using FluentValidation;
+global using RookiePhase2.Repositories.Interface;

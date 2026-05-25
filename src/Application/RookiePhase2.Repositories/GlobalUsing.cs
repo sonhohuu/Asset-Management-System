@@ -1,0 +1,10 @@
+﻿global using Microsoft.EntityFrameworkCore;
+global using Microsoft.EntityFrameworkCore.Metadata.Builders;
+global using RookiePhase2.Domain.Entities;
+global using RookiePhase2.Domain.Enums;
+global using RookiePhase2.Domain.Abstraction;
+global using RookiePhase2.Repositories.Persistence;
+global using RookiePhase2.Repositories.Repositories;
+global using RookiePhase2.Repositories.Utils;
+global using RookiePhase2.Domain.Repositories;
+global using RookiePhase2.Repositories.Interface;
