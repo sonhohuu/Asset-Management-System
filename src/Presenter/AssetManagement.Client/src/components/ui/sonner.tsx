@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "light" } = useTheme();
+  const { theme = "system" } = useTheme();
 
   return (
     <Sonner

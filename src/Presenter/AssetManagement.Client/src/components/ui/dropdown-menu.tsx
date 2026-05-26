@@ -159,12 +159,14 @@ function DropdownMenuSubContent({
 
 function DropdownMenuCheckboxItem({
   className,
+  indicatorClassName,
   children,
   checked,
   inset,
   ...props
 }: MenuPrimitive.CheckboxItem.Props & {
   inset?: boolean;
+  indicatorClassName?: string;
 }) {
   return (
     <MenuPrimitive.CheckboxItem
@@ -178,8 +180,11 @@ function DropdownMenuCheckboxItem({
       {...props}
     >
       <span
-        className="pointer-events-none absolute right-2 flex items-center justify-center"
         data-slot="dropdown-menu-checkbox-item-indicator"
+        className={cn(
+          "pointer-events-none absolute right-2 flex items-center justify-center",
+          indicatorClassName,
+        )}
       >
         <MenuPrimitive.CheckboxItemIndicator>
           <CheckIcon />
