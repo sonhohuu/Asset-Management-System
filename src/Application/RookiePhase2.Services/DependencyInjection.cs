@@ -1,4 +1,6 @@
+using RookiePhase2.Services.Abstraction.Providers;
 using RookiePhase2.Services.Common.Options;
+using RookiePhase2.Services.Providers;
 
 
 namespace RookiePhase2.Services;
@@ -9,6 +11,7 @@ public static class DependencyInjection
         => services
             .AddJwtOptions(configuration)
             .AddValidatorService()
+            .AddProviders()
             .AddServices();
 
     public static IServiceCollection AddServices(this IServiceCollection services)
@@ -17,6 +20,12 @@ public static class DependencyInjection
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IDateTimeService, DateTimeService>();
+        return services;
+    }
+
+    private static IServiceCollection AddProviders(this IServiceCollection services)
+    {
+        services.AddScoped<IRefreshTokenProvider, RefreshTokenProvider>();
         return services;
     }
 

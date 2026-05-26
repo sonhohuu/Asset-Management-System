@@ -12,6 +12,7 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
         return await context.Users
                 .Select(item => new User()
                 {
+                    Id = item.Id,
                     Username = item.Username,
                     FirstName = item.FirstName,
                     LastName = item.LastName,

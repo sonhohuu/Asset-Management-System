@@ -15,5 +15,14 @@ public class AuthenticationController(
     {
         return Ok(await authenticationService.LoginAsync(request));
     }
+
+    [HttpPost("refresh-token")]
+    public async Task<IActionResult> RefreshToken([FromBody] string refreshToken)
+    {
+        var result = await authenticationService.RefreshToken(refreshToken);
+        if (result.ErrorCode == Services.Common.Constants.ErrorCodes.UNAUTHORIZED)
+            return Unauthorized();
+        else return Ok(result);
+    }
 }
 

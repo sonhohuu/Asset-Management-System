@@ -6,13 +6,14 @@ namespace RookiePhase2.Repositories.Persistence;
 public class AppDbContext : DbContext
 {
     public AppDbContext() { }
-    public AppDbContext(DbContextOptions<AppDbContext> options, ILogger<AppDbContext> logger) : base(options) 
-    { 
+    public AppDbContext(DbContextOptions<AppDbContext> options, ILogger<AppDbContext> logger) : base(options)
+    {
         _logger = logger;
     }
 
     #region DbSets
     public virtual DbSet<User> Users { get; set; }
+    public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
     #endregion
 
     private readonly ILogger<AppDbContext> _logger;

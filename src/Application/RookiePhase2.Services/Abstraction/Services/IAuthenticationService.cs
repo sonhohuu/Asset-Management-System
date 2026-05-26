@@ -7,4 +7,5 @@ namespace RookiePhase2.Services.Abstraction.Services;
 public interface IAuthenticationService
 {
     public Task<TResult<SignInResponse>> LoginAsync(SignInRequest request);
+    public Task<TResult<SignInResponse>> RefreshToken(string refreshToken);
 }

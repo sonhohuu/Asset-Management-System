@@ -13,4 +13,6 @@ public class User : DeletionAudited
     public Role Role { get; set; }
     public Location Location { get; set; }
     public bool HasChangedPasswordFirstTime { get; set; }
+
+    public virtual ICollection<RefreshToken> RefreshTokens { get; set; }
 }
