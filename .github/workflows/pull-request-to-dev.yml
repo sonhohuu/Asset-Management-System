@@ -5,6 +5,11 @@ on:
     branches:
       - dev
 
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
 jobs:
   ci-after-pulling-request:
     if: startsWith(github.head_ref, 'feature/')
