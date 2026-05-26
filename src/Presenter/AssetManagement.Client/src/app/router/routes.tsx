@@ -1,76 +1,107 @@
 import type { ReactNode } from "react";
 
-import { HomePage } from "@/pages/HomePage";
-import { LoginPage } from "@/pages/LoginPage";
+import { HomePage } from "@/features/home/HomePage";
+import { LoginPage } from "@/features/auth/LoginPage";
+import { ManageUserPage } from "@/features/users/ManageUserPage";
+import { ManageAssetPage } from "@/features/assets/ManageAssetPage";
+import { ManageAssignmentPage } from "@/features/assignments/ManageAssignmentPage";
+import { RequestForReturningPage } from "@/features/returning-requests/RequestForReturningPage";
+import { ReportPage } from "@/features/report/ReportPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 
 export type UserRole = "admin" | "staff";
 
 export type AppRoute = {
   path: string;
   label: string;
+  title: string;
   element: ReactNode;
   allowedRoles?: UserRole[];
   showInSidebar?: boolean;
 };
 
-function PlaceholderPage({ title }: Readonly<{ title: string }>) {
-  return <h2 className="text-xl font-bold text-primary">{title}</h2>;
-}
+export type PublicRoute = {
+  path: string;
+  label: string;
+  title: string;
+  element: ReactNode;
+};
 
 export const publicRoutes = {
   login: {
     path: "/login",
     label: "Login",
+    title: "Login",
     element: <LoginPage />,
   },
+
+  test: {
+    path: "/test",
+    label: "Components Demo",
+    title: "Components Demo",
+    element: <ComponentsDemoPage />,
+  },
+
   notFound: {
     path: "*",
     label: "Not Found",
+    title: "Not Found",
     element: <NotFoundPage />,
   },
-};
+} satisfies Record<string, PublicRoute>;
 
 export const appRoutes: AppRoute[] = [
   {
     path: "/",
     label: "Home",
+    title: "Home",
     element: <HomePage />,
     allowedRoles: ["admin", "staff"],
     showInSidebar: true,
   },
+
   {
     path: "/users",
     label: "Manage User",
-    element: <PlaceholderPage title="User List" />,
+    title: "Manage User",
+    element: <ManageUserPage />,
     allowedRoles: ["admin"],
     showInSidebar: true,
   },
+
   {
     path: "/assets",
     label: "Manage Asset",
-    element: <PlaceholderPage title="Asset List" />,
+    title: "Manage Asset",
+    element: <ManageAssetPage />,
     allowedRoles: ["admin"],
     showInSidebar: true,
   },
+
   {
     path: "/assignments",
     label: "Manage Assignment",
-    element: <PlaceholderPage title="Assignment List" />,
+    title: "Manage Assignment",
+    element: <ManageAssignmentPage />,
     allowedRoles: ["admin"],
     showInSidebar: true,
   },
+
   {
     path: "/returning-requests",
     label: "Request for Returning",
-    element: <PlaceholderPage title="Request List" />,
+    title: "Request for Returning",
+    element: <RequestForReturningPage />,
     allowedRoles: ["admin"],
     showInSidebar: true,
   },
+
   {
     path: "/reports",
     label: "Report",
-    element: <PlaceholderPage title="Report" />,
+    title: "Report",
+    element: <ReportPage />,
     allowedRoles: ["admin"],
     showInSidebar: true,
   },
