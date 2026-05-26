@@ -5,6 +5,7 @@ public class User : DeletionAudited
     public string StaffCode { get; set; } = null!;
     public string FirstName { get; set; } = null!;
     public string LastName { get; set; } = null!;
+    public Gender Gender { get; set; }
     public string Username { get; set; } = null!;
     public string PasswordHashed { get; set; } = null!;
     public DateTime DateOfBirth { get; set; }

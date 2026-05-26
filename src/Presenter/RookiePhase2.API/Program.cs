@@ -1,6 +1,7 @@
 using RookiePhase2.API;
 using RookiePhase2.API.Extensions;
 using RookiePhase2.Repositories;
+using RookiePhase2.Repositories.Persistence.Data;
 using RookiePhase2.Services;
 
 var builder = WebApplication.CreateBuilder(args);

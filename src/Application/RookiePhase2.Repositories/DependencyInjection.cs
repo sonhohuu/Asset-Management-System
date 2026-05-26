@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using RookiePhase2.Repositories.Persistence.Data;
 
 namespace RookiePhase2.Repositories;
 
@@ -10,7 +11,8 @@ public static class DependencyInjection
         => services
             .AddRepositories()
             .AddPersistence(configuration)
-            .AddUtils();
+            .AddUtils()
+            .AddSeeding();
 
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
@@ -30,6 +32,12 @@ public static class DependencyInjection
     public static IServiceCollection AddUtils(this IServiceCollection services)
     {
         services.AddScoped<IPasswordHasher, PasswordHasher>();
+        return services;
+    }
+
+    public static IServiceCollection AddSeeding(this IServiceCollection services)
+    {
+        services.AddScoped<DataSeeding>();
         return services;
     }
 }
