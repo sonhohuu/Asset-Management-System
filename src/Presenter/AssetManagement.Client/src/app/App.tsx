@@ -16,6 +16,11 @@ function App() {
             element={publicRoutes.login.element}
           />
 
+          <Route
+            path={publicRoutes.test.path}
+            element={publicRoutes.test.element}
+          />
+
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               {appRoutes.map((route) => (

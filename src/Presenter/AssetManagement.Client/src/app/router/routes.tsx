@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { HomePage } from "@/pages/HomePage";
 import { LoginPage } from "@/pages/LoginPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
+import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 
 export type UserRole = "admin" | "staff";
 
@@ -23,6 +24,11 @@ export const publicRoutes = {
     path: "/login",
     label: "Login",
     element: <LoginPage />,
+  },
+  test: {
+    path: "/test",
+    label: "Test",
+    element: <ComponentsDemoPage />,
   },
   notFound: {
     path: "*",
