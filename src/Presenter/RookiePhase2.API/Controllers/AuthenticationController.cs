@@ -1,8 +1,4 @@
-using Asp.Versioning;
-using Microsoft.AspNetCore.Mvc;
 using RookiePhase2.Contracts.Requests;
-using RookiePhase2.Services.Abstraction.Services;
-using RookiePhase2.Services.Common.Models;
 
 namespace RookiePhase2.API.Controllers;
 

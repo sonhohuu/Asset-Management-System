@@ -27,4 +27,10 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
     {
         return await context.Users.ToListAsync();
     }
+
+    public async Task<User> GetUserById(Guid id)
+    {
+        var user = await context.Users.FindAsync(id);
+        return user;
+    }
 }
