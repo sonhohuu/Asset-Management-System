@@ -11,5 +11,5 @@ public class User : DeletionAudited
     public DateTime JoinedDate { get; set; }
     public Role Role { get; set; }
     public Location Location { get; set; }
-    public bool HasChangedPasswordFirstName { get; set; }
+    public bool HasChangedPasswordFirstTime { get; set; }
 }

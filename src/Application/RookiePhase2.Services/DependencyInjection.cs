@@ -1,21 +1,33 @@
+using RookiePhase2.Services.Common.Options;
+
+
 namespace RookiePhase2.Services;
 
 public static class DependencyInjection
 {
     public static IServiceCollection AddServicesLayer(this IServiceCollection services, IConfiguration configuration)
         => services
+            .AddJwtOptions(configuration)
             .AddValidatorService()
             .AddServices();
 
     public static IServiceCollection AddServices(this IServiceCollection services)
     {
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IJwtService, JwtService>();
         return services;
     }
 
     public static IServiceCollection AddValidatorService(this IServiceCollection services)
     {
         services.AddScoped<IValidatorService, ValidatorService>();
+        return services;
+    }
+    public static IServiceCollection AddJwtOptions(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<JwtOptions>(
+            configuration.GetSection(JwtOptions.SectionName));
+
         return services;
     }
 }
