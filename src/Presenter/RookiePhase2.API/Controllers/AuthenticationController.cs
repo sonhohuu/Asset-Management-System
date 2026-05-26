@@ -1,4 +1,4 @@
-using RookiePhase2.Contracts.Requests;
+using RookiePhase2.Contracts.Requests.Authentication;
 
 namespace RookiePhase2.API.Controllers;
 
@@ -10,12 +10,6 @@ public class AuthenticationController(
     IAuthenticationService authenticationService
 ) : ControllerBase
 {
-    [HttpGet]
-    public async Task<IActionResult> Get()
-    {
-        return Ok("Hello World");
-    }
-
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromBody] SignInRequest request)
     {

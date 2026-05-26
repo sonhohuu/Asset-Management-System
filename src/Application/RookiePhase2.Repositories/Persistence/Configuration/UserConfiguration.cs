@@ -21,9 +21,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasMaxLength(50);
         builder.Property(entity => entity.PasswordHashed)
             .IsRequired();
-
-        builder.Property(entity => entity.Role)
-            .HasDefaultValue(Role.Staff);
         builder
             .HasIndex(entity => entity.Username);
         builder

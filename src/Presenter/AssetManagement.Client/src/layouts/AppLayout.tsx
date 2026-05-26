@@ -20,7 +20,7 @@ export function AppLayout() {
   return (
     <div className="min-h-screen bg-background">
       <AppHeader
-        title={currentRoute?.label ?? "Asset Management"}
+        title={currentRoute?.label ?? "Online Asset Management"}
         username={fakeUser.username}
       />
 

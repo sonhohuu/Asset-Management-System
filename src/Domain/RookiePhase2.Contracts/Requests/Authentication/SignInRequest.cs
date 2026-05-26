@@ -1,4 +1,4 @@
-namespace RookiePhase2.Contracts.Requests;
+namespace RookiePhase2.Contracts.Requests.Authentication;
 
 public class SignInRequest
 {

@@ -25,6 +25,7 @@ app.UseSwaggerWithUi();
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
+await app.ApplyMigrations();
 
 app.UseHttpsRedirection();
 

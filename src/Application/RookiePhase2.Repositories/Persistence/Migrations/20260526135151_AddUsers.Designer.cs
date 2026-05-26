@@ -12,7 +12,7 @@ using RookiePhase2.Repositories.Persistence;
 namespace RookiePhase2.Repositories.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260526033845_AddUsers")]
+    [Migration("20260526135151_AddUsers")]
     partial class AddUsers
     {
         /// <inheritdoc />
@@ -79,9 +79,7 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Role")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(1);
+                        .HasColumnType("int");
 
                     b.Property<string>("StaffCode")
                         .IsRequired()

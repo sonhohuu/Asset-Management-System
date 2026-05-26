@@ -23,7 +23,7 @@ public static class DependencyInjection
     public static IServiceCollection AddValidatorService(this IServiceCollection services)
     {
         services.AddScoped<IValidatorService, ValidatorService>();
-        return services;
+        services.AddValidatorsFromAssemblies(AppDomain.CurrentDomain.GetAssemblies()); return services;
     }
     public static IServiceCollection AddJwtOptions(this IServiceCollection services, IConfiguration configuration)
     {

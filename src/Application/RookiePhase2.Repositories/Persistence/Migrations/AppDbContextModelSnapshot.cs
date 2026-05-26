@@ -76,9 +76,7 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Role")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasDefaultValue(1);
+                        .HasColumnType("int");
 
                     b.Property<string>("StaffCode")
                         .IsRequired()
