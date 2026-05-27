@@ -10,4 +10,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\RookiePhase2.Domain\RookiePhase2.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

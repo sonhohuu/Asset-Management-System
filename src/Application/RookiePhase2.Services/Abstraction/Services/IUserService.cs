@@ -6,7 +6,7 @@ namespace RookiePhase2.Services.Abstraction.Services;
 
 public interface IUserService
 {
-    public Task<List<User>> GetUsers();
+    public Task<IPaginate<UserListItemResponse>> GetUsersAsync(GetUserListRequest request);
     public Task<TResult> DisableUser(Guid id);
     public Task<TResult<User>> CreateUser(CreateUserRequest request);
     public Task<TResult<User>> UpdateUserAsync(Guid id, UpdateUserRequest request);

@@ -1,12 +1,10 @@
 using System.Globalization;
-using Azure.Core;
-using Microsoft.EntityFrameworkCore;
+using RookiePhase2.Services.Common.Exceptions;
 using RookiePhase2.Contracts.Requests.Users;
 using RookiePhase2.Domain.Abstraction;
 using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.User;
-using FluentValidation.Results;
 using RookiePhase2.Contracts.Responses.Users;
 
 namespace RookiePhase2.Services.Services;
@@ -16,15 +14,37 @@ public class UserService(IUserRepository userRepository,
                         IPasswordHasher passwordHasher,
                         ICurrentUserService currentUserService) : IUserService
 {
-    public async Task<List<User>> GetUsers()
+    public async Task<IPaginate<UserListItemResponse>> GetUsersAsync(GetUserListRequest request)
     {
-        return await userRepository
-            .GetUsers();
+        var admin = await userRepository.GetUserByIdAsync(currentUserService.UserId!.Value)
+            ?? throw new NotFoundException("Admin user not found.");
+
+        var sortDesc = request.SortDir.Equals("desc", StringComparison.OrdinalIgnoreCase);
+        var page = await userRepository.GetUsersAsync(
+            admin.Location, request.Search?.Trim(), request.Type,
+            request.SortBy, sortDesc, request.Page, request.PageSize);
+
+        return new Paginate<UserListItemResponse>
+        {
+            Page       = page.Page,
+            Size       = page.Size,
+            Total      = page.Total,
+            TotalPages = page.TotalPages,
+            Items      = page.Items.Select(u => new UserListItemResponse
+            {
+                Id         = u.Id,
+                StaffCode  = u.StaffCode,
+                FullName   = $"{u.FirstName} {u.LastName}",
+                Username   = u.Username,
+                JoinedDate = u.JoinedDate,
+                Type       = u.Role.ToString()
+            }).ToList()
+        };
     }
 
     public async Task<TResult> DisableUser(Guid id)
     {
-        var user = await userRepository.GetUserById(id);
+        var user = await userRepository.GetUserByIdAsync(id);
         if (user != null)
         {
             await userRepository.DeleteAsync(user);
@@ -54,7 +74,7 @@ public class UserService(IUserRepository userRepository,
         //if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
         //    return TResult<User>.Failure("Invalid current user location claim.");
 
-        int count_users = await userRepository.CountUsers();
+        int count_users = await userRepository.CountUsersAsync();
         string userName = await GenerateUserNameAsync(request.FirstName, request.LastName);
         var user = new User
         {
@@ -79,7 +99,7 @@ public class UserService(IUserRepository userRepository,
 
     public async Task<TResult<User>> UpdateUserAsync(Guid id, UpdateUserRequest request)
     {
-        var user = await userRepository.GetUserById(id);
+        var user = await userRepository.GetUserByIdAsync(id);
         Console.WriteLine(request.Type.ToString(), request.Gender.ToString());
 
         if (user == null)
@@ -110,7 +130,7 @@ public class UserService(IUserRepository userRepository,
 
     public async Task<TResult<GetUserDetailResponse>> GetUserDetailAsync(Guid id)
     {
-        var user = await userRepository.GetUserById(id);
+        var user = await userRepository.GetUserByIdAsync(id);
 
         if (user == null)
             return TResult<GetUserDetailResponse>.Failure("User not found.");
