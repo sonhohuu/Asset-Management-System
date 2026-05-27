@@ -14,6 +14,7 @@ type MultiSelectFilterProps = {
   options: string[];
   selectedValues: string[];
   onChange: (values: string[]) => void;
+  width?: number | string;
   className?: string;
 };
 
@@ -22,6 +23,7 @@ export function MultiSelectFilter({
   options,
   selectedValues,
   onChange,
+  width,
   className,
 }: Readonly<MultiSelectFilterProps>) {
   const isAllSelected = selectedValues.length === options.length;
@@ -57,6 +59,7 @@ export function MultiSelectFilter({
             className={cn(
               "h-9 w-48 justify-between border-border bg-background p-0 font-normal shadow-none",
               className,
+              `w-${width}`,
             )}
           />
         }
@@ -71,7 +74,10 @@ export function MultiSelectFilter({
       <DropdownMenuContent
         align="start"
         sideOffset={0}
-        className="max-h-88 w-48 overflow-y-auto rounded-t-none border border-border p-2 shadow-none bg-[#f5f5f5]"
+        className={cn(
+          "max-h-88 w-48 overflow-y-auto rounded-t-none border border-border p-2 shadow-none bg-[#f5f5f5]",
+          `w-${width}`,
+        )}
       >
         <DropdownMenuCheckboxItem
           checked={isAllSelected}

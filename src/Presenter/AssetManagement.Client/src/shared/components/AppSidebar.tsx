@@ -6,11 +6,12 @@ import { cn } from "@/lib/utils";
 
 type AppSidebarProps = {
   routes: AppRoute[];
+  className?: string;
 };
 
-export function AppSidebar({ routes }: Readonly<AppSidebarProps>) {
+export function AppSidebar({ routes, className }: Readonly<AppSidebarProps>) {
   return (
-    <aside className="w-80 shrink-0 px-9 pt-12">
+    <aside className={cn("", className)}>
       <div className="mb-8">
         <img src={logo} alt="Logo" className="mb-4 h-20 aspect-square" />
 

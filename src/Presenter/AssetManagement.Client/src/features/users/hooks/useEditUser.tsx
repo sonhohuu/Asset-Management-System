@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { updateUser } from "../api/user.api";
+import { userApi } from "../api/user.api";
 import type { EditUserFormValues } from "../schemas/user.schema";
 import type { User } from "../types/user.types";
 
@@ -27,7 +27,7 @@ export function useEditUser(): UseEditUserResult {
   ) {
     setIsPending(true);
     try {
-      const data = await updateUser(id, values);
+      const data = await userApi.updateUser(id, values);
       callbacks?.onSuccess?.(data);
     } catch (error) {
       callbacks?.onError?.(error as Error);

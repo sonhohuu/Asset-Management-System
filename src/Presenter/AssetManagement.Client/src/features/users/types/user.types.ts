@@ -1,6 +1,32 @@
+export type UserRole = "Admin" | "Staff";
+
+export type UserRow = {
+  id: string;
+  staffCode: string;
+  fullName: string;
+  username: string;
+  joinedDate: string;
+  type: UserRole;
+  isDisabled: boolean;
+  hasValidAssignments: boolean;
+};
+
+export type UserSortBy = "staffCode" | "fullName" | "joinedDate" | "type";
+
+export type SortDir = "asc" | "desc";
+
+export type GetUsersRequest = {
+  search?: string;
+  type?: UserRole;
+  sortBy?: UserSortBy;
+  sortDir?: SortDir;
+  page: number;
+  pageSize: number;
+};
+
 export type Gender = "Male" | "Female";
 export type UserType = "Admin" | "Staff";
- 
+
 export interface CreateUserFormValues {
   firstName: string;
   lastName: string;
@@ -9,7 +35,7 @@ export interface CreateUserFormValues {
   joinedDate: Date | undefined;
   type: string;
 }
- 
+
 export interface CreateUserPayload {
   firstName: string;
   lastName: string;
@@ -32,7 +58,7 @@ export interface EditUserFormValues {
   joinedDate: Date | undefined;
   type: string;
 }
- 
+
 export interface User {
   id: string;
   staffCode: string;

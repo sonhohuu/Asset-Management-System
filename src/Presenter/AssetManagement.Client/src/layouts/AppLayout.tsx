@@ -18,16 +18,16 @@ export function AppLayout() {
   );
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen overflow-x-hidden bg-background">
       <AppHeader
         title={currentRoute?.label ?? "Online Asset Management"}
         username={fakeUser.username}
       />
 
-      <div className="flex">
-        <AppSidebar routes={visibleRoutes} />
+      <div className="flex px-9 pt-12 gap-12">
+        <AppSidebar routes={visibleRoutes} className="shrink-0" />
 
-        <main className="flex-1 px-20 py-24">
+        <main className="min-w-0 flex-1">
           <Outlet />
         </main>
       </div>
