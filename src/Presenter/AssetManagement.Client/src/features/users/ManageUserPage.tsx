@@ -1,18 +1,16 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { AppPage } from "@/shared/components/AppPage";
 
-import { userApi } from "@/features/users/api/user.api";
 import { UserFilters } from "@/features/users/components/UserFilters";
 import { UserTable } from "@/features/users/components/UserTable";
+import { useUsers } from "@/features/users/hooks/useUsers";
 
 import type {
   GetUsersRequest,
   UserRole,
-  UserRow,
 } from "@/features/users/types/user.types";
-import type { PagedResult } from "@/shared/types/paged.types";
 import { AppPagination } from "@/shared/components/AppPagination";
 import type { SortState } from "@/shared/components/DataTable";
 
@@ -35,12 +33,13 @@ export function ManageUserPage() {
     pageSize: 5,
   });
 
-  const [result, setResult] = useState<PagedResult<UserRow>>({
-    items: [],
-    page: 1,
-    pageSize: 5,
-    totalCount: 0,
-    totalPages: 0,
+  const { data: result, isError } = useUsers({
+    search: queryState.search || undefined,
+    type: queryState.types.length === 1 ? queryState.types[0] : undefined,
+    sortBy: queryState.sortBy,
+    sortDir: queryState.sortOrder,
+    page: queryState.page,
+    pageSize: queryState.pageSize,
   });
 
   const sort: SortState | undefined =
@@ -50,22 +49,6 @@ export function ManageUserPage() {
           direction: queryState.sortOrder,
         }
       : undefined;
-
-  useEffect(() => {
-    async function loadUsers() {
-      const response = await userApi.getUsers({
-        search: queryState.search,
-        type: queryState.types.length === 1 ? queryState.types[0] : undefined,
-        sortBy: queryState.sortBy,
-        sortDir: queryState.sortOrder,
-        page: queryState.page,
-        pageSize: queryState.pageSize,
-      });
-      setResult(response);
-    }
-
-    loadUsers();
-  }, [queryState]);
 
   function handleSearchChange(search: string) {
     setQueryState((current) => ({
@@ -99,6 +82,14 @@ export function ManageUserPage() {
     }));
   }
 
+  if (isError) {
+    return (
+      <AppPage title="Manage User" className="px-10 py-12">
+        <p className="text-destructive">Failed to load users.</p>
+      </AppPage>
+    );
+  }
+
   return (
     <AppPage title="Manage User" className="px-10 py-12">
       <h1 className="mb-4 text-xl font-semibold text-primary">User List</h1>
@@ -112,7 +103,7 @@ export function ManageUserPage() {
       />
 
       <UserTable
-        users={result.items}
+        users={result?.items ?? []}
         sort={sort}
         onSort={handleSortChange}
         onRowClick={(user) => {
@@ -124,9 +115,9 @@ export function ManageUserPage() {
       />
 
       <AppPagination
-        pageNumber={result.page}
-        pageSize={result.pageSize}
-        totalPages={result.totalPages}
+        pageNumber={result?.page ?? 1}
+        pageSize={result?.pageSize ?? queryState.pageSize}
+        totalPages={result?.totalPages ?? 0}
         onPageChange={handlePageChange}
         onPageSizeChange={(pageSize) =>
           setQueryState((current) => ({

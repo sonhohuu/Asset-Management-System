@@ -1,4 +1,4 @@
-﻿namespace RookiePhase2.Services.Common.Models;
+namespace RookiePhase2.Domain.Repositories;
 
 public class Paginate<TResult> : IPaginate<TResult>
 {
@@ -18,9 +18,7 @@ public class Paginate<TResult> : IPaginate<TResult>
         var enumerable = source as TResult[] ?? source.ToArray();
 
         if (firstPage > page)
-        {
             throw new ArgumentException($"Page ({page}) must be greater or equal than firstPage ({firstPage})");
-        }
 
         if (source is IQueryable<TResult> queryable)
         {

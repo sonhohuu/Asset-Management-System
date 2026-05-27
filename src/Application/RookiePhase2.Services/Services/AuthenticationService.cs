@@ -24,7 +24,7 @@ public class AuthenticationService(
     {
         if (userId == null)
             return TResult.Failure("Unauthorized!", ErrorCodes.UNAUTHORIZED);
-        User? userCheck = await userRepository.GetUserById((Guid)userId);
+        User? userCheck = await userRepository.GetUserByIdAsync((Guid)userId);
         if (userCheck == null)
             return TResult.Failure("User not exists.", ErrorCodes.UNAUTHORIZED);
         if (!userCheck!.HasChangedPasswordFirstTime)
@@ -50,7 +50,7 @@ public class AuthenticationService(
         if (userId == null)
             return TResult.Failure("Unauthorized!", ErrorCodes.UNAUTHORIZED);
 
-        User? userFetch = await userRepository.GetUserById((Guid)userId);
+        User? userFetch = await userRepository.GetUserByIdAsync((Guid)userId);
         if (userFetch == null)
             TResult.Failure("Unauthorized!", ErrorCodes.UNAUTHORIZED);
         if (userFetch!.HasChangedPasswordFirstTime)
@@ -77,7 +77,7 @@ public class AuthenticationService(
             validator.Errors.ToDictionary(
                 x => x.Key,
                 x => x.Value.ToArray()));
-        User? user = await userRepository.GetUserByUsername(request.Username);
+        User? user = await userRepository.GetUserByUsernameAsync(request.Username);
         if (user == null || !passwordHasher.Verify(request.Password, user.PasswordHashed))
         {
             return TResult<SignInResponse>.Failure("Username or password is wrong!");

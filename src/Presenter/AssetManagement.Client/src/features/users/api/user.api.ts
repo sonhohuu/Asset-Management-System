@@ -10,73 +10,35 @@ import type {
   User,
   UserRow,
 } from "../types/user.types";
-import { usersMock } from "../data/users.mock";
 
-function parseDate(date: string) {
-  const [day, month, year] = date.split("/").map(Number);
-  return new Date(year, month - 1, day).getTime();
-}
-
-function getSortValue(user: UserRow, sortBy: GetUsersRequest["sortBy"]) {
-  if (!sortBy) return "";
-
-  if (sortBy === "joinedDate") {
-    return parseDate(user.joinedDate);
-  }
-
-  return String(user[sortBy]).toLowerCase();
-}
+import type { UserListItem } from '../types/user';
+import type { Paginate } from '../../../shared/types/paginate';
 
 export const userApi = {
   async getUsers(request: GetUsersRequest): Promise<PagedResult<UserRow>> {
-    let result = [...usersMock];
+    const { data: apiResponse } = await apiClient.get<{ data: Paginate<UserListItem> }>('/user', {
+      params: {
+        page: request.page,
+        pageSize: request.pageSize,
+        search: request.search || undefined,
+        type: request.type,
+        sortBy: request.sortBy,
+        sortDir: request.sortDir,
+      },
+    });
 
-    if (request.search?.trim()) {
-      const keyword = request.search.trim().toLowerCase();
-
-      result = result.filter(
-        (user) =>
-          user.fullName.toLowerCase().includes(keyword) ||
-          user.staffCode.toLowerCase().includes(keyword),
-      );
-    }
-
-    if (request.type) {
-      result = result.filter((user) => user.type === request.type);
-    }
-
-    if (request.sortBy && request.sortDir) {
-      result.sort((first, second) => {
-        const firstValue = getSortValue(first, request.sortBy);
-        const secondValue = getSortValue(second, request.sortBy);
-
-        if (firstValue < secondValue) {
-          return request.sortDir === "asc" ? -1 : 1;
-        }
-
-        if (firstValue > secondValue) {
-          return request.sortDir === "asc" ? 1 : -1;
-        }
-
-        return 0;
-      });
-    }
-
-    const totalCount = result.length;
-    const totalPages = Math.ceil(totalCount / request.pageSize);
-    const startIndex = (request.page - 1) * request.pageSize;
-
+    const paginate = apiResponse.data;
     return {
-      items: result.slice(startIndex, startIndex + request.pageSize),
-      page: request.page,
-      pageSize: request.pageSize,
-      totalCount,
-      totalPages,
+      items: paginate.items as unknown as UserRow[],
+      page: paginate.page,
+      pageSize: paginate.size,
+      totalCount: paginate.total,
+      totalPages: paginate.totalPages,
     };
   },
 
   async getUserById(id: string): Promise<User> {
-    const { data } = await apiClient.get<User>(`/users/${id}`);
+    const { data } = await apiClient.get<User>(`/user/${id}`);
     return data;
   },
 
@@ -93,7 +55,7 @@ export const userApi = {
   },
 
   async updateUser(id: string, values: EditUserFormValues): Promise<User> {
-    const { data } = await apiClient.put<User>(`/users/${id}`, {
+    const { data } = await apiClient.put<User>(`/user/${id}`, {
       dateOfBirth: format(values.dateOfBirth!, "yyyy-MM-dd"),
       gender: values.gender,
       joinedDate: format(values.joinedDate!, "yyyy-MM-dd"),

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
+using RookiePhase2.Services.Common.Constants;
 using RookiePhase2.Contracts.Requests.Users;
 using RookiePhase2.Contracts.Responses.Users;
 using RookiePhase2.Domain.Entities;
@@ -6,11 +7,19 @@ using RookiePhase2.Domain.Entities;
 namespace RookiePhase2.API.Controllers;
 
 [ApiController]
-[Tags("User")]
+[Tags("Users")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
+[Authorize(Policy = AppPolicy.AdminOnly)]
 public class UserController(IUserService userService) : ControllerBase
 {
+    [HttpGet]
+    public async Task<IActionResult> GetUsers([FromQuery] GetUserListRequest request)
+    {
+        var result = await userService.GetUsersAsync(request);
+        return Ok(ApiResponse<object>.Ok(result));
+    }
+    
     [HttpDelete("{id}", Name = "DisableUser")]
     public async Task<IActionResult> DisableUser(
         [FromRoute] Guid id,

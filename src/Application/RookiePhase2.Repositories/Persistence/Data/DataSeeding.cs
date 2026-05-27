@@ -8,7 +8,7 @@ public class DataSeeding(
     public async Task UserSeeding()
     {
         List<User> users = UsersData.Users;
-        if (await userRepository.CountUsers() > 0) return;
+        if (await userRepository.CountUsersAsync() > 0) return;
         foreach (User item in users)
         {
             var password = item.Username + "@" + item.DateOfBirth.ToString("ddMMyyyy");

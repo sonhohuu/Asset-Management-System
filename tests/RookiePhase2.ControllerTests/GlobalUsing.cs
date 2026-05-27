@@ -1,0 +1,9 @@
+global using FluentAssertions;
+global using Microsoft.AspNetCore.Mvc;
+global using Moq;
+global using RookiePhase2.API.Controllers;
+global using RookiePhase2.Domain.Enums;
+global using RookiePhase2.Domain.Repositories;
+global using RookiePhase2.Services.Abstraction.Services;
+global using RookiePhase2.Services.Common.Exceptions;
+global using RookiePhase2.Services.Common.Models;

@@ -1,0 +1,12 @@
+global using FluentAssertions;
+global using Moq;
+global using RookiePhase2.Contracts.Requests.Users;
+global using RookiePhase2.Domain.Abstraction;
+global using RookiePhase2.Domain.Entities;
+global using RookiePhase2.Domain.Enums;
+global using RookiePhase2.Domain.Repositories;
+global using RookiePhase2.Repositories.Interface;
+global using RookiePhase2.Services.Abstraction.Services;
+global using RookiePhase2.Services.Abstraction.Validation;
+global using RookiePhase2.Services.Common.Exceptions;
+global using RookiePhase2.Services.Services;
