@@ -43,3 +43,7 @@ export async function updateUser(id: string, values: EditUserFormValues): Promis
   const { data } = await apiClient.put<User>(`/users/${id}`, toEditPayload(values));
   return data;
 }
+
+export async function deleteUser(id: string): Promise<void> {
+  await apiClient.delete(`/user/${id}`);
+}

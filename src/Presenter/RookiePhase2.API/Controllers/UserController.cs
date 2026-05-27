@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using RookiePhase2.Contracts.Requests;
 using RookiePhase2.Contracts.Requests.Users;
 using RookiePhase2.Domain.Entities;
 
@@ -19,7 +18,7 @@ public class UserController(IUserService userService) : ControllerBase
         var result = await userService.DisableUser(id);
         return result.IsSuccess
             ? Ok(ApiResponse<object>.Ok(null))
-            : throw new Exception(result.Error);
+            : BadRequest(ApiResponse<User>.Fail(result.Error, result.ErrorCode));
 
     }
 
