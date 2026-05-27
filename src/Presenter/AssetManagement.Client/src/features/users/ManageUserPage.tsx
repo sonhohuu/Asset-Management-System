@@ -13,6 +13,7 @@ import type {
 } from "@/features/users/types/user.types";
 import { AppPagination } from "@/shared/components/AppPagination";
 import type { SortState } from "@/shared/components/DataTable";
+import { Spinner } from "@/components/ui/spinner";
 
 type UserQueryState = {
   search: string;
@@ -35,7 +36,13 @@ export function ManageUserPage() {
     pageSize: 5,
   });
 
-  const { data: result, isError } = useUsers({
+  const {
+    data: result,
+    isPending,
+    isError,
+    isSuccess,
+    error,
+  } = useUsers({
     search: queryState.search || undefined,
     type: queryState.types.length === 1 ? queryState.types[0] : undefined,
     sortBy: queryState.sortBy,
@@ -97,31 +104,54 @@ export function ManageUserPage() {
         className="mb-4"
       />
 
-      <UserTable
-        users={result?.items ?? []}
-        sort={sort}
-        onSort={handleSortChange}
-        onRowClick={(user) => {
-          toast.info("User details", {
-            description: `${user.fullName} (${user.username})`,
-          });
-        }}
-        className="mb-8"
-      />
+      {isPending && (
+        <div className="flex items-center justify-center py-20">
+          <Spinner className="mr-2" />
+          <p className="text-muted-foreground">Loading users...</p>
+        </div>
+      )}
 
-      <AppPagination
-        pageNumber={result?.page ?? 1}
-        pageSize={result?.pageSize ?? queryState.pageSize}
-        totalPages={result?.totalPages ?? 0}
-        onPageChange={handlePageChange}
-        onPageSizeChange={(pageSize) =>
-          setQueryState((current) => ({
-            ...current,
-            pageSize,
-            page: 1,
-          }))
-        }
-      />
+      {isError && (
+        <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4">
+          <p className="font-medium text-destructive">Failed to load users.</p>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            {error instanceof Error
+              ? error.message
+              : "Unexpected error occurred."}
+          </p>
+        </div>
+      )}
+
+      {isSuccess && (
+        <>
+          <UserTable
+            users={result.items}
+            sort={sort}
+            onSort={handleSortChange}
+            onRowClick={(user) => {
+              toast.info("User details", {
+                description: `${user.fullName} (${user.username})`,
+              });
+            }}
+            className="mb-8"
+          />
+
+          <AppPagination
+            pageNumber={result.page}
+            pageSize={result.pageSize}
+            totalPages={result.totalPages}
+            onPageChange={handlePageChange}
+            onPageSizeChange={(pageSize) =>
+              setQueryState((current) => ({
+                ...current,
+                pageSize,
+                page: 1,
+              }))
+            }
+          />
+        </>
+      )}
     </AppPage>
   );
 }

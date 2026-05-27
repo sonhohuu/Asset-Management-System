@@ -1,3 +1,5 @@
+import { format } from "date-fns";
+
 import type { UserRow } from "../types/user.types";
 import { UserActionCell } from "../components/UserActionCell";
 
@@ -22,6 +24,7 @@ export const userTableColumns: ColumnDefinition<UserRow>[] = [
     key: "joinedDate",
     header: "Joined Date",
     sortable: true,
+    render: (user) => format(new Date(user.joinedDate), "dd/MM/yyyy"),
   },
   {
     key: "type",
@@ -33,6 +36,6 @@ export const userTableColumns: ColumnDefinition<UserRow>[] = [
     header: "",
     width: "0px",
     className: "justify-end",
-    render: (user) => <UserActionCell user={user} />
+    render: (user) => <UserActionCell user={user} />,
   },
 ];
