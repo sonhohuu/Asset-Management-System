@@ -7,6 +7,7 @@ using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.User;
 using FluentValidation.Results;
+using RookiePhase2.Contracts.Responses.Users;
 
 namespace RookiePhase2.Services.Services;
 
@@ -105,6 +106,30 @@ public class UserService(IUserRepository userRepository,
         await userRepository.UpdateAsync(user);
 
         return TResult<User>.Success(user);
+    }
+
+    public async Task<TResult<GetUserDetailResponse>> GetUserDetailAsync(Guid id)
+    {
+        var user = await userRepository.GetUserById(id);
+
+        if (user == null)
+            return TResult<GetUserDetailResponse>.Failure("User not found.");
+
+        var response = new GetUserDetailResponse
+        {
+            Id = user.Id,
+            StaffCode = user.StaffCode,
+            Username = user.Username,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            DateOfBirth = user.DateOfBirth.ToString("dd/MM/yyyy"),
+            JoinedDate = user.JoinedDate.ToString("dd/MM/yyyy"),
+            Type = user.Role,
+            Gender = user.Gender,
+            Location = user.Location
+        };
+
+        return TResult<GetUserDetailResponse>.Success(response);
     }
 
     // Additional Function
