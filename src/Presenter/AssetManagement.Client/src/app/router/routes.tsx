@@ -9,6 +9,8 @@ import { RequestForReturningPage } from "@/features/returning-requests/RequestFo
 import { ReportPage } from "@/features/report/ReportPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
+import { CreateUserPage } from "@/features/users/CreateUserPage";
+import { EditUserPage } from "@/features/users/EditUserPage";
 
 export type UserRole = "admin" | "staff";
 
@@ -68,6 +70,24 @@ export const appRoutes: AppRoute[] = [
     element: <ManageUserPage />,
     allowedRoles: ["admin"],
     showInSidebar: true,
+  },
+
+  {
+    path: "/users/create",
+    label: "Create User",
+    title: "Create User",
+    element: <CreateUserPage />,
+    allowedRoles: ["admin"],
+    showInSidebar: false,
+  },
+
+  {
+    path: "/users/edit",
+    label: "Edit User",
+    title: "Edit User",
+    element: <EditUserPage />,
+    allowedRoles: ["admin"],
+    showInSidebar: false,
   },
 
   {

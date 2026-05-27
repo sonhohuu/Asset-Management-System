@@ -18,7 +18,9 @@ namespace RookiePhase2.Services.Services
             new(AppClaimTypes.UserName, user.Username),
             new(AppClaimTypes.Role, user.Role.ToString()),
             new(AppClaimTypes.HasChangedPasswordFirstTime, user.HasChangedPasswordFirstTime.ToString()),
-            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+            new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
+            new(AppClaimTypes.Location, user.Location.ToString()),
+
         };
 
             var credentials = new SigningCredentials(

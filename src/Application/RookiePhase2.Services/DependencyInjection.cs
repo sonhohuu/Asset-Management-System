@@ -2,7 +2,6 @@ using RookiePhase2.Services.Abstraction.Providers;
 using RookiePhase2.Services.Common.Options;
 using RookiePhase2.Services.Providers;
 
-
 namespace RookiePhase2.Services;
 
 public static class DependencyInjection
@@ -32,6 +31,7 @@ public static class DependencyInjection
     public static IServiceCollection AddValidatorService(this IServiceCollection services)
     {
         services.AddScoped<IValidatorService, ValidatorService>();
+
         services.AddValidatorsFromAssemblies(AppDomain.CurrentDomain.GetAssemblies()); return services;
     }
     public static IServiceCollection AddJwtOptions(this IServiceCollection services, IConfiguration configuration)

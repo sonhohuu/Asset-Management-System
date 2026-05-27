@@ -175,11 +175,17 @@ export function ComponentsDemoPage() {
               onChange={setSelectedCategories}
             />
 
-            <DateFilter
-              label="Assigned Date"
-              value={assignedDate}
-              onChange={setAssignedDate}
-            />
+            <div className="grid grid-cols-[160px_1fr] items-start gap-4">
+              <Label className="pt-2">
+                Assigned Date <span className="text-destructive">*</span>
+              </Label>
+              <DateFilter
+                placeholder="dd/MM/yyyy"
+                value={assignedDate}
+                onChange={(date) => setAssignedDate(date)}
+                className="w-full"
+              />
+            </div>
 
             <ButtonGroup>
               <Input placeholder="Search..." />

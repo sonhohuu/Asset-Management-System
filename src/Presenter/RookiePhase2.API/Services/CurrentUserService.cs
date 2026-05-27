@@ -24,6 +24,7 @@ public class CurrentUserService : ICurrentUserService
     public bool IsAuthenticated { get; set; }
     public string Role { get; set; }
     public bool IsFirstLogin { get; set; }
+    public string Location { get; set; }
 
     private void FillCurrentUserInfoData(ClaimsPrincipal claimsPrincipal)
     {
@@ -32,6 +33,9 @@ public class CurrentUserService : ICurrentUserService
         UserName = claimsPrincipal.FindFirstValue(AppClaimTypes.UserName)!;
 
         Role = claimsPrincipal.FindFirstValue(AppClaimTypes.Role)!;
+
+        Location = claimsPrincipal.FindFirstValue(AppClaimTypes.Location)!;
+
 
         IsAuthenticated = true;
     }

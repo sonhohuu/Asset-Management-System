@@ -1,9 +1,19 @@
+using System.Globalization;
+using Azure.Core;
 using Microsoft.EntityFrameworkCore;
+using RookiePhase2.Contracts.Requests.Users;
+using RookiePhase2.Domain.Abstraction;
+using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Models;
+using RookiePhase2.Services.Validators.User;
+using FluentValidation.Results;
 
 namespace RookiePhase2.Services.Services;
 
-public class UserService(IUserRepository userRepository) : IUserService
+public class UserService(IUserRepository userRepository,
+                        IValidatorService validatorService,
+                        IPasswordHasher passwordHasher,
+                        ICurrentUserService currentUserService) : IUserService
 {
     public async Task<List<User>> GetUsers()
     {
@@ -21,6 +31,118 @@ public class UserService(IUserRepository userRepository) : IUserService
 
             return TResult.Success();
         }
-        return TResult.Failure("User not found");
+        return TResult.Failure("User not found", ErrorCodes.BAD_REQUEST);
     }
+
+    public async Task<TResult<User>> CreateUser(CreateUserRequest request)
+    {
+
+        CreateUserRequestValidator validator = new CreateUserRequestValidator();
+
+        var validationResult = validator.Validate(request);
+        if (!validationResult.IsValid)
+        {
+            var errors = string.Join(
+                "\n",
+                validationResult.Errors.Select(x => x.ErrorMessage)
+            );
+
+            return TResult<User>.Failure(errors);
+        }
+        await validatorService.ValidateAsync(request);
+        //if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
+        //    return TResult<User>.Failure("Invalid current user location claim.");
+
+        int count_users = await userRepository.CountUsers();
+        string userName = await GenerateUserNameAsync(request.FirstName, request.LastName);
+        var user = new User
+        {
+            StaffCode = GetStaffCode(count_users),
+            FirstName = request.FirstName,
+            LastName = request.LastName,
+            Gender = request.Gender,
+            Username = userName,
+            PasswordHashed = passwordHasher.Hash(GetPassword(userName, request.DateOfBirth)),
+            DateOfBirth = DateTime.ParseExact(request.DateOfBirth, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+            Role = request.Type,
+            //Location = adminLocation,
+            Location = Location.HCM,
+            JoinedDate = DateTime.ParseExact(request.JoinedDate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+            HasChangedPasswordFirstTime = false,
+            CreatedAtUtc = DateTime.UtcNow
+        };
+        await userRepository.CreateUser(user);
+
+        return TResult<User>.Success(user);
+    }
+
+    public async Task<TResult<User>> UpdateUserAsync(Guid id, UpdateUserRequest request)
+    {
+        var user = await userRepository.GetUserById(id);
+        Console.WriteLine(request.Type.ToString(), request.Gender.ToString());
+
+        if (user == null)
+            return TResult<User>.Failure("User not found.");
+
+        var validator = new UpdateUserRequestValidator();
+        var validationResult = validator.Validate(request);
+
+        if (!validationResult.IsValid)
+        {
+            var errors = string.Join(
+                "\n",
+                validationResult.Errors.Select(x => $"{x.PropertyName}: {x.ErrorMessage}")
+            );
+
+            return TResult<User>.Failure(errors);
+        }
+
+        user.DateOfBirth = DateTime.ParseExact(request.DateOfBirth, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+        user.Gender = request.Gender;
+        user.JoinedDate = DateTime.ParseExact(request.JoinedDate, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+        user.Role = request.Type;
+
+        await userRepository.UpdateAsync(user);
+
+        return TResult<User>.Success(user);
+    }
+
+    // Additional Function
+    private async Task<string> GenerateUserNameAsync(
+        string firstName,
+        string lastName)
+    {
+        firstName = firstName.Trim().ToLower();
+        lastName = lastName.Trim().ToLower();
+
+        var initials = string.Concat(
+            lastName
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Select(x => x[0])
+        );
+
+        var baseUserName = $"{firstName}{initials}";
+        // find number of users have common username to count increament
+        var count = await userRepository.CountUserContainUsernameAsync(baseUserName);
+
+        return count == 0
+            ? baseUserName
+            : $"{baseUserName}{count}";
+    }
+    private string GetStaffCode(int userCount)
+    {
+        // Format SDxxxx, where xxxx is a zero-padded number starting from 0001
+        var nextNumber = userCount + 1;
+
+        if (nextNumber > 9999)
+            throw new Exception("Staff code limit exceeded.");
+
+        return $"SD{nextNumber:D4}";
+    }
+    private string GetPassword(string userName, string DateofBirth)
+    {
+        // format [username]@[DOB in ddmmyyyy], eg: binhnv@20011993
+        return userName + "@" + DateofBirth;
+    }
+
 }

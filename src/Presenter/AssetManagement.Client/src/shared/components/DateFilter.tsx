@@ -1,5 +1,6 @@
-import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { useState } from "react";
+import { format, getDaysInMonth, isValid, parse } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -11,20 +12,125 @@ import {
 import { cn } from "@/lib/utils";
 
 type DateFilterProps = {
-  label: string;
   value?: Date;
   onChange: (date: Date | undefined) => void;
   className?: string;
+  placeholder?: string;
 };
 
+const MAX_DAY_BY_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+function clampDay(day: number, month?: number, year?: number): number {
+  if (day < 1) return 1;
+  if (month && month >= 1 && month <= 12) {
+    if (year && year >= 1000) {
+      return Math.min(day, getDaysInMonth(new Date(year, month - 1)));
+    }
+    return Math.min(day, MAX_DAY_BY_MONTH[month - 1]);
+  }
+  return Math.min(day, 31);
+}
+
+function clampMonth(month: number): number {
+  return Math.min(Math.max(month, 1), 12);
+}
+
 export function DateFilter({
-  label,
   value,
   onChange,
   className,
+  placeholder = "dd/MM/yyyy",
 }: Readonly<DateFilterProps>) {
+  const [inputValue, setInputValue] = useState(
+    value ? format(value, "dd/MM/yyyy") : "",
+  );
+  const [open, setOpen] = useState(false);
+
+  function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const isAdding = e.target.value.length > inputValue.length;
+
+    let raw = e.target.value.replace(/[^\d/]/g, "");
+
+    if (!isAdding) {
+      setInputValue(raw);
+      if (raw === "") onChange(undefined);
+      return;
+    }
+
+    const parts = raw.split("/");
+    const ddRaw   = parts[0] ?? "";
+    const mmRaw   = parts[1];
+    const yyyyRaw = parts[2];
+
+    let ddResult = ddRaw;
+
+    if (ddRaw.length === 2) {
+      const day   = parseInt(ddRaw, 10);
+      const month = mmRaw !== undefined ? parseInt(mmRaw, 10) : undefined;
+      const year  = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+      if (!isNaN(day)) {
+        ddResult = String(clampDay(day, month, year)).padStart(2, "0");
+      }
+    }
+
+    let result = ddResult;
+
+    if (mmRaw !== undefined) {
+      let mmResult = mmRaw;
+
+      if (mmRaw.length === 2) {
+        const month = parseInt(mmRaw, 10);
+        if (!isNaN(month)) {
+          mmResult = String(clampMonth(month)).padStart(2, "0");
+
+          const day  = parseInt(ddResult, 10);
+          const year = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+          if (!isNaN(day)) {
+            ddResult = String(clampDay(day, parseInt(mmResult, 10), year)).padStart(2, "0");
+            result = ddResult;
+          }
+        }
+      }
+
+      result += "/" + mmResult;
+
+      if (yyyyRaw !== undefined) {
+        result += "/" + yyyyRaw;
+
+        if (yyyyRaw.length === 4) {
+          const year  = parseInt(yyyyRaw, 10);
+          const month = parseInt(mmResult, 10);
+          const day   = parseInt(ddResult, 10);
+          if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
+            const clampedDay = String(clampDay(day, month, year)).padStart(2, "0");
+            result = clampedDay + "/" + mmResult + "/" + yyyyRaw;
+          }
+        }
+      }
+    }
+
+    if ((result.length === 2 || result.length === 5) && !result.endsWith("/")) {
+      result += "/";
+    }
+
+    setInputValue(result);
+
+    if (result.length === 10) {
+      const parsed = parse(result, "dd/MM/yyyy", new Date());
+      onChange(isValid(parsed) ? parsed : undefined);
+    } else if (result === "") {
+      onChange(undefined);
+    }
+  }
+
+  function handleCalendarSelect(date: Date | undefined) {
+    onChange(date);
+    setInputValue(date ? format(date, "dd/MM/yyyy") : "");
+    setOpen(false);
+  }
+
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
           <Button
@@ -36,16 +142,14 @@ export function DateFilter({
           />
         }
       >
-        <span
-          className={cn(
-            "px-3 text-sm",
-            value ? "text-foreground" : "text-muted-foreground",
-          )}
-        >
-          {value ? format(value, "dd/MM/yyyy") : label}
-        </span>
-
-        <span className="flex h-full w-10 items-center justify-center border-l border-border">
+        <input
+          value={inputValue}
+          onChange={handleInputChange}
+          placeholder={placeholder}
+          className="h-full flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
+          onClick={(e) => e.stopPropagation()}
+        />
+        <span className="flex h-full items-center border-l border-border px-2">
           <CalendarIcon className="size-4 text-foreground stroke-3" />
         </span>
       </PopoverTrigger>
@@ -58,8 +162,7 @@ export function DateFilter({
         <Calendar
           mode="single"
           selected={value}
-          onSelect={onChange}
-          // initialFocus
+          onSelect={handleCalendarSelect}
         />
       </PopoverContent>
     </Popover>
