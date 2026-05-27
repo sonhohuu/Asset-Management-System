@@ -24,6 +24,8 @@ type UserQueryState = {
 };
 
 export function ManageUserPage() {
+  const [searchInput, setSearchInput] = useState("");
+
   const [queryState, setQueryState] = useState<UserQueryState>({
     search: "",
     types: [],
@@ -50,10 +52,10 @@ export function ManageUserPage() {
         }
       : undefined;
 
-  function handleSearchChange(search: string) {
+  function handleSearchSubmit() {
     setQueryState((current) => ({
       ...current,
-      search,
+      search: searchInput.trim(),
       page: 1,
     }));
   }
@@ -82,22 +84,15 @@ export function ManageUserPage() {
     }));
   }
 
-  if (isError) {
-    return (
-      <AppPage title="Manage User" className="px-10 py-12">
-        <p className="text-destructive">Failed to load users.</p>
-      </AppPage>
-    );
-  }
-
   return (
     <AppPage title="Manage User" className="px-10 py-12">
       <h1 className="mb-4 text-xl font-semibold text-primary">User List</h1>
 
       <UserFilters
-        search={queryState.search ?? ""}
+        search={searchInput}
         roles={queryState.types}
-        onSearchChange={handleSearchChange}
+        onSearchChange={setSearchInput}
+        onSearchSubmit={handleSearchSubmit}
         onRolesChange={handleRoleChange}
         className="mb-4"
       />

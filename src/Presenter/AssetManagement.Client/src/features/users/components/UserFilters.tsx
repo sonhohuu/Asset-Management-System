@@ -13,6 +13,7 @@ type UserFiltersProps = {
   search: string;
   roles: UserRole[];
   onSearchChange: (value: string) => void;
+  onSearchSubmit: () => void;
   onRolesChange: (roles: UserRole[]) => void;
   className?: string;
 };
@@ -23,7 +24,8 @@ export function UserFilters({
   search,
   roles,
   onSearchChange,
-  onRolesChange: onRoleChange,
+  onSearchSubmit,
+  onRolesChange,
   className,
 }: Readonly<UserFiltersProps>) {
   const navigate = useNavigate();
@@ -37,25 +39,33 @@ export function UserFilters({
         options={roleOptions}
         selectedValues={roles}
         onChange={(values) => {
-          onRoleChange(values as UserRole[]);
+          onRolesChange(values as UserRole[]);
         }}
         width={36}
       />
 
       <div className="flex items-center gap-12">
-        <ButtonGroup>
-          <Input
-            placeholder="Search..."
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            className="h-9 border-border bg-background px-3 shadow-none focus-visible:ring-0"
-          />
-          <Button variant="outline" aria-label="Search">
-            <Search />
-          </Button>
-        </ButtonGroup>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            onSearchSubmit();
+          }}
+        >
+          <ButtonGroup>
+            <Input
+              placeholder="Search..."
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              className="h-9 border-border bg-background px-3 shadow-none focus-visible:ring-0"
+            />
 
-        <Button onClick={() => navigate("/users/create")}>
+            <Button type="submit" variant="outline" aria-label="Search">
+              <Search />
+            </Button>
+          </ButtonGroup>
+        </form>
+
+        <Button type="button" onClick={() => navigate("/users/create")}>
           Create new user
         </Button>
       </div>
