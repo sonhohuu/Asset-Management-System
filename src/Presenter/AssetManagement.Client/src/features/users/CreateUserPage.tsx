@@ -216,7 +216,7 @@ export function CreateUserPage() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate("/manage-user")}
+              onClick={() => navigate("/users")}
               disabled={isPending}
             >
               Cancel

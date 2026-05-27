@@ -12,21 +12,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
+import { apiClient } from "@/api/client";
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
-const changePasswordSchema = z
-  .object({
-    oldPassword: z.string().min(1, "Old password is required"),
-    newPassword: z
-      .string()
-      .min(1, "New password is required")
-      .min(6, "Password must be at least 6 characters"),
-  })
-  .refine((data) => data.oldPassword !== data.newPassword, {
-    message: "New password must be different from old password",
-    path: ["newPassword"],
-  });
+const changePasswordSchema = z.object({
+  oldPassword: z.string().min(1, "Old password is required"),
+  newPassword: z
+    .string()
+    .min(1, "New password is required")
+    .min(8, "Password must be at least 8 characters")
+    .regex(/[A-Z]/, "Password must contain at least one uppercase letter")
+    .regex(/[a-z]/, "Password must contain at least one lowercase letter")
+    .regex(
+      /[^A-Za-z0-9]/,
+      "Password must contain at least one special character",
+    ),
+});
 
 type ChangePasswordFormValues = z.infer<typeof changePasswordSchema>;
 type ChangePasswordErrors = Partial<
@@ -84,12 +86,18 @@ export function ChangePasswordDialog({
     if (!validate()) return;
     setIsLoading(true);
     try {
-      // TODO: replace with real API call
-      // await apiClient.put("/auth/change-password", form);
-      await new Promise((res) => setTimeout(res, 800));
+      await apiClient.post("/auth/change-password", {
+        oldPassword: form.oldPassword,
+        newPassword: form.newPassword,
+      });
       setStep("success");
-    } catch {
-      setErrors({ oldPassword: "Password is incorrect" });
+    } catch (error: unknown) {
+      const status = (error as any)?.response?.status;
+      if (status === 401 || status === 400) {
+        setErrors({ oldPassword: "Password is incorrect" });
+      } else {
+        setErrors({ oldPassword: "Something went wrong, please try again" });
+      }
     } finally {
       setIsLoading(false);
     }
