@@ -1,6 +1,6 @@
 using RookiePhase2.Contracts.Requests.Authentication;
 
-namespace RookiePhase2.Services.Validators.Users;
+namespace RookiePhase2.Services.Validators.Authentication;
 
 public class SignInRequestValidator : AbstractValidator<SignInRequest>
 {

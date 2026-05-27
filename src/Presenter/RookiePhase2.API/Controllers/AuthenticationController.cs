@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
 using RookiePhase2.Contracts.Requests.Authentication;
+using RookiePhase2.Repositories.Interface;
 
 namespace RookiePhase2.API.Controllers;
 
@@ -7,7 +9,8 @@ namespace RookiePhase2.API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/auth")]
 public class AuthenticationController(
-    IAuthenticationService authenticationService
+    IAuthenticationService authenticationService,
+    ICurrentUserService currentUserService
 ) : ControllerBase
 {
     [HttpPost("login")]
@@ -23,6 +26,43 @@ public class AuthenticationController(
         if (result.ErrorCode == Services.Common.Constants.ErrorCodes.UNAUTHORIZED)
             return Unauthorized();
         else return Ok(result);
+    }
+
+    [Authorize]
+    [HttpPost("change-password-first-time")]
+    public async Task<IActionResult> ChangePasswordFirstTime([FromBody] ChangePasswordFirstTime changePassword)
+    {
+        var result =
+            await authenticationService.ChangePasswordFirstTimeAsync(currentUserService.UserId, changePassword);
+        if (!result.IsSuccess)
+        {
+            switch (result.ErrorCode)
+            {
+                case Services.Common.Constants.ErrorCodes.BAD_REQUEST:
+                    return BadRequest(result);
+                case Services.Common.Constants.ErrorCodes.UNAUTHORIZED:
+                    return Unauthorized(result);
+            }
+        }
+        return Ok(result);
+    }
+
+    [Authorize]
+    [HttpPost("change-password")]
+    public async Task<IActionResult> ChangePassword([FromBody] ChangePassword changePassword)
+    {
+        var result = await authenticationService.ChangePasswordAsync(currentUserService.UserId, changePassword);
+        if (!result.IsSuccess)
+        {
+            switch (result.ErrorCode)
+            {
+                case Services.Common.Constants.ErrorCodes.UNAUTHORIZED:
+                    return Unauthorized(result);
+                case Services.Common.Constants.ErrorCodes.BAD_REQUEST:
+                    return BadRequest(result);
+            }
+        }
+        return Ok(result);
     }
 }
 
