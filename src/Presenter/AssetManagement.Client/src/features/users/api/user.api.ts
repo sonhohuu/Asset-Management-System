@@ -1,5 +1,16 @@
+import { format } from "date-fns";
+
+import { apiClient } from "@/api/client";
 import type { PagedResult } from "@/shared/types/paged.types";
-import type { GetUsersRequest, UserRow } from "../types/user.types";
+import type {
+  CreateUserFormValues,
+  CreateUserPayload,
+  EditUserFormValues,
+  EditUserPayload,
+  GetUsersRequest,
+  User,
+  UserRow,
+} from "../types/user.types";
 import { usersMock } from "../data/users.mock";
 
 function parseDate(date: string) {
@@ -63,5 +74,36 @@ export const userApi = {
       totalCount,
       totalPages,
     };
+  },
+
+  async getUserById(id: string): Promise<User> {
+    const { data } = await apiClient.get<User>(`/users/${id}`);
+    return data;
+  },
+
+  async createUser(values: CreateUserFormValues): Promise<User> {
+    const { data } = await apiClient.post<User>("/user", {
+      firstName: values.firstName.trim(),
+      lastName: values.lastName.trim(),
+      dateOfBirth: format(values.dateOfBirth!, "dd/MM/yyyy"),
+      gender: values.gender === "Male" ? 0 : 1,
+      joinedDate: format(values.joinedDate!, "dd/MM/yyyy"),
+      type: values.type === "Admin" ? 0 : 1,
+    });
+    return data;
+  },
+
+  async updateUser(id: string, values: EditUserFormValues): Promise<User> {
+    const { data } = await apiClient.put<User>(`/users/${id}`, {
+      dateOfBirth: format(values.dateOfBirth!, "yyyy-MM-dd"),
+      gender: values.gender,
+      joinedDate: format(values.joinedDate!, "yyyy-MM-dd"),
+      type: values.type as EditUserPayload["type"],
+    });
+    return data;
+  },
+
+  async deleteUser(id: string): Promise<void> {
+    await apiClient.delete(`/user/${id}`);
   },
 };

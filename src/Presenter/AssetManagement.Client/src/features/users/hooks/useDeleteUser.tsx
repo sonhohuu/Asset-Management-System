@@ -1,6 +1,5 @@
 import { useState } from "react";
-
-import { deleteUser } from "../api/user.api";
+import { userApi } from "../api/user.api";
 
 interface UseDeleteUserResult {
   mutate: (id: string) => Promise<void>;
@@ -16,7 +15,7 @@ export function useDeleteUser(): UseDeleteUserResult {
     setIsLoading(true);
     setError(undefined);
     try {
-      await deleteUser(id);
+      await userApi.deleteUser(id);
     } catch (err) {
       setError(err as Error);
       throw err; // re-throw để component bắt được

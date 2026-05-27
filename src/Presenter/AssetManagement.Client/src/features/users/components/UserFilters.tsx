@@ -1,11 +1,13 @@
+import { useNavigate } from "react-router-dom";
 import { Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MultiSelectFilter } from "@/shared/components/MultiSelectFilter";
-import type { UserRole } from "../types/user.types";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { cn } from "@/lib/utils";
+
+import type { UserRole } from "../types/user.types";
 
 type UserFiltersProps = {
   search: string;
@@ -24,6 +26,8 @@ export function UserFilters({
   onRolesChange: onRoleChange,
   className,
 }: Readonly<UserFiltersProps>) {
+  const navigate = useNavigate();
+
   return (
     <div
       className={cn("flex flex-wrap items-center justify-between", className)}
@@ -51,7 +55,9 @@ export function UserFilters({
           </Button>
         </ButtonGroup>
 
-        <Button>Create new user</Button>
+        <Button onClick={() => navigate("/users/create")}>
+          Create new user
+        </Button>
       </div>
     </div>
   );

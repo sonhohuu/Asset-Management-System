@@ -44,6 +44,7 @@ export const userTableColumns: ColumnDefinition<UserRow>[] = [
           onClick={(event) => {
             event.stopPropagation();
 
+            // TODO: navigate to edit page
             toast.success("Edit user", {
               description: `${user.fullName} (${user.username})`,
             });
@@ -59,6 +60,7 @@ export const userTableColumns: ColumnDefinition<UserRow>[] = [
           onClick={(event) => {
             event.stopPropagation();
 
+            // TODO: call API to disable user
             toast.error("Disable user", {
               description: user.hasValidAssignments
                 ? "Cannot disable user with valid assignments."
