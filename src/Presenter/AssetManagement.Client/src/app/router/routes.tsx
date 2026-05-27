@@ -82,7 +82,7 @@ export const appRoutes: AppRoute[] = [
   },
 
   {
-    path: "/users/edit",
+    path: "/users/:id/edit",
     label: "Edit User",
     title: "Edit User",
     element: <EditUserPage />,

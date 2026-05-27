@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
+import { parse } from "date-fns";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,14 +47,18 @@ export function EditUserPage() {
   const [errors, setErrors] = useState<EditUserFormErrors>({});
 
   useEffect(() => {
-    if (!user) return;
-    setForm({
-      dateOfBirth: new Date(user.dateOfBirth),
-      gender: user.gender,
-      joinedDate: new Date(user.joinedDate),
-      type: user.type,
-    });
-  }, [user]);
+  if (!user) return;
+  
+  const dob = parse(user.dateOfBirth, "dd/MM/yyyy", new Date());
+  const jd = parse(user.joinedDate, "dd/MM/yyyy", new Date());
+  
+  setForm({
+    dateOfBirth: dob,
+    gender: user.gender,
+    joinedDate: jd,
+    type: user.type,
+  });
+}, [user]);
 
   const isFormComplete =
     form.dateOfBirth !== undefined &&
@@ -133,11 +138,10 @@ export function EditUserPage() {
 
           {/* Date of Birth */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">
-              Date of Birth
-            </Label>
+            <Label className="pt-2">Date of Birth</Label>
             <div className="grid gap-1">
               <DateFilter
+                key={form.dateOfBirth?.toISOString()}
                 placeholder="dd/MM/yyyy"
                 value={form.dateOfBirth}
                 onChange={(date) => handleChange("dateOfBirth", date!)}
@@ -176,11 +180,10 @@ export function EditUserPage() {
 
           {/* Joined Date */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">
-              Joined Date
-            </Label>
+            <Label className="pt-2">Joined Date</Label>
             <div className="grid gap-1">
               <DateFilter
+                key={form.joinedDate?.toISOString()}
                 placeholder="dd/MM/yyyy"
                 value={form.joinedDate}
                 onChange={(date) => handleChange("joinedDate", date!)}
@@ -194,9 +197,7 @@ export function EditUserPage() {
 
           {/* Type */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">
-              Type
-            </Label>
+            <Label className="pt-2">Type</Label>
             <Select
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}

@@ -7,7 +7,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  // DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -106,13 +105,6 @@ export function ChangePasswordDialog({
       setShowNew(false);
     }, 200);
   }
-
-  // const defaultTrigger = (
-  //   <Button variant="outline">
-  //     <KeyRound className="size-4" />
-  //     Change password
-  //   </Button>
-  // );
 
   return (
     <Dialog

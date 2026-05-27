@@ -5,7 +5,6 @@ import type { PagedResult } from "@/shared/types/paged.types";
 import type {
   CreateUserFormValues,
   EditUserFormValues,
-  EditUserPayload,
   GetUsersRequest,
   User,
   UserRow,
@@ -38,8 +37,13 @@ export const userApi = {
   },
 
   async getUserById(id: string): Promise<User> {
-    const { data } = await apiClient.get<User>(`/user/${id}`);
-    return data;
+    const response = await apiClient.get<any>(`/user/${id}`);
+    const data = response.data.data;
+    return {
+      ...data,
+      gender: data.gender === 0 ? "Female" : "Male",
+      type: data.type === 1 ? "Admin" : "Staff",
+    };
   },
 
   async createUser(values: CreateUserFormValues): Promise<User> {
@@ -56,10 +60,10 @@ export const userApi = {
 
   async updateUser(id: string, values: EditUserFormValues): Promise<User> {
     const { data } = await apiClient.put<User>(`/user/${id}`, {
-      dateOfBirth: format(values.dateOfBirth!, "yyyy-MM-dd"),
-      gender: values.gender,
-      joinedDate: format(values.joinedDate!, "yyyy-MM-dd"),
-      type: values.type as EditUserPayload["type"],
+      dateOfBirth: format(values.dateOfBirth!, "dd/MM/yyyy"),
+      gender: values.gender === "Male" ? 0 : 1,
+      joinedDate: format(values.joinedDate!, "dd/MM/yyyy"),
+      type: values.type === "Admin" ? 0 : 1,
     });
     return data;
   },

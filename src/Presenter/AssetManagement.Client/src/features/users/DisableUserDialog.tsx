@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Trash2 } from "lucide-react";
+import { XCircle } from "lucide-react";
 
 import {
   AlertDialog,
@@ -19,10 +19,11 @@ import { useDeleteUser } from "./hooks/useDeleteUser";
 
 type DisableUserDialogProps = {
   userId: string;
+  disabled?: boolean;
   onSuccess: () => void;
 };
 
-export function DisableUserDialog({ userId, onSuccess }: DisableUserDialogProps) {
+export function DisableUserDialog({ userId, disabled, onSuccess }: DisableUserDialogProps) {
   const [open, setOpen] = useState(false);
   const { mutate, isLoading } = useDeleteUser();
 
@@ -39,8 +40,15 @@ export function DisableUserDialog({ userId, onSuccess }: DisableUserDialogProps)
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant="ghost" size="icon" />}>
-        <Trash2 className="size-4 text-destructive" />
+      <AlertDialogTrigger render={
+        <Button
+          variant="ghost"
+          size="icon-xs"
+          disabled={disabled}
+          onClick={(e) => e.stopPropagation()}
+        />
+      }>
+        <XCircle className="size-4 text-destructive" />
       </AlertDialogTrigger>
 
       <AlertDialogContent>

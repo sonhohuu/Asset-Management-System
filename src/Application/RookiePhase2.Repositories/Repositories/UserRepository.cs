@@ -65,14 +65,6 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
         IPaginate<User> result = new Paginate<User>(query, page, pageSize, 1);
         return Task.FromResult(result);
     }
-
-    public async Task<User?> CreateUser(User user)
-    {
-        var createdUser = await context.Users.AddAsync(user);
-        await context.SaveChangesAsync();
-        return createdUser.Entity;
-    }
-
     public async Task<int> CountAsync(Expression<Func<User, bool>> predicate)
     {
         return await context.Users.CountAsync(predicate);

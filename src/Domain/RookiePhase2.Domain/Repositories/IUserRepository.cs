@@ -18,7 +18,6 @@ public interface IUserRepository : IRepository<User>
         int      page,
         int      pageSize);
     public Task<User> GetUserByIdAsync(Guid id);
-    public Task<User?> CreateUser(User user);
     Task<int> CountUserContainUsernameAsync(string userName);
     Task<int> CountAsync(Expression<Func<User, bool>> predicate);
 }

@@ -92,8 +92,8 @@ public class UserService(IUserRepository userRepository,
             HasChangedPasswordFirstTime = false,
             CreatedAtUtc = DateTime.UtcNow
         };
-        await userRepository.CreateUser(user);
-
+        await userRepository.InsertAsync(user);
+        await userRepository.SaveChangesAsync();
         return TResult<User>.Success(user);
     }
 
@@ -124,6 +124,7 @@ public class UserService(IUserRepository userRepository,
         user.Role = request.Type;
 
         await userRepository.UpdateAsync(user);
+        await userRepository.SaveChangesAsync();
 
         return TResult<User>.Success(user);
     }
