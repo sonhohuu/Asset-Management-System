@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Eye, EyeOff, KeyRound } from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
 import {
@@ -7,7 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
+  // DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -107,12 +107,12 @@ export function ChangePasswordDialog({
     }, 200);
   }
 
-  const defaultTrigger = (
-    <Button variant="outline">
-      <KeyRound className="size-4" />
-      Change password
-    </Button>
-  );
+  // const defaultTrigger = (
+  //   <Button variant="outline">
+  //     <KeyRound className="size-4" />
+  //     Change password
+  //   </Button>
+  // );
 
   return (
     <Dialog

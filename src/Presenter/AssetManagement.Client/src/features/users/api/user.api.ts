@@ -4,7 +4,6 @@ import { apiClient } from "@/api/client";
 import type { PagedResult } from "@/shared/types/paged.types";
 import type {
   CreateUserFormValues,
-  CreateUserPayload,
   EditUserFormValues,
   EditUserPayload,
   GetUsersRequest,
