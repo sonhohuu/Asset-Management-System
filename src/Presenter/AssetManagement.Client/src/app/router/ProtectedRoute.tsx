@@ -3,6 +3,7 @@ import { Navigate, Outlet } from "react-router-dom";
 // import { fakeUser, hasRole } from "@/app/router/auth";
 import type { UserRole } from "@/app/router/routes";
 import { useAuthContext } from "@/hooks/useAuthContext";
+import { useEffect, useState } from "react";
 
 type ProtectedRouteProps = {
   allowedRoles?: UserRole[];
@@ -12,8 +13,27 @@ export function ProtectedRoute({
   allowedRoles,
 }: Readonly<ProtectedRouteProps>) {
   const { isAuthenticated, user } = useAuthContext();
+  const [isChecking, setIsChecking] = useState(true);
+  const [authenticated, setAuthenticated] = useState(false);
 
-  if (!isAuthenticated) {
+  useEffect(() => {
+    async function checkAuth() {
+      try {
+        const result = await isAuthenticated();
+        console.log(result);
+        setAuthenticated(result);
+      } finally {
+        setIsChecking(false);
+      }
+    }
+    checkAuth();
+  }, [isAuthenticated]);
+
+  if (isChecking) {
+    return <div>Loading...</div>;
+  }
+
+  if (!authenticated) {
     return <Navigate to="/login" replace />;
   }
 

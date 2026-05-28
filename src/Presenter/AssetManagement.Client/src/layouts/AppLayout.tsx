@@ -1,6 +1,6 @@
 import { useLocation, Outlet } from "react-router-dom";
 
-import { fakeUser, hasRole } from "@/app/router/auth";
+import { hasRole } from "@/app/router/auth";
 import { appRoutes } from "@/app/router/routes";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { AppSidebar } from "@/shared/components/AppSidebar";
@@ -27,7 +27,7 @@ export function AppLayout() {
     <div className="min-h-screen overflow-x-hidden bg-background">
       <AppHeader
         title={currentRoute?.label ?? "Online Asset Management"}
-        username={fakeUser.username}
+        username={user!.username}
       />
 
       <div className="flex px-9 pt-12 gap-12">

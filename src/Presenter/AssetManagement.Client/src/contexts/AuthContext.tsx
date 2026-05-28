@@ -11,7 +11,7 @@ export interface AuthUser {
 export interface AuthContextValue {
     user: AuthUser | null;
     accessToken: string | null;
-    isAuthenticated: boolean;
+    isAuthenticated: () => Promise<boolean>;
     login: (data: SignInResponse) => void;
     setHasChangedPasswordFirstTime: () => void;
     logout: () => void;

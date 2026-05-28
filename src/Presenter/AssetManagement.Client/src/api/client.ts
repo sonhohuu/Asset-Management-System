@@ -3,7 +3,8 @@ import { getSessionStorage, setSessionStorage } from "@/stores/sessionStoragePro
 import axios from "axios";
 
 const API_BASE_URL = import.meta.env.PROD
-  ? new URL(import.meta.env.VITE_API_BASE_URL).pathname
+  // ? new URL(import.meta.env.VITE_API_BASE_URL).pathname
+  ? "/api/v1"
   : import.meta.env.VITE_API_BASE_URL;
 
 export const apiClient = axios.create({

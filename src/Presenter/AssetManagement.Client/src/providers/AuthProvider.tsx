@@ -1,4 +1,5 @@
 import { AuthContext, type AuthUser } from "@/contexts/AuthContext";
+import { authApi } from "@/features/auth/api/auth.api";
 import type { SignInResponse } from "@/features/auth/types/auth.types";
 import { restoreAuthFromSession } from "@/helpers/restoreAuthProvider";
 import { removeSessionStorage, setSessionStorage } from "@/stores/sessionStorageProvider";
@@ -49,12 +50,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuth({ user: authUser, accessToken: accessToken });
     }   
 
+    async function isAuthenticated(): Promise<boolean> {
+        console.log(!!accessToken && !!user);
+        if (!accessToken || !user) {
+            try {
+                const data = await authApi.refreshToken();
+
+                const resolvedLocation: AuthUser["location"] = data.data.location === 0 ? "HCM" : "HN";
+                const resolvedRole: AuthUser["role"] = data.data.role === 0 ? "Admin" : "Staff";
+
+                setSessionStorage<string>("accessToken", data.data.accessToken);
+                setSessionStorage<string>("username", data.data.username);
+                setSessionStorage<string>("role", resolvedRole);
+                setSessionStorage<string>("location", resolvedLocation);
+                setSessionStorage<boolean>("hasChangedPasswordFirstTime", data.data.hasChangedPasswordFirstTime);
+                const authUser: AuthUser = {
+                    role: resolvedRole,
+                    location: resolvedLocation,
+                    hasChangedPasswordFirstTime: data.data.hasChangedPasswordFirstTime,
+                    username: data.data.username
+                };
+                setAuth({ user: authUser, accessToken: data.data.accessToken });
+                return true;
+            } catch (error) {
+                console.log(error);
+                return false;
+            }
+        }
+        return true;
+    }
+
     return (
         <AuthContext.Provider
             value={{
                 user,
                 accessToken,
-                isAuthenticated: !!accessToken && !!user,
+                isAuthenticated,
                 login,
                 setHasChangedPasswordFirstTime,
                 logout,
