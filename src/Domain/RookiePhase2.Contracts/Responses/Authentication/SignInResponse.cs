@@ -6,5 +6,6 @@ public class SignInResponse
     public string AccessToken { get; set; }
     public int Location { get; set; }
     public int Role { get; set; }
+    public string Username { get; set; }
     public bool HasChangedPasswordFirstTime { get; set; }
 }

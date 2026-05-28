@@ -12,7 +12,7 @@ import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 import { CreateUserPage } from "@/features/users/CreateUserPage";
 import { EditUserPage } from "@/features/users/EditUserPage";
 
-export type UserRole = "admin" | "staff";
+export type UserRole = "Admin" | "Staff";
 
 export type AppRoute = {
   path: string;
@@ -59,7 +59,7 @@ export const appRoutes: AppRoute[] = [
     label: "Home",
     title: "Home",
     element: <HomePage />,
-    allowedRoles: ["admin", "staff"],
+    allowedRoles: ["Admin", "Staff"],
     showInSidebar: true,
   },
 
@@ -68,7 +68,7 @@ export const appRoutes: AppRoute[] = [
     label: "Manage User",
     title: "Manage User",
     element: <ManageUserPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: true,
   },
 
@@ -77,7 +77,7 @@ export const appRoutes: AppRoute[] = [
     label: "Create User",
     title: "Create User",
     element: <CreateUserPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: false,
   },
 
@@ -86,7 +86,7 @@ export const appRoutes: AppRoute[] = [
     label: "Edit User",
     title: "Edit User",
     element: <EditUserPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: false,
   },
 
@@ -95,7 +95,7 @@ export const appRoutes: AppRoute[] = [
     label: "Manage Asset",
     title: "Manage Asset",
     element: <ManageAssetPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: true,
   },
 
@@ -104,7 +104,7 @@ export const appRoutes: AppRoute[] = [
     label: "Manage Assignment",
     title: "Manage Assignment",
     element: <ManageAssignmentPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: true,
   },
 
@@ -113,7 +113,7 @@ export const appRoutes: AppRoute[] = [
     label: "Request for Returning",
     title: "Request for Returning",
     element: <RequestForReturningPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: true,
   },
 
@@ -122,7 +122,7 @@ export const appRoutes: AppRoute[] = [
     label: "Report",
     title: "Report",
     element: <ReportPage />,
-    allowedRoles: ["admin"],
+    allowedRoles: ["Admin"],
     showInSidebar: true,
   },
 ];

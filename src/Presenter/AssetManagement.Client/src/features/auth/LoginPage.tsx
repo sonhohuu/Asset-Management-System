@@ -4,48 +4,64 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { useState } from "react";
-import { z } from "zod";
+import { loginSchema } from "@/features/auth/schemas/auth.schema"
+import type { SignInRequest } from "./types/auth.types";
+import { toast } from "sonner";
+import { useNavigate } from "react-router-dom";
+import { useLogin } from "./hooks/useLogin";
+import { Spinner } from "@/components/ui/spinner";
+import { useAuthContext } from "@/hooks/useAuthContext";
 // import { AppHeader } from "@/shared/components/AppHeader";
-
-const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, "Username is required."),
-
-  password: z 
-    .string()
-    .min(8, "Password must be at least 8 characters.")
-});
 export function LoginPage() {
-  const [username, setUsername] = useState<string>();
-  const [password, setPassword] = useState<string>();
+  const navigate = useNavigate();
+  const { login } = useAuthContext();
+  const { mutate: loginSubmit, isPending } = useLogin();
+  const [loginForm, setLoginForm] = useState<SignInRequest>({
+    username: "",
+    password: ""
+  });
   const [errors, setErrors] = useState<{
     username?: string;
     password?: string;
   }>({});
 
-  const handleSubmit = () => {
-    const result = loginSchema.safeParse({
-      username,
-      password,
-    });
-
+  function validate(): boolean {
+    const result = loginSchema.safeParse(loginForm);
     if (!result.success) {
-      const fieldErrors: {
-        username?: string;
-        password?: string;
-      } = {};
-
-      result.error.issues.forEach((issue) => {
-        const fieldName = issue.path[0] as "username" | "password";
-
-        fieldErrors[fieldName] = issue.message;
-      });
-
-      setErrors(fieldErrors);
-
-      return;
+      const next: Partial<Record<keyof SignInRequest, string>> = {};
+      for (const issue of result.error.issues) {
+        const field = issue.path[0] as keyof SignInRequest;
+        if (!next[field]) next[field] = issue.message;
+      }
+      setErrors(next);
+      return false;
     }
+    setErrors({});
+    return true;
+  }
+  function handleChange<K extends keyof SignInRequest>(
+    field: K,
+    value: SignInRequest[K]
+  ) {
+    setLoginForm((prev: SignInRequest) => ({ ...prev, [field]: value}));
+
+    setErrors((prev: Partial<Record<keyof SignInRequest, string>>) => ({
+      ...prev,
+      [field]: undefined,
+    }));
+  }
+
+  const handleSubmit = () => {
+    if (!validate()) return;
+    loginSubmit(loginForm, {
+      onSuccess: (data) => {
+        login(data.data);
+        navigate("/");
+      },
+      onError: () => {
+        toast.error("Wrong username or password. Please try again.");
+      },
+    });
   }
 
   return (
@@ -62,27 +78,41 @@ export function LoginPage() {
           </CardHeader>
           <CardContent className="grid max-w-2xl gap-5">
             <div className="flex justify-between items-center">
-              <Label htmlFor="username">Username</Label>
+              <Label htmlFor="username">
+                Username<span className="text-destructive">*</span>
+              </Label>
               <Input id="username" placeholder="Username" className="w-2xs" 
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}/>
+                  value={loginForm.username}
+                  required
+                  onChange={(e) => 
+                    handleChange("username", e.target.value)
+                  }/>
             </div>
+            {errors.username && (
+              <p className="text-s text-destructive">{errors.username}</p>
+            )}
 
             <div className="flex justify-between items-center">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">
+                Password<span className="text-destructive">*</span>
+                </Label>
               <Input id="password" placeholder="Password" className="w-2xs" type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}/>
+                  value={loginForm.password}
+                  required
+                  onChange={(e) => 
+                    handleChange("password", e.target.value)
+                  }/>
             </div>
             {errors.password && (
-              <p className="text-red-500 text-sm">
-                {errors.password}
-              </p>
+              <p className="text-s text-destructive">{errors.password}</p>
             )}
 
             <div className="flex justify-end">
               <Button className="w-20"
-                      onClick={handleSubmit}>Create</Button>
+                      onClick={handleSubmit}>
+                        {isPending && <Spinner />}
+                        Login
+                      </Button>
             </div>
           </CardContent>
         </Card>

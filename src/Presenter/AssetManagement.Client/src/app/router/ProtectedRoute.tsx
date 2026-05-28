@@ -1,7 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
 
-import { fakeUser, hasRole } from "@/app/router/auth";
+// import { fakeUser, hasRole } from "@/app/router/auth";
 import type { UserRole } from "@/app/router/routes";
+import { useAuthContext } from "@/hooks/useAuthContext";
 
 type ProtectedRouteProps = {
   allowedRoles?: UserRole[];
@@ -10,12 +11,14 @@ type ProtectedRouteProps = {
 export function ProtectedRoute({
   allowedRoles,
 }: Readonly<ProtectedRouteProps>) {
-  if (!fakeUser.isAuthenticated) {
+  const { isAuthenticated, user } = useAuthContext();
+
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
-  if (!hasRole(fakeUser.role, allowedRoles)) {
-    return <Navigate to="/" replace />;
+  if (allowedRoles && user && !allowedRoles.includes(user.role)) {
+    return <Navigate to="/404" replace />;
   }
 
   return <Outlet />;

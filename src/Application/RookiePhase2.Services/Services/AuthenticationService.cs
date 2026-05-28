@@ -80,7 +80,7 @@ public class AuthenticationService(
         User? user = await userRepository.GetUserByUsernameAsync(request.Username);
         if (user == null || !passwordHasher.Verify(request.Password, user.PasswordHashed))
         {
-            return TResult<SignInResponse>.Failure("Username or password is wrong!");
+            return TResult<SignInResponse>.Failure("Username or password is wrong!", ErrorCodes.BAD_REQUEST);
         }
         var token = jwtService.GenerateAccessToken(user);
         RefreshToken refreshTokenGenerated = new RefreshToken()
@@ -99,6 +99,7 @@ public class AuthenticationService(
             Role = (int)user.Role,
             Location = (int)user.Location,
             AccessToken = token,
+            Username = user.Username,
             HasChangedPasswordFirstTime = user.HasChangedPasswordFirstTime,
             RefreshToken = refreshTokenGenerated.TokenHashed
         });
@@ -134,6 +135,7 @@ public class AuthenticationService(
             Location = (int)refreshTokenCheck.User.Location,
             Role = (int)refreshTokenCheck.User.Role,
             AccessToken = accessToken,
+            Username = refreshTokenCheck.User.Username,
             HasChangedPasswordFirstTime = refreshTokenCheck.User.HasChangedPasswordFirstTime,
             RefreshToken = refreshTokenGenerated.TokenHashed
         });

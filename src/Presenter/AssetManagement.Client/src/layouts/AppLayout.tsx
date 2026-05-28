@@ -4,9 +4,14 @@ import { fakeUser, hasRole } from "@/app/router/auth";
 import { appRoutes } from "@/app/router/routes";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { AppSidebar } from "@/shared/components/AppSidebar";
+import { useAuthContext } from "@/hooks/useAuthContext";
+import { ChangePasswordFirstTimeDialog } from "@/features/auth/ChangePasswordFirstTimeDialog";
+import { useState } from "react";
 
 export function AppLayout() {
   const location = useLocation();
+  const { user } = useAuthContext();
+  const [changePasswordFirstTimeOpen, setChangePasswordTimeOpen] = useState(!user?.hasChangedPasswordFirstTime);
 
   const currentRoute = appRoutes.find(
     (route) => route.path === location.pathname,
@@ -14,10 +19,11 @@ export function AppLayout() {
 
   const visibleRoutes = appRoutes.filter(
     (route) =>
-      route.showInSidebar && hasRole(fakeUser.role, route.allowedRoles),
+      route.showInSidebar && hasRole(user!.role, route.allowedRoles),
   );
 
   return (
+    
     <div className="min-h-screen overflow-x-hidden bg-background">
       <AppHeader
         title={currentRoute?.label ?? "Online Asset Management"}
@@ -31,6 +37,10 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      <ChangePasswordFirstTimeDialog
+        open={changePasswordFirstTimeOpen}
+        onOpenChange={setChangePasswordTimeOpen}
+      />
     </div>
   );
 }
