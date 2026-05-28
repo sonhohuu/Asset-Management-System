@@ -2,7 +2,6 @@
 
 public interface IDeleteAuditable : IModificationAuditable
 {
-    public bool IsDeleted => DeletedAtUtc != null;
 
     public string? DeleterId { get; set; }
     public DateTime? DeletedAtUtc { get; set; }
@@ -10,7 +9,6 @@ public interface IDeleteAuditable : IModificationAuditable
 
 public class DeletionAudited : ModificationAudited, IDeleteAuditable
 {
-    public bool IsDeleted => DeletedAtUtc != null;
     public string? DeleterId { get; set; }
     public DateTime? DeletedAtUtc { get; set; }
 }

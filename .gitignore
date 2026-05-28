@@ -44,3 +44,6 @@ msbuild.wrn
 
 # appsettings
 appsettings.*.json
+
+# wwwroot
+wwwroot

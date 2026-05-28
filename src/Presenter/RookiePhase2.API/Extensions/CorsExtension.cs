@@ -9,7 +9,7 @@ public static class CorsExtension
             options.AddPolicy("Client",
                 policy =>
                 {
-                    policy.WithOrigins("http://localhost:5000" ?? string.Empty)
+                    policy.WithOrigins("http://localhost:5173" ?? string.Empty)
                         .AllowAnyHeader()
                         .AllowAnyMethod()
                         .AllowCredentials();

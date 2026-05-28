@@ -1,5 +1,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using RookiePhase2.Repositories.Persistence.Data;
+using RookiePhase2.Repositories.Persistence.Interceptor;
 
 namespace RookiePhase2.Repositories;
 
@@ -10,11 +12,14 @@ public static class DependencyInjection
         => services
             .AddRepositories()
             .AddPersistence(configuration)
+            .AddSeeding()
+            .AddInterceptors()
             .AddUtils();
 
     public static IServiceCollection AddRepositories(this IServiceCollection services)
     {
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         return services;
     }
 
@@ -22,14 +27,27 @@ public static class DependencyInjection
     {
         string connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
 
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        services.AddDbContext<AppDbContext>((sp, options) =>
+            options.UseSqlServer(connectionString)
+                   .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
         return services;
     }
 
     public static IServiceCollection AddUtils(this IServiceCollection services)
     {
         services.AddScoped<IPasswordHasher, PasswordHasher>();
+        return services;
+    }
+
+    public static IServiceCollection AddSeeding(this IServiceCollection services)
+    {
+        services.AddScoped<DataSeeding>();
+        return services;
+    }
+
+    public static IServiceCollection AddInterceptors(this IServiceCollection services)
+    {
+        services.AddScoped<AuditSaveChangesInterceptor>();
         return services;
     }
 }

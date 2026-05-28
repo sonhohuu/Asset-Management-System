@@ -5,6 +5,10 @@ variables:
     value: "**/*[Tt]ests/*.csproj"
   - name: BuildType
     value: "Release"
+  - name: FrontendProjectPath 
+    value: "src/Presenter/AssetManagement.Client" 
+  - name: ApiProjectPath 
+    value: "src/Presenter/RookiePhase2.API"
 
 trigger:
   branches:
@@ -22,6 +26,51 @@ jobs:
     steps:
       - checkout: self
         fetchDepth: 1
+      - task: NodeTool@0 
+        displayName: "Install Node.js" 
+        inputs: 
+          versionSpec: "22.x"
+        
+      - task: PowerShell@2
+        displayName: "Generate appsettings.Production.json"
+        inputs:
+          targetType: "inline"
+          script: |
+            $json = @"
+            {
+              "ConnectionStrings": {
+                "DefaultConnection": "$(DefaultConnection)"
+              },
+              "JwtSettings": {
+                "Issuer": "$(JwtIssuer)",
+                "Audience": "$(JwtAudience)",
+                "SecretKey": "$(JwtSecretKey)",
+                "AccessTokenExpirationMinutes": 15,
+                "RefreshTokenExpirationDays": 7
+              }
+            }
+            "@
+
+            $outputPath = "$(Build.SourcesDirectory)/$(ApiProjectPath)/appsettings.Production.json"
+
+            Write-Host "Writing appsettings.Production.json to $outputPath"
+            
+            $json | Out-File -FilePath $outputPath -Encoding utf8
+      - task: PowerShell@2
+        displayName: "Install Frontend Dependencies"
+        inputs: 
+          targetType: "inline" 
+          script: | 
+            cd "$(Build.SourcesDirectory)/$(FrontendProjectPath)" 
+            npm ci
+
+      - task: PowerShell@2
+        displayName: "Build Frontend"
+        inputs:
+          targetType: "inline"
+          script: | 
+            cd "$(Build.SourcesDirectory)/$(FrontendProjectPath)" 
+            npm run build
 
       - task: DotNetCoreCLI@2
         displayName: Restore

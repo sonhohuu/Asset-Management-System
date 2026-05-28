@@ -7,12 +7,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\Domain\RookiePhase2.Contracts\RookiePhase2.Contracts.csproj" />
     <ProjectReference Include="..\RookiePhase2.Repositories\RookiePhase2.Repositories.csproj" />
+    <ProjectReference Include="..\..\Domain\RookiePhase2.Contracts\RookiePhase2.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentValidation" Version="8.3.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
     <PackageReference Include="Scrutor" Version="7.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.0" />
+
   </ItemGroup>
 
 </Project>

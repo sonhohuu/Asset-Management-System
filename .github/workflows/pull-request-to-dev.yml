@@ -1,0 +1,140 @@
+name: Pull Request From Feature/* To Dev
+
+on:
+  pull_request:
+    branches:
+      - dev
+
+permissions:
+  contents: read
+  checks: write
+  pull-requests: write
+
+jobs:
+  ci-after-pulling-request:
+    env:
+      ConnectionStrings__DefaultConnection: ${{ secrets.CONNECTIONSTRINGS__DEFAULTCONNECTION }}
+
+      JwtSettings__Issuer: ${{ secrets.JWTSETTINGS__ISSUER }}
+      JwtSettings__Audience: ${{ secrets.JWTSETTINGS__AUDIENCE }}
+      JwtSettings__SecretKey: ${{ secrets.JWTSETTINGS__SECRETKEY }}
+      JwtSettings__AccessTokenExpirationMinutes: ${{ secrets.JWTSETTINGS__ACCESSTOKENEXPIRATIONMINUTES }}
+      JwtSettings__RefreshTokenExpirationDays: ${{ secrets.JWTSETTINGS__REFRESHTOKENEXPIRATIONDAYS }}
+    if: startsWith(github.head_ref, 'feature/') || startsWith(github.head_ref, 'chore/')
+
+    runs-on: ubuntu-latest
+
+    steps:
+      # Checkout source
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Setup Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/Presenter/AssetManagement.Client/package-lock.json
+
+      # Install dependencies
+      - name: Install frontend dependencies
+        working-directory: src/Presenter/AssetManagement.Client
+        run: npm ci
+
+      # Build React app
+      - name: Build frontend
+        working-directory: src/Presenter/AssetManagement.Client
+        run: npm run build
+
+      # Setup .NET
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.108
+
+      - name: Generate production appsettings
+        working-directory: src/Presenter/RookiePhase2.API
+        run: |
+          cat > appsettings.Production.json <<EOF
+          {
+            "ConnectionStrings": {
+              "DefaultConnection": "${{ secrets.CONNECTIONSTRINGS__DEFAULTCONNECTION }}"
+            },
+            "JwtSettings": {
+              "Issuer": "${{ secrets.JWTSETTINGS__ISSUER }}",
+              "Audience": "${{ secrets.JWTSETTINGS__AUDIENCE }}",
+              "SecretKey": "${{ secrets.JWTSETTINGS__SECRETKEY }}",
+              "AccessTokenExpirationMinutes": 15,
+              "RefreshTokenExpirationDays": 7
+            }
+          }
+          EOF
+
+      # Restore
+      - name: Restore dependencies
+        run: dotnet restore
+
+      # Build
+      - name: Build solution
+        run: dotnet build --no-restore
+
+      # Publish API
+      - name: Publish API
+        run: >
+          dotnet publish
+          ./src/Presenter/RookiePhase2.API/RookiePhase2.API.csproj
+          -c Release
+          -o ./publish/api
+
+      # Upload API artifact
+      - name: Upload API Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rookiephase2-api
+          path: ./publish/api
+
+      # Run unit tests + coverage + trx report
+      - name: Run tests
+        run: >
+          dotnet test
+          --no-build
+          --collect:"XPlat Code Coverage"
+          --logger "trx"
+          --results-directory ./TestResults
+
+      # Upload raw test results
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: ./TestResults
+
+      # Publish readable test report on GitHub UI
+      - name: Publish Test Report
+        uses: dorny/test-reporter@v1
+        if: always()
+        with:
+          name: Unit Test Results
+          path: ./TestResults/**/*.trx
+          reporter: dotnet-trx
+
+      # Install report generator
+      - name: Install ReportGenerator
+        run: dotnet tool install -g dotnet-reportgenerator-globaltool
+
+      # Generate HTML coverage report
+      - name: Generate Coverage Report
+        run: >
+          reportgenerator
+          -reports:./TestResults/**/coverage.cobertura.xml
+          -targetdir:./CoverageReport
+          -reporttypes:Html
+
+      # Upload coverage report artifact
+      - name: Upload Coverage Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: ./CoverageReport
