@@ -53,9 +53,11 @@ export function ManageUserPage() {
   });
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
-  const { data: selectedUser, isLoading: isDetailLoading, error: detailError } = useGetUser(
-    selectedUserId ?? "",
-  );
+  const {
+    data: selectedUser,
+    isPending: isDetailLoading,
+    error: detailError,
+  } = useGetUser(selectedUserId ?? "");
 
   function handleCloseDetailModal() {
     setIsDetailOpen(false);

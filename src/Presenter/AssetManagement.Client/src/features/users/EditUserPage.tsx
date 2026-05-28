@@ -27,8 +27,8 @@ export function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const { data: user, isLoading } = useGetUser(id!);
-  const { mutate: editUser, isPending } = useEditUser();
+  const { data: user, isPending: isLoading } = useGetUser(id!);
+  const { mutate: editUser, isPending, isSuccess } = useEditUser();
 
   const [form, setForm] = useState<EditUserFormValues>({
     dateOfBirth: undefined as unknown as Date,
@@ -47,18 +47,18 @@ export function EditUserPage() {
   const [errors, setErrors] = useState<EditUserFormErrors>({});
 
   useEffect(() => {
-  if (!user) return;
-  
-  const dob = parse(user.dateOfBirth, "dd/MM/yyyy", new Date());
-  const jd = parse(user.joinedDate, "dd/MM/yyyy", new Date());
-  
-  setForm({
-    dateOfBirth: dob,
-    gender: user.gender,
-    joinedDate: jd,
-    type: user.type,
-  });
-}, [user]);
+    if (!user) return;
+
+    const dob = parse(user.dateOfBirth, "dd/MM/yyyy", new Date());
+    const jd = parse(user.joinedDate, "dd/MM/yyyy", new Date());
+
+    setForm({
+      dateOfBirth: dob,
+      gender: user.gender,
+      joinedDate: jd,
+      type: user.type,
+    });
+  }, [user]);
 
   const isFormComplete =
     form.dateOfBirth !== undefined &&
@@ -66,7 +66,10 @@ export function EditUserPage() {
     form.type !== "";
 
   const isSaveDisabled =
-    !isFormComplete || isPending || Object.values(errors).some(Boolean);
+    !isFormComplete ||
+    isPending ||
+    isSuccess ||
+    Object.values(errors).some(Boolean);
 
   function validate(): boolean {
     const result = editUserSchema.safeParse(form);

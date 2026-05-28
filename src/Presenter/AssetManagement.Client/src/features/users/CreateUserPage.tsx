@@ -24,7 +24,7 @@ import { createUserSchema } from "./schemas/user.schema";
 
 export function CreateUserPage() {
   const navigate = useNavigate();
-  const { mutate: createUser, isPending } = useCreateUser();
+  const { mutate: createUser, isPending, isSuccess } = useCreateUser();
 
   const [form, setForm] = useState<CreateUserFormValues>({
     firstName: "",
@@ -214,7 +214,7 @@ export function CreateUserPage() {
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-2">
-            <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+            <Button onClick={handleSubmit} disabled={isSaveDisabled || isSuccess}>
               {isPending && <Spinner />}
               Save
             </Button>
