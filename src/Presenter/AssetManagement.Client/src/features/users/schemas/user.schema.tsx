@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { noSpecialChars } from "@/helpers/noSpecialChars";
 
 function superRefineDate(
   data: { dateOfBirth?: Date; joinedDate?: Date },
@@ -54,8 +55,8 @@ function superRefineDate(
 
 export const createUserSchema = z
   .object({
-    firstName: z.string().min(1, "First name is required."),
-    lastName: z.string().min(1, "Last name is required."),
+    firstName: noSpecialChars("First name"),
+    lastName: noSpecialChars("Last name"),
     dateOfBirth: z.preprocess(
       (val) => val,
       z.date({ message: "Date of birth is required." }),

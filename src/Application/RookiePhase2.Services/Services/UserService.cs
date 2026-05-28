@@ -45,6 +45,12 @@ public class UserService(IUserRepository userRepository,
     public async Task<TResult> DisableUser(Guid id)
     {
         var user = await userRepository.GetUserByIdAsync(id);
+
+        if(user.Id == currentUserService.UserId)
+        {
+            return TResult.Failure("User can't disable yourself", ErrorCodes.BAD_REQUEST);
+        }
+
         if (user != null)
         {
             await userRepository.DeleteAsync(user);
