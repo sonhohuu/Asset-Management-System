@@ -38,11 +38,23 @@ export const userApi = {
 
   async getUserById(id: string): Promise<User> {
     const response = await apiClient.get<any>(`/user/${id}`);
-    const data = response.data.data;
+    const data = response?.data?.data;
+
+    if (!data) {
+      throw new Error(response?.data?.message ?? "Cannot load user detail.");
+    }
+
+    const firstName = data.firstName ?? "";
+    const lastName = data.lastName ?? "";
+
     return {
       ...data,
-      gender: data.gender === 0 ? "Female" : "Male",
-      type: data.type === 1 ? "Admin" : "Staff",
+      firstName,
+      lastName,
+      fullName: `${lastName} ${firstName}`.trim(),
+      gender: data.gender === 0 ? "Male" : "Female",
+      type: data.type === 1 ? "Staff" : "Admin",
+      location: data.location === 1 ? "HN" : "HCM",
     };
   },
 
