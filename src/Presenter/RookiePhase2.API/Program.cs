@@ -27,9 +27,9 @@ app.UseCors("Client");
 
 app.UseDefaultFiles();
 app.UseStaticFiles();
-await app.ApplyMigrations();
+// await app.ApplyMigrations();
 
-await app.ApplyMigrations();
+// await app.ApplyMigrations();
 
 app.UseHttpsRedirection();
 

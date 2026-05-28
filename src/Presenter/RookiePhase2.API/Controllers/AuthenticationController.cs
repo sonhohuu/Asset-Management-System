@@ -66,8 +66,24 @@ public class AuthenticationController(
                 switch (result.ErrorCode)
                 {
                     case Services.Common.Constants.ErrorCodes.UNAUTHORIZED:
+                        Response.Cookies.Delete(
+                            "refreshToken",
+                            new CookieOptions
+                            {
+                                HttpOnly = true,
+                                Secure = true,
+                                SameSite = SameSiteMode.None,
+                            });
                         return Unauthorized(ApiResponse<SignInResponse>.Fail(result.Error));
                     default:
+                        Response.Cookies.Delete(
+                            "refreshToken",
+                            new CookieOptions
+                            {
+                                HttpOnly = true,
+                                Secure = true,
+                                SameSite = SameSiteMode.None,
+                            });
                         return BadRequest(ApiResponse<SignInResponse>.Fail(result.Error));
                 }
         }

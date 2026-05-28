@@ -96,7 +96,7 @@ export function ChangePasswordFirstTimeDialog({
             onOpenChange={() => {
             }}
             >
-                <DialogContent className="sm:max-w-md">
+                <DialogContent showCloseButton={false} className="sm:max-w-md">
                     <DialogHeader>
                         <DialogTitle className="text-destructive">
                             Change password
