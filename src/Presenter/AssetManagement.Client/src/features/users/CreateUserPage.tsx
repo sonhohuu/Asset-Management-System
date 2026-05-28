@@ -105,13 +105,18 @@ export function CreateUserPage() {
             <Label htmlFor="firstName" className="pt-2">
               First Name
             </Label>
-            <Input
-              id="firstName"
-              value={form.firstName}
-              onChange={(e) => handleChange("firstName", e.target.value)}
-              placeholder="Enter first name"
-              maxLength={50}
-            />
+            <div className="grid gap-1">
+              <Input
+                id="firstName"
+                value={form.firstName}
+                onChange={(e) => handleChange("firstName", e.target.value)}
+                placeholder="Enter first name"
+                maxLength={50}
+              />
+              {errors.firstName && (
+                <p className="text-xs text-destructive">{errors.firstName}</p>
+              )}
+            </div>
           </div>
 
           {/* Last Name */}
@@ -119,20 +124,23 @@ export function CreateUserPage() {
             <Label htmlFor="lastName" className="pt-2">
               Last Name
             </Label>
-            <Input
-              id="lastName"
-              value={form.lastName}
-              onChange={(e) => handleChange("lastName", e.target.value)}
-              placeholder="Enter last name"
-              maxLength={50}
-            />
+            <div className="grid gap-1">
+              <Input
+                id="lastName"
+                value={form.lastName}
+                onChange={(e) => handleChange("lastName", e.target.value)}
+                placeholder="Enter last name"
+                maxLength={50}
+              />
+              {errors.lastName && (
+                <p className="text-xs text-destructive">{errors.lastName}</p>
+              )}
+            </div>
           </div>
 
           {/* Date of Birth */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">
-              Date of Birth
-            </Label>
+            <Label className="pt-2">Date of Birth</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -173,9 +181,7 @@ export function CreateUserPage() {
 
           {/* Joined Date */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">
-              Joined Date
-            </Label>
+            <Label className="pt-2">Joined Date</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -191,9 +197,7 @@ export function CreateUserPage() {
 
           {/* Type */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">
-              Type
-            </Label>
+            <Label className="pt-2">Type</Label>
             <Select
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}
