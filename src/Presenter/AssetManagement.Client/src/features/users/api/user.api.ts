@@ -10,12 +10,14 @@ import type {
   UserRow,
 } from "../types/user.types";
 
-import type { UserListItem } from '../types/user';
-import type { Paginate } from '../../../shared/types/paginate';
+import type { UserListItem } from "../types/user";
+import type { Paginate } from "../../../shared/types/paginate";
 
 export const userApi = {
   async getUsers(request: GetUsersRequest): Promise<PagedResult<UserRow>> {
-    const { data: apiResponse } = await apiClient.get<{ data: Paginate<UserListItem> }>('/user', {
+    const { data: apiResponse } = await apiClient.get<{
+      data: Paginate<UserListItem>;
+    }>("/user", {
       params: {
         page: request.page,
         pageSize: request.pageSize,
