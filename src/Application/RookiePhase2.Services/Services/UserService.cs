@@ -77,8 +77,8 @@ public class UserService(IUserRepository userRepository,
             return TResult<User>.Failure(errors);
         }
         await validatorService.ValidateAsync(request);
-        //if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
-        //    return TResult<User>.Failure("Invalid current user location claim.");
+        if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
+           return TResult<User>.Failure("Invalid current user location claim.");
 
         int count_users = await userRepository.CountUsersAsync();
         string userName = await GenerateUserNameAsync(request.FirstName, request.LastName);
@@ -92,8 +92,8 @@ public class UserService(IUserRepository userRepository,
             PasswordHashed = passwordHasher.Hash(GetPassword(userName, request.DateOfBirth)),
             DateOfBirth = DateTime.ParseExact(request.DateOfBirth, "dd/MM/yyyy", CultureInfo.InvariantCulture),
             Role = request.Type,
-            //Location = adminLocation,
-            Location = Location.HCM,
+            Location = adminLocation,
+            //Location = Location.HCM,
             JoinedDate = DateTime.ParseExact(request.JoinedDate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
             HasChangedPasswordFirstTime = false,
             CreatedAtUtc = DateTime.UtcNow

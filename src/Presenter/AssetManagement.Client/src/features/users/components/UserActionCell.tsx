@@ -4,7 +4,7 @@ import { Pencil, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
-import { DisableUserDialog } from "../DisableUserDialog";
+import { DisableUserDialog } from "./DisableUserDialog";
 import type { UserRow } from "../types/user.types";
 
 export function UserActionCell({ user }: { user: UserRow }) {

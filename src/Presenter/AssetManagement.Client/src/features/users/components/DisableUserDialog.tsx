@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
   AlertDialog,
@@ -11,7 +12,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
-import { useDeleteUser } from "./hooks/useDeleteUser";
+import { useDeleteUser } from "../hooks/useDeleteUser";
 
 type DisableUserDialogProps = {
   userId: string;
@@ -26,16 +27,20 @@ export function DisableUserDialog({
   onOpenChange,
   onSuccess,
 }: DisableUserDialogProps) {
-  const { mutate, isLoading } = useDeleteUser();
+  const { mutate, isPending } = useDeleteUser();
+  const queryClient = useQueryClient();
 
-  async function handleDisable() {
-    try {
-      await mutate(userId);
-      toast.success("User disabled successfully");
-      onSuccess();
-    } catch {
-      toast.error("Failed to disable user");
-    }
+  function handleDisable() {
+    mutate(userId, {
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['users'] });
+        toast.success("User disabled successfully");
+        onSuccess();
+      },
+      onError: () => {
+        toast.error("Failed to disable user");
+      },
+    });
   }
 
   return (
@@ -58,16 +63,16 @@ export function DisableUserDialog({
         <AlertDialogFooter>
           <AlertDialogAction
             className="bg-destructive text-white hover:bg-destructive/90"
-            disabled={isLoading}
+            disabled={isPending}
             onClick={(event) => {
               event.preventDefault();
               handleDisable();
             }}
           >
-            {isLoading ? "Disabling..." : "Disable"}
+            {isPending ? "Disabling..." : "Disable"}
           </AlertDialogAction>
 
-          <AlertDialogCancel disabled={isLoading}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
