@@ -2,17 +2,12 @@ import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { apiClient } from "@/api/client";
+import { AppDialog } from "@/shared/components/AppDialog";
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
@@ -115,118 +110,107 @@ export function ChangePasswordDialog({
   }
 
   return (
-    <Dialog
+    <AppDialog
       open={open}
-      onOpenChange={(val) => {
-        if (!val) handleClose();
+      onOpenChange={(value) => {
+        if (!value) {
+          handleClose();
+        }
       }}
+      title="Change Password"
+      showCloseButton
+      className="sm:max-w-lg"
     >
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-destructive">
-            Change password
-          </DialogTitle>
-        </DialogHeader>
-
-        {step === "form" ? (
-          <div className="grid gap-5 py-2">
-            {/* Old Password */}
-            <div className="grid grid-cols-[120px_1fr] items-start gap-4">
-              <Label className="pt-2">Old password</Label>
-              <div className="grid gap-1">
-                <div className="relative">
-                  <Input
-                    type={showOld ? "text" : "password"}
-                    value={form.oldPassword}
-                    onChange={(e) =>
-                      handleChange("oldPassword", e.target.value)
-                    }
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowOld((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  >
-                    {showOld ? (
-                      <EyeOff className="size-4" />
-                    ) : (
-                      <Eye className="size-4" />
-                    )}
-                  </button>
-                </div>
-                {errors.oldPassword && (
-                  <p className="text-xs text-destructive">
-                    {errors.oldPassword}
-                  </p>
-                )}
+      {step === "form" ? (
+        <div className="grid gap-5 py-2">
+          {/* Old Password */}
+          <div className="grid grid-cols-[120px_1fr] items-start gap-4">
+            <Label className="pt-2">Old password</Label>
+            <div className="grid gap-1">
+              <div className="relative">
+                <Input
+                  type={showOld ? "text" : "password"}
+                  value={form.oldPassword}
+                  onChange={(e) => handleChange("oldPassword", e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowOld((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
+                  {showOld ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
               </div>
-            </div>
-
-            {/* New Password */}
-            <div className="grid grid-cols-[120px_1fr] items-start gap-4">
-              <Label className="pt-2">New password</Label>
-              <div className="grid gap-1">
-                <div className="relative">
-                  <Input
-                    type={showNew ? "text" : "password"}
-                    value={form.newPassword}
-                    onChange={(e) =>
-                      handleChange("newPassword", e.target.value)
-                    }
-                    className="pr-10"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNew((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-                  >
-                    {showNew ? (
-                      <EyeOff className="size-4" />
-                    ) : (
-                      <Eye className="size-4" />
-                    )}
-                  </button>
-                </div>
-                {errors.newPassword && (
-                  <p className="text-xs text-destructive">
-                    {errors.newPassword}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Actions */}
-            <div className="flex justify-end gap-3 pt-1">
-              <Button
-                onClick={handleSave}
-                disabled={isLoading || !form.oldPassword || !form.newPassword}
-              >
-                {isLoading && <Spinner />}
-                Save
-              </Button>
-              <Button
-                variant="outline"
-                onClick={handleClose}
-                disabled={isLoading}
-              >
-                Cancel
-              </Button>
+              {errors.oldPassword && (
+                <p className="text-xs text-destructive">{errors.oldPassword}</p>
+              )}
             </div>
           </div>
-        ) : (
-          <div className="grid gap-6 py-4">
-            <p className="text-center text-sm">
-              Your password has been changed successfully!
-            </p>
-            <div className="flex justify-end">
-              <Button variant="outline" onClick={handleClose}>
-                Close
-              </Button>
+
+          {/* New Password */}
+          <div className="grid grid-cols-[120px_1fr] items-start gap-4">
+            <Label className="pt-2">New password</Label>
+            <div className="grid gap-1">
+              <div className="relative">
+                <Input
+                  type={showNew ? "text" : "password"}
+                  value={form.newPassword}
+                  onChange={(e) => handleChange("newPassword", e.target.value)}
+                  className="pr-10"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNew((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
+                  {showNew ? (
+                    <EyeOff className="size-4" />
+                  ) : (
+                    <Eye className="size-4" />
+                  )}
+                </button>
+              </div>
+              {errors.newPassword && (
+                <p className="text-xs text-destructive">{errors.newPassword}</p>
+              )}
             </div>
           </div>
-        )}
-      </DialogContent>
-    </Dialog>
+
+          {/* Actions */}
+          <div className="flex justify-end gap-3 pt-1">
+            <Button
+              onClick={handleSave}
+              disabled={isLoading || !form.oldPassword || !form.newPassword}
+            >
+              {isLoading && <Spinner />}
+              Save
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleClose}
+              disabled={isLoading}
+            >
+              Cancel
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-6 py-4">
+          <p className="text-center text-sm">
+            Your password has been changed successfully!
+          </p>
+          <div className="flex justify-end">
+            <Button variant="outline" onClick={handleClose}>
+              Close
+            </Button>
+          </div>
+        </div>
+      )}
+    </AppDialog>
   );
 }

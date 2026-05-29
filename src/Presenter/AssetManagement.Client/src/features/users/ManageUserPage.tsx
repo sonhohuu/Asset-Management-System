@@ -3,7 +3,7 @@ import { useState } from "react";
 import { AppPage } from "@/shared/components/AppPage";
 
 import { UserFilters } from "@/features/users/components/UserFilters";
-import { UserDetailModal } from "@/features/users/components/UserDetailModal";
+import { UserDetailDialog } from "@/features/users/components/UserDetailDialog";
 import { UserTable } from "@/features/users/components/UserTable";
 import { useGetUser } from "@/features/users/hooks/useGetUser";
 import { useUsers } from "@/features/users/hooks/useUsers";
@@ -58,11 +58,6 @@ export function ManageUserPage() {
     isPending: isDetailLoading,
     error: detailError,
   } = useGetUser(selectedUserId ?? "");
-
-  function handleCloseDetailModal() {
-    setIsDetailOpen(false);
-    setSelectedUserId(null);
-  }
 
   const sort: SortState | undefined =
     queryState.sortBy && queryState.sortOrder
@@ -165,17 +160,13 @@ export function ManageUserPage() {
         </>
       )}
 
-      {isDetailOpen && isDetailLoading && (
-        <p className="mt-2 text-sm text-gray-500">Loading user detail...</p>
-      )}
-      {isDetailOpen && detailError && (
-        <p className="mt-2 text-sm text-red-500">{detailError.message}</p>
-      )}
-
-      <UserDetailModal
+      <UserDetailDialog
         open={isDetailOpen}
         user={selectedUser ?? null}
-        onClose={handleCloseDetailModal}
+        onClose={() => setIsDetailOpen(false)}
+        onCloseComplete={() => setSelectedUserId(null)}
+        isLoading={isDetailLoading}
+        error={detailError instanceof Error ? detailError : null}
       />
     </AppPage>
   );

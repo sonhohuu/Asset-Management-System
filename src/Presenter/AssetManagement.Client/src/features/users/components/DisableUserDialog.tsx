@@ -1,16 +1,9 @@
 import { toast } from "sonner";
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from "@tanstack/react-query";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
+import { AppDialog } from "@/shared/components/AppDialog";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 import { useDeleteUser } from "../hooks/useDeleteUser";
 
@@ -33,7 +26,7 @@ export function DisableUserDialog({
   function handleDisable() {
     mutate(userId, {
       onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: ['users'] });
+        queryClient.invalidateQueries({ queryKey: ["users"] });
         toast.success("User disabled successfully");
         onSuccess();
       },
@@ -44,37 +37,39 @@ export function DisableUserDialog({
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent
-        onClick={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <AlertDialogHeader>
-          <AlertDialogTitle className="text-destructive">
-            Are you sure?
-          </AlertDialogTitle>
+    <AppDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Are you sure?"
+      className="sm:max-w-md"
+    >
+      <div className="grid gap-6">
+        <p className="text-zinc-600">Do you want to disable this user?</p>
 
-          <AlertDialogDescription>
-            Do you want to disable this user?
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
-        <AlertDialogFooter>
-          <AlertDialogAction
-            className="bg-destructive text-white hover:bg-destructive/90"
+        <div className="flex gap-2">
+          <Button
             disabled={isPending}
             onClick={(event) => {
-              event.preventDefault();
+              event.stopPropagation();
               handleDisable();
             }}
           >
-            {isPending ? "Disabling..." : "Disable"}
-          </AlertDialogAction>
+            {isPending && <Spinner />}
+            Disable
+          </Button>
 
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          <Button
+            variant="outline"
+            disabled={isPending}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenChange(false);
+            }}
+          >
+            Cancel
+          </Button>
+        </div>
+      </div>
+    </AppDialog>
   );
 }
