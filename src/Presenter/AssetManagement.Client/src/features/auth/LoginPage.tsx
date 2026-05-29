@@ -11,11 +11,13 @@ import { useNavigate } from "react-router-dom";
 import { useLogin } from "./hooks/useLogin";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuthContext } from "@/hooks/useAuthContext";
+import { Eye, EyeOff } from "lucide-react";
 // import { AppHeader } from "@/shared/components/AppHeader";
 export function LoginPage() {
   const navigate = useNavigate();
   const { login } = useAuthContext();
   const { mutate: loginSubmit, isPending } = useLogin();
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loginForm, setLoginForm] = useState<SignInRequest>({
     username: "",
     password: ""
@@ -95,13 +97,30 @@ export function LoginPage() {
             <div className="flex justify-between items-center">
               <Label htmlFor="password">
                 Password<span className="text-destructive">*</span>
-                </Label>
-              <Input id="password" placeholder="Password" className="w-2xs" type="password"
-                  value={loginForm.password}
-                  required
-                  onChange={(e) => 
-                    handleChange("password", e.target.value)
-                  }/>
+              </Label>
+              <div className="grid gap-1">
+                <div className="relative">
+                  <Input id="password" placeholder="Password" className="w-2xs pr-10" 
+                      type={showPassword ? "text" : "password"}
+                      value={loginForm.password}
+                      required
+                      onChange={(e) => 
+                        handleChange("password", e.target.value)
+                      }/>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
+                    {showPassword ? (
+                        <EyeOff className="size-4" />
+                        ) : (
+                        <Eye className="size-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+              
             </div>
             {errors.password && (
               <p className="text-s text-destructive">{errors.password}</p>
