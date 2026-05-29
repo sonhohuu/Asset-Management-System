@@ -13,6 +13,7 @@ public abstract class UserServiceTestBase
     protected UserServiceTestBase()
     {
         CurrentUserMock.Setup(x => x.UserId).Returns(AdminId);
+        CurrentUserMock.Setup(x => x.Location).Returns(Location.HCM.ToString());
         Sut = new UserService(RepoMock.Object, ValidatorMock.Object, PasswordHasher.Object, CurrentUserMock.Object);
     }
 
