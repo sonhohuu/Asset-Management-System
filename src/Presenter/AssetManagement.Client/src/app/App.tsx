@@ -7,6 +7,7 @@ import { AppLayout } from "@/layouts/AppLayout";
 import { appRoutes, publicRoutes } from "./router/routes";
 import { ProtectedRoute } from "./router/ProtectedRoute";
 import { AuthProvider } from "@/providers/AuthProvider";
+import { PublicLayout } from "@/layouts/PublicLayout";
 
 const queryClient = new QueryClient();
 
@@ -16,10 +17,12 @@ function App() {
       <AuthProvider>
         <BrowserRouter>
           <Routes>
-            <Route
-              path={publicRoutes.login.path}
-              element={publicRoutes.login.element}
-            />
+            <Route element={<PublicLayout />}>
+              <Route
+                path={publicRoutes.login.path}
+                element={publicRoutes.login.element}
+              />
+            </Route>
 
             <Route
               path={publicRoutes.test.path}
@@ -31,7 +34,9 @@ function App() {
                 {appRoutes.map((route) => (
                   <Route
                     key={route.path}
-                    element={<ProtectedRoute allowedRoles={route.allowedRoles} />}
+                    element={
+                      <ProtectedRoute allowedRoles={route.allowedRoles} />
+                    }
                   >
                     <Route path={route.path} element={route.element} />
                   </Route>
@@ -39,10 +44,12 @@ function App() {
               </Route>
             </Route>
 
-            <Route
-              path={publicRoutes.notFound.path}
-              element={publicRoutes.notFound.element}
-            />
+            <Route element={<PublicLayout />}>
+              <Route
+                path={publicRoutes.notFound.path}
+                element={publicRoutes.notFound.element}
+              />
+            </Route>
           </Routes>
         </BrowserRouter>
       </AuthProvider>

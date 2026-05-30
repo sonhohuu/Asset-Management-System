@@ -11,20 +11,20 @@ import { useState } from "react";
 export function AppLayout() {
   const location = useLocation();
   const { user } = useAuthContext();
-  const [changePasswordFirstTimeOpen, setChangePasswordTimeOpen] = useState(!user?.hasChangedPasswordFirstTime);
+  const [changePasswordFirstTimeOpen, setChangePasswordTimeOpen] = useState(
+    !user?.hasChangedPasswordFirstTime,
+  );
 
   const currentRoute = appRoutes.find(
     (route) => route.path === location.pathname,
   );
 
   const visibleRoutes = appRoutes.filter(
-    (route) =>
-      route.showInSidebar && hasRole(user!.role, route.allowedRoles),
+    (route) => route.showInSidebar && hasRole(user!.role, route.allowedRoles),
   );
 
   return (
-    
-    <div className="min-h-screen overflow-x-hidden bg-background">
+    <div className="min-h-screen max-w-screen overflow-x-hidden bg-background">
       <AppHeader
         title={currentRoute?.label ?? "Online Asset Management"}
         username={user!.username}

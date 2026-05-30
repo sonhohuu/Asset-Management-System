@@ -5,6 +5,7 @@ import {
   Dialog,
   DialogClose,
   DialogContent,
+  DialogOverlay,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ type AppDialogProps = {
   preventEscapeClose?: boolean;
   children: ReactNode;
   className?: string;
+  overlayClassName?: string;
 };
 
 export function AppDialog({
@@ -27,6 +29,7 @@ export function AppDialog({
   preventEscapeClose = false,
   children,
   className,
+  overlayClassName = "bg-white/50",
   ...props
 }: DialogPrimitive.Root.Props & AppDialogProps) {
   return (
@@ -42,6 +45,7 @@ export function AppDialog({
       disablePointerDismissal
       {...props}
     >
+      <DialogOverlay className={overlayClassName} />
       <DialogContent
         showCloseButton={false}
         className={cn(
