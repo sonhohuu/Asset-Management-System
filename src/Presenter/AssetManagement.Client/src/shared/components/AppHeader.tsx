@@ -29,7 +29,7 @@ export function AppHeader({ title, username }: Readonly<AppHeaderProps>) {
           <ChevronDown className="size-4" />
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-42">
           <DropdownMenuItem onClick={() => setChangePasswordOpen(true)}>
             <KeyRound className="size-4" />
             Change password
