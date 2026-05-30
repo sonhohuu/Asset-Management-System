@@ -44,7 +44,6 @@ public class UserController(IUserService userService) : ControllerBase
     }
 
     [HttpPost(Name = "CreateUser")]
-    //[Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> CreateUser(
         [FromBody] CreateUserRequest request,
         CancellationToken cancellationToken)
@@ -56,7 +55,6 @@ public class UserController(IUserService userService) : ControllerBase
     }
 
     [HttpPut("{id}", Name = "UpdateUser")]
-    //[Authorize(Policy = "AdminOnly")]
     public async Task<IActionResult> UpdateUser(
     [FromRoute] Guid id,
     [FromBody] UpdateUserRequest request)
