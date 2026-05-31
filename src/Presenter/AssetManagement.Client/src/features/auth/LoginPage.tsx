@@ -13,6 +13,8 @@ import { AppCard } from "@/shared/components/AppCard";
 
 import { useLogin } from "./hooks/useLogin";
 import type { SignInRequest } from "./types/auth.types";
+// import type { AxiosError } from "axios";
+import type { ApiResponse } from "@/shared/types/api.types";
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -61,8 +63,9 @@ export function LoginPage() {
         login(data.data);
         navigate("/");
       },
-      onError: () => {
-        toast.error("Wrong username or password. Please try again.");
+      onError: (error) => {
+        const response = error.response?.data as ApiResponse<null>;
+        toast.error(response?.message);
       },
     });
   };

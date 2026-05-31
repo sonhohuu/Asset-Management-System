@@ -78,10 +78,15 @@ public class AuthenticationService(
                 x => x.Key,
                 x => x.Value.ToArray()));
         User? user = await userRepository.GetUserByUsernameAsync(request.Username);
+        if (user == null || user.DeletedAtUtc.HasValue) 
+            return TResult<SignInResponse>.Failure("Your account is disabled. Please contact with IT Team.", ErrorCodes.FORBIDDEN);
+        
         if (user == null || !passwordHasher.Verify(request.Password, user.PasswordHashed))
         {
-            return TResult<SignInResponse>.Failure("Username or password is wrong!", ErrorCodes.BAD_REQUEST);
+            return TResult<SignInResponse>.Failure("Username or password is incorrect. Please try again.", ErrorCodes.BAD_REQUEST);
         }
+
+        
         var token = jwtService.GenerateAccessToken(user);
         RefreshToken refreshTokenGenerated = new RefreshToken()
         {
@@ -105,7 +110,20 @@ public class AuthenticationService(
         });
     }
 
-    public async Task<TResult<SignInResponse>> RefreshToken(string refreshToken)
+    public async Task<TResult> LogoutAsync(Guid? userId)
+    {
+        if (userId == null) 
+            return TResult.Failure("You do not have permission!", ErrorCodes.UNAUTHORIZED);
+
+        List<RefreshToken> refreshTokens = await refreshTokenRepository.GetRefreshTokensByUserAndNotRevoked((Guid) userId);
+        foreach (RefreshToken item in refreshTokens)
+        {
+            item.RevokedAt = DateTime.UtcNow;
+        }
+        return TResult.Success();
+    }
+
+    public async Task<TResult<SignInResponse>> RefreshTokenAsync(string refreshToken)
     {
         RefreshToken? refreshTokenCheck = await refreshTokenRepository.GetRefreshTokenByTokenAndUser(refreshToken);
 
@@ -113,7 +131,11 @@ public class AuthenticationService(
             return TResult<SignInResponse>.Failure("Token not found!", ErrorCodes.UNAUTHORIZED);
 
         if (refreshTokenCheck.ExpiresAt < DateTime.UtcNow)
+        {
+            refreshTokenCheck.RevokedAt = refreshTokenCheck.ExpiresAt;
+            await refreshTokenRepository.UpdateAsync(refreshTokenCheck);
             return TResult<SignInResponse>.Failure("Unauthorized!", ErrorCodes.UNAUTHORIZED);
+        }
 
         //handle
         refreshTokenCheck.RevokedAt = DateTime.UtcNow;

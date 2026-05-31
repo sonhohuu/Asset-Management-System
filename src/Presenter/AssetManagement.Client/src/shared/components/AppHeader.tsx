@@ -10,6 +10,11 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { ChangePasswordDialog } from "@/features/auth/ChangePasswordDialog";
+import { authApi } from "@/features/auth/api/auth.api";
+import { useAuthContext } from "@/hooks/useAuthContext";
+// import axios from "axios";
+// import { ApiError } from "../types/api.types";
+import { useNavigate } from "react-router-dom";
 
 type AppHeaderProps = {
   title: string;
@@ -18,6 +23,19 @@ type AppHeaderProps = {
 
 export function AppHeader({ title, username }: Readonly<AppHeaderProps>) {
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
+  const { logout } = useAuthContext();
+  const navigate = useNavigate();
+
+  async function logoutHandle() {
+    try {
+      await authApi.logout();
+    } catch (error) {
+      console.log(error);
+    } finally {
+      logout();
+      navigate("/login");
+    }
+  }
 
   return (
     <header className="flex h-17 items-center justify-between bg-primary px-9 text-primary-foreground">
@@ -35,7 +53,9 @@ export function AppHeader({ title, username }: Readonly<AppHeaderProps>) {
             Change password
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive">
+          <DropdownMenuItem 
+            onClick={() => logoutHandle()}
+            variant="destructive">
             <LogOut className="size-4" />
             Log out
           </DropdownMenuItem>

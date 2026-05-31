@@ -1,6 +1,8 @@
+// import { ApiError } from './../../../shared/types/api.types';
 import { apiClient } from "@/api/client";
 import type {ChangePasswordFirstTimeRequest, SignInRequest, SignInResponse } from "../types/auth.types";
 import type { ApiResponse } from "@/shared/types/api.types";
+// import axios from "axios";
 
 export const authApi = {
     async login(request: SignInRequest): Promise<ApiResponse<SignInResponse>> {
@@ -19,7 +21,13 @@ export const authApi = {
     },
 
     async refreshToken(): Promise<ApiResponse<SignInResponse>> {
-        const { data } = await apiClient.post<ApiResponse<SignInResponse>>("auth/refresh-token");
+        const { data } = await apiClient.post<ApiResponse<SignInResponse>>(
+            "/auth/refresh-token"
+        );
         return data;
+    },
+
+    async logout(): Promise<void> {
+        await apiClient.post("auth/logout");
     }
 }

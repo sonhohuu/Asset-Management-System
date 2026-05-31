@@ -3,7 +3,7 @@ import { authApi } from "@/features/auth/api/auth.api";
 import type { SignInResponse } from "@/features/auth/types/auth.types";
 import { restoreAuthFromSession } from "@/helpers/restoreAuthProvider";
 import { removeSessionStorage, setSessionStorage } from "@/stores/sessionStorageProvider";
-import { useState, type ReactNode } from "react";
+import { useState, useCallback, useEffect, type ReactNode } from "react";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [{ user, accessToken }, setAuth] = useState(() => restoreAuthFromSession());
@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setAuth({ user: authUser, accessToken: data.accessToken });
     }
 
-    function logout() {
+    const logout = useCallback(() => {
         removeSessionStorage("accessToken");
         removeSessionStorage("username");
         removeSessionStorage("role");
@@ -36,7 +36,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         removeSessionStorage("hasChangedPasswordFirstTime");
 
         setAuth({ user: null, accessToken: null });
-    }
+    }, []);
+
+    useEffect(() => {
+        const handleAuthLogout = () => {
+            logout();
+        };
+
+        const handleAuthRefresh = (event: Event) => {
+            const customEvent = event as CustomEvent<{ accessToken: string }>;
+            const newAccessToken = customEvent.detail?.accessToken;
+            if (!newAccessToken) {
+                return;
+            }
+
+            setSessionStorage<string>("accessToken", newAccessToken);
+            setAuth((current) => ({
+                user: current.user,
+                accessToken: newAccessToken,
+            }));
+        };
+
+        window.addEventListener("auth:logout", handleAuthLogout);
+        window.addEventListener("auth:refresh", handleAuthRefresh);
+
+        return () => {
+            window.removeEventListener("auth:logout", handleAuthLogout);
+            window.removeEventListener("auth:refresh", handleAuthRefresh);
+        };
+    }, [logout]);
 
     function setHasChangedPasswordFirstTime() {
         setSessionStorage<boolean>("hasChangedPasswordFirstTime", true);
@@ -51,7 +79,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }   
 
     async function isAuthenticated(): Promise<boolean> {
-        console.log(!!accessToken && !!user);
         if (!accessToken || !user) {
             try {
                 const data = await authApi.refreshToken();
