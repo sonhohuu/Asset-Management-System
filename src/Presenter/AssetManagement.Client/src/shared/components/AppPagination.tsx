@@ -71,7 +71,10 @@ export function AppPagination({
 
   return (
     <div
-      className={cn("flex items-center justify-between space-x-4", className)}
+      className={cn(
+        "flex flex-wrap items-center justify-between space-x-4",
+        className,
+      )}
     >
       <div className="flex flex-row items-center gap-2">
         <span className="text-sm text-muted-foreground">Rows per page</span>
