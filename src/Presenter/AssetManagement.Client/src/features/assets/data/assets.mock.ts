@@ -1,0 +1,86 @@
+import type { AssetListItem } from "../types/asset.types";
+
+export const assetsMock: AssetListItem[] = [
+  {
+    id: "11111111-0000-0000-0000-000000000001",
+    assetCode: "LA000001",
+    assetName: "Laptop HP Probook 450 G1",
+    category: "Laptop",
+    state: "Available",
+    location: "HCM",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000002",
+    assetCode: "LA000002",
+    assetName: "Laptop HP Probook 450 G2",
+    category: "Laptop",
+    state: "Assigned",
+    location: "HCM",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000003",
+    assetCode: "LA000003",
+    assetName: "Laptop Dell XPS 15",
+    category: "Laptop",
+    state: "NotAvailable",
+    location: "HCM",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000004",
+    assetCode: "LA000004",
+    assetName: "Laptop Lenovo ThinkPad X1",
+    category: "Laptop",
+    state: "WaitingForRecycling",
+    location: "HN",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000005",
+    assetCode: "LA000005",
+    assetName: "Laptop MacBook Pro 14",
+    category: "Laptop",
+    state: "Recycled",
+    location: "HN",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000006",
+    assetCode: "MO000001",
+    assetName: "Monitor Dell U2722D",
+    category: "Monitor",
+    state: "Available",
+    location: "HCM",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000007",
+    assetCode: "MO000002",
+    assetName: "Monitor LG 27UL850",
+    category: "Monitor",
+    state: "Assigned",
+    location: "HCM",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000008",
+    assetCode: "MO000003",
+    assetName: "Monitor Samsung Odyssey G7",
+    category: "Monitor",
+    state: "NotAvailable",
+    location: "HCM",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000009",
+    assetCode: "PC000001",
+    assetName: "Personal Computer HP EliteDesk 800",
+    category: "Personal Computer",
+    state: "Available",
+    location: "HN",
+  },
+  {
+    id: "11111111-0000-0000-0000-000000000010",
+    assetCode: "PC000002",
+    assetName: "Personal Computer Dell OptiPlex 7090",
+    category: "Personal Computer",
+    state: "Assigned",
+    location: "HN",
+  },
+];
+
+export const categoryOptionsMock = ["Laptop", "Monitor", "Personal Computer"];
