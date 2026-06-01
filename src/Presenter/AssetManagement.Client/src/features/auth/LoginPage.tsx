@@ -125,7 +125,8 @@ export function LoginPage() {
           )}
 
           <div className="flex justify-end">
-            <Button className="w-20" onClick={handleSubmit}>
+            <Button className="w-20" onClick={handleSubmit}
+                disabled={isPending || !loginForm.username || !loginForm.password}>
               {isPending && <Spinner />}
               Login
             </Button>

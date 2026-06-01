@@ -78,6 +78,9 @@ public class AuthenticationService(
                 x => x.Key,
                 x => x.Value.ToArray()));
         User? user = await userRepository.GetUserByUsernameAsync(request.Username);
+        if (user == null) 
+            return TResult<SignInResponse>.Failure("Username or password is incorrect. Please try again.", ErrorCodes.BAD_REQUEST);
+            
         if (user == null || user.DeletedAtUtc.HasValue) 
             return TResult<SignInResponse>.Failure("Your account is disabled. Please contact with IT Team.", ErrorCodes.FORBIDDEN);
         
