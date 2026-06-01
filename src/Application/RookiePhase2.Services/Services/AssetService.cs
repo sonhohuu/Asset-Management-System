@@ -1,42 +1,46 @@
 using RookiePhase2.Contracts.Assets.Request;
 using RookiePhase2.Contracts.Assets.Response;
+using RookiePhase2.Contracts.Requests.Assets;
+using RookiePhase2.Contracts.Responses.Assets;
+using RookiePhase2.Services.Common.Exceptions;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.Asset;
+using RookiePhase2.Domain.Abstraction;
+using RookiePhase2.Domain.Enums;
 
 namespace RookiePhase2.Services.Services;
 
-public class AssetService(IValidatorService validatorService, IAssetRepository assetRepository) : IAssetService
+public class AssetService(IAssetRepository assetRepository,
+                          IValidatorService validatorService,
+                          ICurrentUserService currentUserService) : IAssetService
 {
-    public async Task<TResult> UpdateAssetAsync(UpdateAssetRequest request)
+    public async Task<IPaginate<AssetListItemResponse>> GetAssetsAsync(GetAssetListRequest request)
     {
-        UpdateAssetRequestValidator validator = new UpdateAssetRequestValidator();
-
-        var validationResult = validator.Validate(request);
-        if (!validationResult.IsValid)
+        if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
         {
-            var errors = string.Join(
-                "\n",
-                validationResult.Errors.Select(x => x.ErrorMessage)
-            );
-
-            return TResult.Failure(errors);
+            throw new NotFoundException("Admin location not found.");
         }
 
-        await validatorService.ValidateAsync(request);
+        var sortDesc = request.SortDir.Equals("desc", StringComparison.OrdinalIgnoreCase);
+        var page = await assetRepository.GetAssetsAsync(
+            adminLocation, request.Search?.Trim(), request.States, request.CategoryIds,
+            request.SortBy, sortDesc, request.Page, request.PageSize);
 
-        var existingAsset = await assetRepository.GetAssetByIdAsync(request.Id);
-        if(existingAsset == null)
-            return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
-
-        existingAsset.AssetName = request.Name;
-        existingAsset.Specification = request.Specification;
-        existingAsset.InstalledDate = request.InstalledDate.Date;
-        existingAsset.State = request.State;
-
-        await assetRepository.UpdateAsync(existingAsset);
-        await assetRepository.SaveChangesAsync();
-
-        return TResult.Success();
+        return new Paginate<AssetListItemResponse>
+        {
+            Page = page.Page,
+            Size = page.Size,
+            Total = page.Total,
+            TotalPages = page.TotalPages,
+            Items = page.Items.Select(a => new AssetListItemResponse
+            {
+                Id = a.Id,
+                AssetCode = a.AssetCode,
+                AssetName = a.AssetName,
+                CategoryName = a.Category.Name,
+                State = a.State
+            }).ToList()
+        };
     }
 
     public async Task<TResult<AssetDetailResponse>> GetAssetByIdAsync(Guid id)
@@ -60,6 +64,38 @@ public class AssetService(IValidatorService validatorService, IAssetRepository a
         };
 
         return TResult<AssetDetailResponse>.Success(response);
+    }
+
+    public async Task<TResult> UpdateAssetAsync(UpdateAssetRequest request)
+    {
+        UpdateAssetRequestValidator validator = new UpdateAssetRequestValidator();
+
+        var validationResult = validator.Validate(request);
+        if (!validationResult.IsValid)
+        {
+            var errors = string.Join(
+                "\n",
+                validationResult.Errors.Select(x => x.ErrorMessage)
+            );
+
+            return TResult.Failure(errors);
+        }
+
+        await validatorService.ValidateAsync(request);
+
+        var existingAsset = await assetRepository.GetAssetByIdAsync(request.Id);
+        if (existingAsset == null)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+
+        existingAsset.AssetName = request.Name;
+        existingAsset.Specification = request.Specification;
+        existingAsset.InstalledDate = request.InstalledDate.Date;
+        existingAsset.State = request.State;
+
+        await assetRepository.UpdateAsync(existingAsset);
+        await assetRepository.SaveChangesAsync();
+
+        return TResult.Success();
     }
 
 }

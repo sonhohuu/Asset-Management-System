@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using RookiePhase2.Contracts.Assets.Request;
+using RookiePhase2.Contracts.Requests.Assets;
 using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.API.Controllers;
@@ -11,6 +11,13 @@ namespace RookiePhase2.API.Controllers;
 [Authorize(Policy = AppPolicy.AdminOnly)]
 public class AssetController(IAssetService assetService) : BaseController
 {
+    [HttpGet]
+    public async Task<IActionResult> GetAssets([FromQuery] GetAssetListRequest request)
+    {
+        var result = await assetService.GetAssetsAsync(request);
+        return Ok(ApiResponse<object>.Ok(result));
+    }
+
     [HttpPut("{id}", Name = "UpdateAsset")]
     public async Task<IActionResult> UpdateAsset(
     [FromRoute] Guid id,

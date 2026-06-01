@@ -1,6 +1,6 @@
 ﻿using RookiePhase2.Domain.Enums;
 
-namespace RookiePhase2.Contracts.Assets.Response;
+namespace RookiePhase2.Contracts.Responses.Assets;
 
 public class AssetDetailResponse
 {

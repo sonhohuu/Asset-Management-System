@@ -1,7 +1,7 @@
 ﻿using RookiePhase2.Domain.Enums;
 using System.Text.Json.Serialization;
 
-namespace RookiePhase2.Contracts.Assets.Request;
+namespace RookiePhase2.Contracts.Requests.Assets;
 
 public class UpdateAssetRequest
 {
