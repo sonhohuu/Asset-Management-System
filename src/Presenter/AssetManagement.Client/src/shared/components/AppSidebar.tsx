@@ -7,11 +7,16 @@ import { cn } from "@/lib/utils";
 type AppSidebarProps = {
   routes: AppRoute[];
   className?: string;
+  onNavigate?: () => void;
 };
 
-export function AppSidebar({ routes, className }: Readonly<AppSidebarProps>) {
+export function AppSidebar({
+  routes,
+  className,
+  onNavigate,
+}: Readonly<AppSidebarProps>) {
   return (
-    <aside className={cn("", className)}>
+    <aside className={cn("w-full md:w-64", className)}>
       <div className="mb-8">
         <img src={logo} alt="Logo" className="mb-4 h-20 aspect-square" />
 
@@ -20,12 +25,13 @@ export function AppSidebar({ routes, className }: Readonly<AppSidebarProps>) {
         </p>
       </div>
 
-      <nav className="w-64">
+      <nav className="">
         {routes.map((route) => (
           <NavLink
             key={route.path}
             to={route.path}
             end={route.path === "/"}
+            onClick={onNavigate}
             className={({ isActive }) =>
               cn(
                 "block border-b border-background px-5 py-4 text-lg font-bold",
