@@ -1,8 +1,11 @@
+using System.Runtime.CompilerServices;
+
 namespace RookiePhase2.Repositories.Persistence.Data;
 
 public class DataSeeding(
     IUserRepository userRepository,
-    IPasswordHasher passwordHasher
+    IPasswordHasher passwordHasher,
+    ICategoryRepository categoryRepository
 )
 {
     public async Task UserSeeding()
@@ -16,11 +19,21 @@ public class DataSeeding(
             item.PasswordHashed = passwordHasher.Hash(password);
             await userRepository.InsertAsync(item);
         }
-        await userRepository.SaveChangesAsync();
     }
 
     public async Task CategorySeeding()
     {
         List<Category> categories = CategoriesData.Categories;
+        bool hasData = await categoryRepository.AnyAsync();
+        if (hasData) return;
+        foreach (var item in categories)
+        {
+            await categoryRepository.InsertAsync(item);
+        }
+    }
+
+    public async Task SaveChangesAsync()
+    {
+        await userRepository.SaveChangesAsync();
     }
 }
