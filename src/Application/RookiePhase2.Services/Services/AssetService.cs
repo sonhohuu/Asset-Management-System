@@ -1,5 +1,3 @@
-using RookiePhase2.Contracts.Assets.Request;
-using RookiePhase2.Contracts.Assets.Response;
 using RookiePhase2.Contracts.Requests.Assets;
 using RookiePhase2.Contracts.Responses.Assets;
 using RookiePhase2.Services.Common.Exceptions;
