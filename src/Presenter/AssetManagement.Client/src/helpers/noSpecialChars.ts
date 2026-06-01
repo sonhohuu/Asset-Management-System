@@ -6,5 +6,5 @@ export const noSpecialChars = (fieldName: string) =>
     .min(1, `${fieldName} is required.`)
     .regex(
       /^[a-zA-Z\s\u00C0-\u024F\u1E00-\u1EFF]+$/,
-      `${fieldName} must not contain special characters.`,
+      `${fieldName} must not contain numbers or special characters.`,
     );

@@ -82,7 +82,9 @@ export function CreateUserPage() {
     createUser(form, {
       onSuccess: () => {
         toast.success("User created successfully.");
-        navigate("/users");
+        navigate("/users", {
+          state: { sortBy: "staffCode", sortDir: "desc" },
+        });
       },
       onError: () => {
         toast.error("Failed to create user. Please try again.");
@@ -214,7 +216,10 @@ export function CreateUserPage() {
 
           {/* Actions */}
           <div className="flex justify-end gap-3 pt-2">
-            <Button onClick={handleSubmit} disabled={isSaveDisabled || isSuccess}>
+            <Button
+              onClick={handleSubmit}
+              disabled={isSaveDisabled || isSuccess}
+            >
               {isPending && <Spinner />}
               Save
             </Button>

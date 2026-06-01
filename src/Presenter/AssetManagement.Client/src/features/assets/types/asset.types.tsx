@@ -1,0 +1,43 @@
+export interface AssetListItem {
+  id: string;
+  assetCode: string;
+  assetName: string;
+  category: string;
+  state: string;
+  location: string;
+}
+
+export interface GetAssetListParams {
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  categories?: string[];
+  states?: string[];
+  sortBy?: string;
+  sortDir?: "asc" | "desc";
+}
+
+export type AssetState =
+  | "Available"
+  | "NotAvailable"
+  | "Assigned"
+  | "WaitingForRecycling"
+  | "Recycled";
+
+export interface Asset {
+  id: string;
+  assetCode: string;
+  assetName: string;
+  categoryId: string;
+  category: string;
+  specification: string;
+  installedDate: string;
+  state: AssetState;
+}
+
+export interface EditAssetFormValues {
+  name: string;
+  specification: string;
+  installedDate: Date | undefined;
+  state: AssetState;
+}

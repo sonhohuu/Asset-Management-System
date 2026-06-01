@@ -1,0 +1,15 @@
+﻿using RookiePhase2.Domain.Enums;
+
+namespace RookiePhase2.Contracts.Assets.Response;
+
+public class AssetDetailResponse
+{
+    public Guid Id { get; set; }
+    public string AssetCode { get; set; } = null!;
+    public string AssetName { get; set; } = null!;
+    public string Category { get; set; } = null!;
+    public string Specification { get; set; } = null!;
+    public DateTime InstalledDate { get; set; }
+    public AssetState State { get; set; }
+    public string Location { get; set; } = null!;
+}

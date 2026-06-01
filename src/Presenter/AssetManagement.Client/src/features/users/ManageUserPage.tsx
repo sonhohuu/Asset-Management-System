@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { AppPage } from "@/shared/components/AppPage";
 
@@ -27,12 +28,13 @@ type UserQueryState = {
 
 export function ManageUserPage() {
   const [searchInput, setSearchInput] = useState("");
+  const location = useLocation();
 
   const [queryState, setQueryState] = useState<UserQueryState>({
     search: "",
     types: [],
-    sortBy: "joinedDate",
-    sortOrder: "desc",
+    sortBy: location.state?.sortBy ??"joinedDate",
+    sortOrder: location.state?.sortDir ?? "desc",
     page: 1,
     pageSize: 5,
   });

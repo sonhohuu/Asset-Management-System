@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using RookiePhase2.Services.Common.Constants;
 using RookiePhase2.Contracts.Requests.Users;
-using RookiePhase2.Contracts.Responses.Users;
-using RookiePhase2.Domain.Entities;
 
 namespace RookiePhase2.API.Controllers;
 
@@ -11,7 +9,7 @@ namespace RookiePhase2.API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [Authorize(Policy = AppPolicy.AdminOnly)]
-public class UserController(IUserService userService) : ControllerBase
+public class UserController(IUserService userService) : BaseController
 {
     [HttpGet]
     public async Task<IActionResult> GetUsers([FromQuery] GetUserListRequest request)
@@ -26,9 +24,7 @@ public class UserController(IUserService userService) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await userService.DisableUser(id);
-        return result.IsSuccess
-            ? Ok(ApiResponse<object>.Ok(null))
-            : BadRequest(ApiResponse<User>.Fail(result.Error, result.ErrorCode));
+        return HandleResult(result);
 
     }
 
@@ -38,9 +34,7 @@ public class UserController(IUserService userService) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await userService.GetUserDetailAsync(id);
-        return result.IsSuccess
-            ? Ok(ApiResponse<GetUserDetailResponse>.Ok(result.Data))
-            : BadRequest(ApiResponse<GetUserDetailResponse>.Fail(result.Error, result.ErrorCode));
+        return HandleResult(result);
     }
 
     [HttpPost(Name = "CreateUser")]
@@ -49,9 +43,7 @@ public class UserController(IUserService userService) : ControllerBase
         CancellationToken cancellationToken)
     {
         var result = await userService.CreateUser(request);
-        return result.IsSuccess
-            ? Ok(ApiResponse<User>.Ok(result.Data))
-            : BadRequest(ApiResponse<User>.Fail(result.Error, result.ErrorCode));
+        return HandleResult(result);
     }
 
     [HttpPut("{id}", Name = "UpdateUser")]
@@ -61,9 +53,7 @@ public class UserController(IUserService userService) : ControllerBase
     {
         var result = await userService.UpdateUserAsync(id, request);
 
-        return result.IsSuccess
-            ? Ok(ApiResponse<User>.Ok(result.Data))
-            : BadRequest(ApiResponse<User>.Fail(result.Error, result.ErrorCode));
+        return HandleResult(result);
     }
 
 }

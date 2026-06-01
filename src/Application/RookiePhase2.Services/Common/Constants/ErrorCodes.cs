@@ -17,5 +17,14 @@ public enum ErrorCodes
 
 public static class MessageKey
 {
+    #region Common Validation
 
+    public const string Required = "{0} is required.";
+    public const string Length = "{0} must be between {1} and {2} characters.";
+    public const string MaxLength = "{0} must not exceed {1} characters.";
+    public const string InvalidFormat = "{0} contains invalid characters.";
+    public const string InvalidValue = "Invalid {0}.";
+    public const string NotFound = "{0} not found.";
+
+    #endregion
 }
