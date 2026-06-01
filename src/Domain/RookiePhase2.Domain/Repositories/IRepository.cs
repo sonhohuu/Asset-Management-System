@@ -8,4 +8,5 @@ public interface IRepository<TEntity> where TEntity : class
     Task DeleteAsync(TEntity entity);
     Task UpdateAsync(TEntity entity);
     Task SaveChangesAsync();
+    IQueryable<TEntity> IgnoreSoftDelete();
 }
