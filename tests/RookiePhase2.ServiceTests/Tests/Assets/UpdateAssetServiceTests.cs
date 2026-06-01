@@ -1,4 +1,4 @@
-﻿using RookiePhase2.Contracts.Assets.Request;
+﻿using RookiePhase2.Contracts.Requests.Assets;
 using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.ServiceTests.Tests.Assets;
