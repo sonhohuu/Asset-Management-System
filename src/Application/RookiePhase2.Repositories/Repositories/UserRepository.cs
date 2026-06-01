@@ -12,6 +12,7 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
     public async Task<User?> GetUserByUsernameAsync(string username)
     {
         return await context.Users
+                .IgnoreQueryFilters()
                 .Select(item => new User()
                 {
                     Id = item.Id,
@@ -21,7 +22,8 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
                     Role = item.Role,
                     HasChangedPasswordFirstTime = item.HasChangedPasswordFirstTime,
                     Location = item.Location,
-                    PasswordHashed = item.PasswordHashed
+                    PasswordHashed = item.PasswordHashed,
+                    DeletedAtUtc = item.DeletedAtUtc
                 })
                 .FirstOrDefaultAsync(item => item.Username == username);
     }

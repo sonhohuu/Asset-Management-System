@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     #region DbSets
     public virtual DbSet<User> Users { get; set; }
     public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
+    public virtual DbSet<Category> Categories { get; set; }
+    public virtual DbSet<Asset> Assets { get; set; }
     #endregion
 
     private readonly ILogger<AppDbContext> _logger;

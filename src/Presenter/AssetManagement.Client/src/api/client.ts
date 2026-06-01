@@ -40,8 +40,14 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    const requestUrl = originalRequest?.url ?? "";
 
-    if (error.response?.status !== 401 || originalRequest._retry) {
+    if (
+      error.response?.status !== 401 ||
+      originalRequest._retry ||
+      requestUrl.includes("/auth/refresh-token") ||
+      requestUrl.includes("/auth/logout")
+    ) {
       return Promise.reject(error);
     }
 
@@ -67,6 +73,14 @@ apiClient.interceptors.response.use(
       console.log("Get new token!!");
       setSessionStorage<string>("accessToken", newToken);
       apiClient.defaults.headers.common.Authorization = `Bearer ${newToken}`;
+
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("auth:refresh", {
+            detail: { accessToken: newToken },
+          }),
+        );
+      }
 
       processQueue(null, newToken);
       return apiClient(originalRequest); // retry request gốc

@@ -18,4 +18,9 @@ public class DataSeeding(
         }
         await userRepository.SaveChangesAsync();
     }
+
+    public async Task CategorySeeding()
+    {
+        List<Category> categories = CategoriesData.Categories;
+    }
 }
