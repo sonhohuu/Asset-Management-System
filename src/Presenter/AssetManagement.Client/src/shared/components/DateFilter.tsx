@@ -1,5 +1,5 @@
 import { CalendarIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { format, getDaysInMonth, isValid, parse } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,13 @@ export function DateFilter({
   );
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (value && isValid(value)) {
+      const formatted = format(value, "dd/MM/yyyy");
+      setInputValue((prev) => (prev !== formatted ? formatted : prev));
+    }
+  }, [value]);
+
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const isAdding = e.target.value.length > inputValue.length;
 
@@ -53,21 +60,34 @@ export function DateFilter({
 
     if (!isAdding) {
       setInputValue(raw);
-      if (raw === "") onChange(undefined);
+      if (raw === "") {
+        onChange(undefined);
+      } else if (raw.length === 10) {
+        const isFullFormat = /^\d{2}\/\d{2}\/\d{4}$/.test(raw);
+        if (isFullFormat) {
+          const parsed = parse(raw, "dd/MM/yyyy", new Date());
+          onChange(isValid(parsed) ? parsed : undefined);
+        } else {
+          onChange(undefined);
+        }
+      } else {
+        onChange(undefined);
+      }
       return;
     }
 
     const parts = raw.split("/");
-    const ddRaw   = parts[0] ?? "";
-    const mmRaw   = parts[1];
+    const ddRaw = parts[0] ?? "";
+    const mmRaw = parts[1];
     const yyyyRaw = parts[2];
 
     let ddResult = ddRaw;
 
     if (ddRaw.length === 2) {
-      const day   = parseInt(ddRaw, 10);
+      const day = parseInt(ddRaw, 10);
       const month = mmRaw !== undefined ? parseInt(mmRaw, 10) : undefined;
-      const year  = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+      const year =
+        yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
       if (!isNaN(day)) {
         ddResult = String(clampDay(day, month, year)).padStart(2, "0");
       }
@@ -83,10 +103,13 @@ export function DateFilter({
         if (!isNaN(month)) {
           mmResult = String(clampMonth(month)).padStart(2, "0");
 
-          const day  = parseInt(ddResult, 10);
-          const year = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+          const day = parseInt(ddResult, 10);
+          const year =
+            yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
           if (!isNaN(day)) {
-            ddResult = String(clampDay(day, parseInt(mmResult, 10), year)).padStart(2, "0");
+            ddResult = String(
+              clampDay(day, parseInt(mmResult, 10), year),
+            ).padStart(2, "0");
             result = ddResult;
           }
         }
@@ -98,11 +121,14 @@ export function DateFilter({
         result += "/" + yyyyRaw;
 
         if (yyyyRaw.length === 4) {
-          const year  = parseInt(yyyyRaw, 10);
+          const year = parseInt(yyyyRaw, 10);
           const month = parseInt(mmResult, 10);
-          const day   = parseInt(ddResult, 10);
+          const day = parseInt(ddResult, 10);
           if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
-            const clampedDay = String(clampDay(day, month, year)).padStart(2, "0");
+            const clampedDay = String(clampDay(day, month, year)).padStart(
+              2,
+              "0",
+            );
             result = clampedDay + "/" + mmResult + "/" + yyyyRaw;
           }
         }
@@ -116,9 +142,14 @@ export function DateFilter({
     setInputValue(result);
 
     if (result.length === 10) {
-      const parsed = parse(result, "dd/MM/yyyy", new Date());
-      onChange(isValid(parsed) ? parsed : undefined);
-    } else if (result === "") {
+      const isFullFormat = /^\d{2}\/\d{2}\/\d{4}$/.test(result);
+      if (isFullFormat) {
+        const parsed = parse(result, "dd/MM/yyyy", new Date());
+        onChange(isValid(parsed) ? parsed : undefined);
+      } else {
+        onChange(undefined);
+      }
+    } else {
       onChange(undefined);
     }
   }

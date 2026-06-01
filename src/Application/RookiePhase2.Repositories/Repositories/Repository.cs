@@ -32,4 +32,9 @@ public class Repository<TEntity>(AppDbContext context) : IRepository<TEntity> wh
     {
         await context.SaveChangesAsync();
     }
+
+    public IQueryable<TEntity> IgnoreSoftDelete()
+    {
+        return context.Set<TEntity>().IgnoreQueryFilters();
+    }
 }

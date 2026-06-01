@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using RookiePhase2.Services.Common.Exceptions;
 using RookiePhase2.Contracts.Requests.Users;
 using RookiePhase2.Domain.Abstraction;
@@ -26,18 +27,18 @@ public class UserService(IUserRepository userRepository,
 
         return new Paginate<UserListItemResponse>
         {
-            Page       = page.Page,
-            Size       = page.Size,
-            Total      = page.Total,
+            Page = page.Page,
+            Size = page.Size,
+            Total = page.Total,
             TotalPages = page.TotalPages,
-            Items      = page.Items.Select(u => new UserListItemResponse
+            Items = page.Items.Select(u => new UserListItemResponse
             {
-                Id         = u.Id,
-                StaffCode  = u.StaffCode,
-                FullName   = $"{u.FirstName} {u.LastName}",
-                Username   = u.Username,
+                Id = u.Id,
+                StaffCode = u.StaffCode,
+                FullName = $"{u.FirstName} {u.LastName}",
+                Username = u.Username,
                 JoinedDate = u.JoinedDate,
-                Type       = u.Role.ToString()
+                Type = u.Role.ToString()
             }).ToList()
         };
     }
@@ -46,7 +47,7 @@ public class UserService(IUserRepository userRepository,
     {
         var user = await userRepository.GetUserByIdAsync(id);
 
-        if(user.Id == currentUserService.UserId)
+        if (user.Id == currentUserService.UserId)
         {
             return TResult.Failure("User can't disable yourself", ErrorCodes.BAD_REQUEST);
         }
@@ -78,23 +79,23 @@ public class UserService(IUserRepository userRepository,
         }
         await validatorService.ValidateAsync(request);
         if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
-           return TResult<User>.Failure("Invalid current user location claim.");
-
-        int count_users = await userRepository.CountUsersAsync();
+            return TResult<User>.Failure("Invalid current user location claim.");
         string userName = await GenerateUserNameAsync(request.FirstName, request.LastName);
+
+        int current_staff_number = await userRepository.GetLastestUserByStaffCodeAsync();
         var user = new User
         {
-            StaffCode = GetStaffCode(count_users),
+            StaffCode = GetStaffCode(current_staff_number),
             FirstName = request.FirstName,
             LastName = request.LastName,
             Gender = request.Gender,
             Username = userName,
             PasswordHashed = passwordHasher.Hash(GetPassword(userName, request.DateOfBirth)),
-            DateOfBirth = DateTime.ParseExact(request.DateOfBirth, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+            DateOfBirth = ParseDate(request.DateOfBirth),
             Role = request.Type,
             Location = adminLocation,
             //Location = Location.HCM,
-            JoinedDate = DateTime.ParseExact(request.JoinedDate, "dd/MM/yyyy", CultureInfo.InvariantCulture),
+            JoinedDate = ParseDate(request.JoinedDate),
             HasChangedPasswordFirstTime = false,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -124,9 +125,9 @@ public class UserService(IUserRepository userRepository,
             return TResult<User>.Failure(errors);
         }
 
-        user.DateOfBirth = DateTime.ParseExact(request.DateOfBirth, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+        user.DateOfBirth = ParseDate(request.DateOfBirth);
         user.Gender = request.Gender;
-        user.JoinedDate = DateTime.ParseExact(request.JoinedDate, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+        user.JoinedDate = ParseDate(request.JoinedDate);
         user.Role = request.Type;
 
         await userRepository.UpdateAsync(user);
@@ -164,8 +165,12 @@ public class UserService(IUserRepository userRepository,
         string firstName,
         string lastName)
     {
-        firstName = firstName.Trim().ToLower();
-        lastName = lastName.Trim().ToLower();
+        firstName = RemoveDiacritics(firstName.Trim()).ToLowerInvariant();
+        firstName = string.Concat(
+            firstName
+                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        );
+        lastName = RemoveDiacritics(lastName.Trim()).ToLowerInvariant();
 
         var initials = string.Concat(
             lastName
@@ -174,13 +179,28 @@ public class UserService(IUserRepository userRepository,
         );
 
         var baseUserName = $"{firstName}{initials}";
-        // find number of users have common username to count increament
         var count = await userRepository.CountUserContainUsernameAsync(baseUserName);
 
         return count == 0
             ? baseUserName
             : $"{baseUserName}{count}";
     }
+
+    private static string RemoveDiacritics(string input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+            return string.Empty;
+        var normalized = input.Normalize(NormalizationForm.FormD);
+        var chars = normalized
+            .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+            .ToArray();
+
+        return new string(chars)
+            .Normalize(NormalizationForm.FormC)
+            .Replace('đ', 'd')
+            .Replace('Đ', 'D');
+    }
+
     private string GetStaffCode(int userCount)
     {
         // Format SDxxxx, where xxxx is a zero-padded number starting from 0001
@@ -193,8 +213,18 @@ public class UserService(IUserRepository userRepository,
     }
     private string GetPassword(string userName, string DateofBirth)
     {
-        // format [username]@[DOB in ddmmyyyy], eg: binhnv@20011993
-        return userName + "@" + DateofBirth;
+        var parsedDob = ParseDate(DateofBirth);
+        // format [username]@[DOB in ddMMyyyy], eg: binhnv@20011993
+        return $"{userName}@{parsedDob:ddMMyyyy}";
     }
-
+    private static DateTime ParseDate(string value)
+    {
+        return DateTime.ParseExact(
+            value,
+            new[] { "d/M/yyyy", "dd/M/yyyy", "d/MM/yyyy", "dd/MM/yyyy" },
+            CultureInfo.InvariantCulture,
+            DateTimeStyles.None
+        );
+       
+    }
 }

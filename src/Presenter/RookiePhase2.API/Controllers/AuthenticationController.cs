@@ -36,7 +36,9 @@ public class AuthenticationController(
                 switch (result.ErrorCode)
                 {
                     case Services.Common.Constants.ErrorCodes.BAD_REQUEST:
-                        return BadRequest(ApiResponse<SignInResponse>.Fail(result.Error));
+                        return BadRequest(ApiResponse<SignInResponse>.Fail(result.Error, Services.Common.Constants.ErrorCodes.BAD_REQUEST));
+                    case Services.Common.Constants.ErrorCodes.FORBIDDEN:
+                        return BadRequest(ApiResponse<SignInResponse>.Fail(result.Error, Services.Common.Constants.ErrorCodes.FORBIDDEN));
                     default:
                         return BadRequest(ApiResponse<SignInResponse>.Fail(result.Error));
                 }
@@ -46,8 +48,11 @@ public class AuthenticationController(
     [HttpPost("refresh-token")]
     public async Task<IActionResult> RefreshToken()
     {
-        string refreshToken = Request.Cookies["refreshToken"].ToString();
-        TResult<SignInResponse> result = await authenticationService.RefreshToken(refreshToken);
+        if (!Request.Cookies.TryGetValue("refreshToken", out var refreshToken)) 
+        {   
+            return Unauthorized("Refresh token is missing.");
+        } 
+        TResult<SignInResponse> result = await authenticationService.RefreshTokenAsync(refreshToken);
         switch (result.IsSuccess)
         {
             case true:
@@ -124,6 +129,39 @@ public class AuthenticationController(
             }
         }
         return Ok(result);
+    }
+
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout()
+    {
+        TResult result = await authenticationService.LogoutAsync(currentUserService.UserId);
+        switch (result.IsSuccess)
+        {
+            case true:
+                Response.Cookies.Delete("refreshToken",
+                    new CookieOptions
+                    {
+                        HttpOnly = true,
+                        Secure = true,
+                        SameSite = SameSiteMode.None,
+                    });
+                return NoContent();
+                case false:
+                    Response.Cookies.Delete("refreshToken",
+                        new CookieOptions
+                        {
+                            HttpOnly = true,
+                            Secure = true,
+                            SameSite = SameSiteMode.None,
+                        });
+                    switch (result.ErrorCode)
+                    {
+                        case Services.Common.Constants.ErrorCodes.UNAUTHORIZED: 
+                            return Unauthorized(ApiResponse<string>.Fail(result.Error));
+                        default: 
+                            return NoContent();
+                    }
+        }
     }
 }
 

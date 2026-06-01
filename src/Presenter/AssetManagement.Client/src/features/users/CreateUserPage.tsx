@@ -202,7 +202,7 @@ export function CreateUserPage() {
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>

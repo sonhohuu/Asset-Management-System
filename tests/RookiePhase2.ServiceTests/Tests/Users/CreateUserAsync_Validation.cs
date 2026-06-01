@@ -6,15 +6,15 @@ public class CreateUserAsync_Validation : UserServiceTestBase
 {
     [Theory]
     [InlineData("", "Nguyen", "First name is required.")]
-    [InlineData("Duy123", "Nguyen", "First name must not contain numbers, special characters or more than one space.")]
-    [InlineData("Duy@", "Nguyen", "First name must not contain numbers, special characters or more than one space.")]
-    [InlineData("Duy  Anh", "Nguyen", "First name must not contain numbers, special characters or more than one space.")]
-    [InlineData("Duy ", "Nguyen", "First name must not contain numbers, special characters or more than one space.")]
+    [InlineData("Duy123", "Nguyen", "First name must not contain numbers, special characters or space.")]
+    [InlineData("Duy@", "Nguyen", "First name must not contain numbers, special characters or space.")]
+    [InlineData("Duy  Anh", "Nguyen", "First name must not contain numbers, special characters or space.")]
+    [InlineData("Duy ", "Nguyen", "First name must not contain numbers, special characters or space.")]
     [InlineData("Duy", "", "Last name is required.")]
-    [InlineData("Duy", "Nguyen123", "Last name must not contain numbers, special characters or more than one space")]
-    [InlineData("Duy", "Nguyen@", "Last name must not contain numbers, special characters or more than one space")]
-    [InlineData("Duy", "Nguyen  Van", "Last name must not contain numbers, special characters or more than one space")]
-    [InlineData("Duy", "Nguyen ", "Last name must not contain numbers, special characters or more than one space")]
+    [InlineData("Duy", "Nguyen123", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
+    [InlineData("Duy", "Nguyen@", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
+    [InlineData("Duy", "Nguyen  Van", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
+    [InlineData("Duy", "Nguyen ", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
     public async Task CreateUser_WithInvalidName_ShouldReturnFailure(
         string firstName,
         string lastName,

@@ -20,6 +20,8 @@ public static class DependencyInjection
     {
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<ICategoryRepository, CategoryRepository>();
+        services.AddScoped<IAssetRepository, AssetRepository>();
         return services;
     }
 
@@ -29,7 +31,7 @@ public static class DependencyInjection
 
         services.AddDbContext<AppDbContext>((sp, options) =>
             options.UseSqlServer(connectionString)
-                   .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
+                    .AddInterceptors(sp.GetRequiredService<AuditSaveChangesInterceptor>()));
         return services;
     }
 

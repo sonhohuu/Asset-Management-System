@@ -12,6 +12,7 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
     public async Task<User?> GetUserByUsernameAsync(string username)
     {
         return await context.Users
+                .IgnoreQueryFilters()
                 .Select(item => new User()
                 {
                     Id = item.Id,
@@ -21,7 +22,8 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
                     Role = item.Role,
                     HasChangedPasswordFirstTime = item.HasChangedPasswordFirstTime,
                     Location = item.Location,
-                    PasswordHashed = item.PasswordHashed
+                    PasswordHashed = item.PasswordHashed,
+                    DeletedAtUtc = item.DeletedAtUtc
                 })
                 .FirstOrDefaultAsync(item => item.Username == username);
     }
@@ -50,16 +52,16 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
 
         query = (sortBy, sortDesc) switch
         {
-            ("staffCode",  true)  => query.OrderByDescending(u => u.StaffCode),
-            ("staffCode",  false) => query.OrderBy(u => u.StaffCode),
-            ("fullName",   true)  => query.OrderByDescending(u => u.FirstName),
-            ("fullName",   false) => query.OrderBy(u => u.FirstName),
-            ("username",   true)  => query.OrderByDescending(u => u.Username),
-            ("username",   false) => query.OrderBy(u => u.Username),
-            ("type",       true)  => query.OrderByDescending(u => u.Role),
-            ("type",       false) => query.OrderBy(u => u.Role),
-            (_,            true)  => query.OrderByDescending(u => u.JoinedDate),
-            (_,            false) => query.OrderBy(u => u.JoinedDate),
+            ("staffCode", true) => query.OrderByDescending(u => u.StaffCode),
+            ("staffCode", false) => query.OrderBy(u => u.StaffCode),
+            ("fullName", true) => query.OrderByDescending(u => u.FirstName),
+            ("fullName", false) => query.OrderBy(u => u.FirstName),
+            ("username", true) => query.OrderByDescending(u => u.Username),
+            ("username", false) => query.OrderBy(u => u.Username),
+            ("type", true) => query.OrderByDescending(u => u.Role),
+            ("type", false) => query.OrderBy(u => u.Role),
+            (_, true) => query.OrderByDescending(u => u.JoinedDate),
+            (_, false) => query.OrderBy(u => u.JoinedDate),
         };
 
         IPaginate<User> result = new Paginate<User>(query, page, pageSize, 1);
@@ -69,9 +71,31 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
     {
         return await context.Users.CountAsync(predicate);
     }
-    public async Task<int> CountUserContainUsernameAsync(string userName)
+    public async Task<int> CountUserContainUsernameAsync(string baseUserName)
     {
-        return await context.Users
-            .CountAsync(u => u.Username.Contains(userName) || u.Username.Contains(userName));
+        if (string.IsNullOrWhiteSpace(baseUserName))
+            return 0;
+        var usernames = await context.Users
+            .IgnoreQueryFilters()
+            .Where(u => u.Username == baseUserName ||
+                        u.Username.StartsWith(baseUserName))
+            .Select(u => u.Username)
+            .ToListAsync();
+
+        return usernames.Count(username =>
+            username == baseUserName ||
+            username[baseUserName.Length..].All(char.IsDigit));
+    }
+
+    public async Task<int> GetLastestUserByStaffCodeAsync()
+    {
+        User? latestUserStaffCode = await context.Users.IgnoreQueryFilters()
+             .OrderByDescending(query => query.StaffCode)
+             .FirstOrDefaultAsync();
+        if (latestUserStaffCode == null)
+        {
+            return 0;
+        }
+        return Int32.Parse(latestUserStaffCode.StaffCode.Substring(2));
     }
 }

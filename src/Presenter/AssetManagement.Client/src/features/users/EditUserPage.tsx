@@ -1,4 +1,3 @@
-// pages/EditUserPage.tsx
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
@@ -144,7 +143,6 @@ export function EditUserPage() {
             <Label className="pt-2">Date of Birth</Label>
             <div className="grid gap-1">
               <DateFilter
-                key={form.dateOfBirth?.toISOString()}
                 placeholder="dd/MM/yyyy"
                 value={form.dateOfBirth}
                 onChange={(date) => handleChange("dateOfBirth", date!)}
@@ -186,7 +184,6 @@ export function EditUserPage() {
             <Label className="pt-2">Joined Date</Label>
             <div className="grid gap-1">
               <DateFilter
-                key={form.joinedDate?.toISOString()}
                 placeholder="dd/MM/yyyy"
                 value={form.joinedDate}
                 onChange={(date) => handleChange("joinedDate", date!)}
@@ -205,7 +202,7 @@ export function EditUserPage() {
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}
             >
-              <SelectTrigger>
+              <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>

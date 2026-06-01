@@ -8,15 +8,15 @@ public interface IUserRepository : IRepository<User>
 {
     public Task<User?> GetUserByUsernameAsync(string username);
     public Task<int> CountUsersAsync();
-
+    public Task<int> GetLastestUserByStaffCodeAsync();
     Task<IPaginate<User>> GetUsersAsync(
         Location location,
-        string?  search,
-        Role?    type,
-        string   sortBy,
-        bool     sortDesc,
-        int      page,
-        int      pageSize);
+        string? search,
+        Role? type,
+        string sortBy,
+        bool sortDesc,
+        int page,
+        int pageSize);
     public Task<User> GetUserByIdAsync(Guid id);
     Task<int> CountUserContainUsernameAsync(string userName);
     Task<int> CountAsync(Expression<Func<User, bool>> predicate);

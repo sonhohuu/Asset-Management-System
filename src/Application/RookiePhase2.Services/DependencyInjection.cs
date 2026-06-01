@@ -19,6 +19,8 @@ public static class DependencyInjection
         services.AddScoped<IJwtService, JwtService>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IDateTimeService, DateTimeService>();
+        services.AddScoped<ICategoryService, CategoryService>();
+        services.AddScoped<IAssetService, AssetService>();
         return services;
     }
 

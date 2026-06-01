@@ -20,7 +20,6 @@ export function ProtectedRoute({
     async function checkAuth() {
       try {
         const result = await isAuthenticated();
-        console.log(result);
         setAuthenticated(result);
       } finally {
         setIsChecking(false);
@@ -28,6 +27,12 @@ export function ProtectedRoute({
     }
     checkAuth();
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    if (!isChecking) {
+      setAuthenticated(Boolean(user));
+    }
+  }, [user, isChecking]);
 
   if (isChecking) {
     return <div>Loading...</div>;
