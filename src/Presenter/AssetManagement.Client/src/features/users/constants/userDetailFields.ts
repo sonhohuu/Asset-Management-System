@@ -1,4 +1,4 @@
-import type { DetailField } from "@/shared/components/DetailModal";
+import type { DetailField } from "@/shared/components/DetailDialog";
 import type { User } from "../types/user.types";
 
 export const userDetailFields: DetailField<User>[] = [

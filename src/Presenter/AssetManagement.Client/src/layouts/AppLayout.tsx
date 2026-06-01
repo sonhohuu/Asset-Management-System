@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, Outlet } from "react-router-dom";
 
 import { hasRole } from "@/app/router/auth";
 import { appRoutes } from "@/app/router/routes";
 import { ChangePasswordFirstTimeDialog } from "@/features/auth/ChangePasswordFirstTimeDialog";
 import { useAuthContext } from "@/hooks/useAuthContext";
-import { cn } from "@/lib/utils";
 import { AppHeader } from "@/shared/components/AppHeader";
 import { AppSidebar } from "@/shared/components/AppSidebar";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
