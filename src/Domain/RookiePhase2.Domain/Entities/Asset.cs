@@ -1,13 +1,14 @@
 namespace RookiePhase2.Domain.Entities;
 
-public class Asset : DeletionAudited
+public class Asset : ModificationAudited
 {
     public string AssetCode { get; set; }
-    public string Name { get; set; }
-    public string Specification { get; set; }
-    public DateTime InstalledDate { get; set; }
-    public AssetStatus Status { get; set; }
-
+    public string AssetName { get; set; }
     public Guid CategoryId { get; set; }
+    public DateTime InstalledDate { get; set; }
+    public AssetState State { get; set; }
+    public Location Location { get; set; }
+    public string Specification { get; set; }
+
     public virtual Category Category { get; set; }
 }
