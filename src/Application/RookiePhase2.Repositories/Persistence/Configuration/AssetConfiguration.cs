@@ -18,19 +18,21 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
 
         #region Properties
 
-        builder.Property(item => item.Name)
-            .IsRequired()
-            .HasMaxLength(200);
         builder.Property(item => item.AssetCode)
             .IsRequired()
             .HasMaxLength(200);
+        builder.Property(item => item.AssetName)
+            .IsRequired()
+            .HasMaxLength(200);
+        builder.Property(item => item.InstalledDate)
+            .IsRequired();
+        builder.Property(item => item.State)
+            .IsRequired();
+        builder.Property(item => item.Location)
+            .IsRequired();
         builder.Property(item => item.Specification)
             .IsRequired()
             .HasMaxLength(1000);
-        builder.Property(item => item.InstalledDate)
-            .IsRequired();
-        builder.Property(item => item.Status)
-            .IsRequired();
 
         #endregion
 

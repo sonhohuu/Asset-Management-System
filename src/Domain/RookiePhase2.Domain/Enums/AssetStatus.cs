@@ -1,10 +1,10 @@
 namespace RookiePhase2.Domain.Enums;
 
-public enum AssetStatus
+public enum AssetState
 {
-    Available,
-    NotAvailable,
-    Assgined,
-    WaitingForRecycling,
-    Recycled
+    Available = 0,
+    NotAvailable = 1,
+    Assgined = 2,
+    WaitingForRecycling = 3,
+    Recycled = 4
 }
