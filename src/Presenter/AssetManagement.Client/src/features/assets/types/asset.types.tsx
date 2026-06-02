@@ -33,6 +33,7 @@ export interface Asset {
   specification: string;
   installedDate: string;
   state: AssetState;
+  location: string;
 }
 
 export interface EditAssetFormValues {

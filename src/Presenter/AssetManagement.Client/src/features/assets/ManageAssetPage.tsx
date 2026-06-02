@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 
+import { Spinner } from "@/components/ui/spinner";
+import { useCategories } from "@/features/categories/hooks/useCategories";
 import { AppPage } from "@/shared/components/AppPage";
 import { AppPagination } from "@/shared/components/AppPagination";
-import { Spinner } from "@/components/ui/spinner";
+import type { SortState } from "@/shared/components/DataTable";
 
+import { AssetDetailDialog } from "./components/AssetDetailDialog";
 import {
   AssetFilters,
   DEFAULT_STATES,
@@ -12,9 +15,8 @@ import {
 } from "./components/AssetFilters";
 import { AssetTable } from "./components/AssetTable";
 import { useAssets } from "./hooks/useAssets";
-import { useCategories } from "@/features/categories/hooks/useCategories";
 import type { AssetListItem, GetAssetListParams } from "./types/asset.types";
-import type { SortState } from "@/shared/components/DataTable";
+import { useGetAsset } from "./hooks/useGetAsset";
 
 type AssetQueryState = {
   search: string;
@@ -28,7 +30,8 @@ type AssetQueryState = {
 
 export function ManageAssetPage() {
   const location = useLocation();
-  const newAsset = (location.state as { newAsset?: AssetListItem } | null)?.newAsset;
+  const newAsset = (location.state as { newAsset?: AssetListItem } | null)
+    ?.newAsset;
 
   const [searchInput, setSearchInput] = useState("");
 
@@ -42,13 +45,19 @@ export function ManageAssetPage() {
     pageSize: 5,
   });
 
-  const [_selectedAssetId, setSelectedAssetId] = useState<string | null>(null); // TODO: US-2388 asset detail dialog
-  const [_isDetailOpen, setIsDetailOpen] = useState(false); // TODO: US-2388 asset detail dialog
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+
+  const {
+    data: selectedAsset,
+    isPending: isDetailLoading,
+    error: detailError,
+  } = useGetAsset(selectedAssetId ?? "");
 
   const { data: categoriesResponse } = useCategories();
   const categoryOptions = (categoriesResponse?.data ?? []).map((c) => c.name);
   const categoryNameToId = Object.fromEntries(
-    (categoriesResponse?.data ?? []).map((c) => [c.name, c.id])
+    (categoriesResponse?.data ?? []).map((c) => [c.name, c.id]),
   );
   const selectedCategoryIds = queryState.categories
     .map((name) => categoryNameToId[name])
@@ -67,7 +76,8 @@ export function ManageAssetPage() {
   } = useAssets({
     search: queryState.search || undefined,
     states: apiStates.length > 0 ? apiStates : undefined,
-    categoryIds: selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined,
+    categoryIds:
+      selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined,
     sortBy: queryState.sortBy,
     sortDir: queryState.sortDir,
     page: queryState.page,
@@ -137,7 +147,14 @@ export function ManageAssetPage() {
       {isSuccess && (
         <>
           <AssetTable
-            assets={newAsset ? [newAsset, ...result.items.filter((a) => a.id !== newAsset.id)] : result.items}
+            assets={
+              newAsset
+                ? [
+                    newAsset,
+                    ...result.items.filter((a) => a.id !== newAsset.id),
+                  ]
+                : result.items
+            }
             sort={sort}
             onSort={handleSortChange}
             onRowClick={(asset) => {
@@ -158,8 +175,14 @@ export function ManageAssetPage() {
         </>
       )}
 
-      {/* AssetDetailDialog — implement in US-2388 */}
-      {_isDetailOpen && _selectedAssetId && null}
+      <AssetDetailDialog
+        open={isDetailOpen}
+        asset={selectedAsset ?? null}
+        onClose={() => setIsDetailOpen(false)}
+        onCloseComplete={() => setSelectedAssetId(null)}
+        isLoading={isDetailLoading}
+        error={detailError instanceof Error ? detailError : null}
+      />
     </AppPage>
   );
 }
