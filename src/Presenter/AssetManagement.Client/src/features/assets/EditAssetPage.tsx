@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { parse } from "date-fns";
 import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
@@ -16,7 +16,7 @@ import { useEditAsset } from "./hooks/useEditAsset";
 import { useGetAsset } from "./hooks/useGetAsset";
 import { editAssetSchema } from "./schemas/asset.schema";
 import type { EditAssetFormValues } from "./schemas/asset.schema";
-import type { AssetState } from "./types/asset.types";
+import type { AssetQueryState, AssetState } from "./types/asset.types";
 
 const STATES: { value: AssetState; label: string }[] = [
   { value: "Available", label: "Available" },
@@ -30,6 +30,8 @@ type EditAssetFormErrors = Partial<Record<keyof EditAssetFormValues, string>>;
 export function EditAssetPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnState = (location.state as { returnState?: AssetQueryState } | null)?.returnState;
 
   const { data: asset, isPending: isLoading } = useGetAsset(id!);
   const { mutate: editAsset, isPending, isSuccess } = useEditAsset();
@@ -95,7 +97,7 @@ export function EditAssetPage() {
       {
         onSuccess: () => {
           toast.success("Asset updated successfully.");
-          navigate("/assets");
+          navigate("/assets", { state: { returnState } });
         },
         onError: () => {
           toast.error("Failed to update asset. Please try again.");
@@ -220,7 +222,7 @@ export function EditAssetPage() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate("/assets")}
+              onClick={() => navigate("/assets", { state: { returnState } })}
               disabled={isPending}
             >
               Cancel

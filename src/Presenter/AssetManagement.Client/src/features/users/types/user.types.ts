@@ -59,6 +59,15 @@ export interface EditUserFormValues {
   type: string;
 }
 
+export type UserQueryState = {
+  search: string;
+  types: UserRole[];
+  sortBy?: GetUsersRequest["sortBy"];
+  sortOrder?: GetUsersRequest["sortDir"];
+  page: number;
+  pageSize: number;
+};
+
 export interface User {
   id: string;
   staffCode: string;
