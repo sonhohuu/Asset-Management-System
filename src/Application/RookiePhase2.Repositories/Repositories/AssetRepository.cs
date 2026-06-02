@@ -2,8 +2,62 @@ namespace RookiePhase2.Repositories.Repositories;
 
 public class AssetRepository(AppDbContext context) : Repository<Asset>(context), IAssetRepository
 {
+    public async Task<int> CountAssetsAsync()
+    {
+        return await context.Assets.CountAsync();
+    }
+
+    public Task<IPaginate<Asset>> GetAssetsAsync(
+        Location location, string? search, List<AssetState>? states, List<Guid>? categoryIds,
+        string sortBy, bool sortDesc, int page, int pageSize)
+    {
+        var query = context.Assets
+            .Include(a => a.Category)
+            .Where(u => u.Location == location);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var lower = search.ToLower();
+            query = query.Where(a =>
+                a.AssetName.ToLower().Contains(lower) ||
+                a.AssetCode.ToLower().Contains(lower));
+        }
+
+        if (states is { Count: > 0 })
+        {
+            query = query.Where(a => states.Contains(a.State));
+        }
+
+        if (categoryIds is { Count: > 0 })
+        {
+            query = query.Where(a => categoryIds.Contains(a.CategoryId));
+        }
+
+        query = (sortBy, sortDesc) switch
+        {
+            ("assetCode", true) => query.OrderByDescending(a => a.AssetCode),
+            ("assetCode", false) => query.OrderBy(a => a.AssetCode),
+            ("assetName", true) => query.OrderByDescending(a => a.AssetName),
+            ("assetName", false) => query.OrderBy(a => a.AssetName),
+            ("category", true) => query.OrderByDescending(a => a.Category.Name),
+            ("category", false) => query.OrderBy(a => a.Category.Name),
+            ("state", true) => query.OrderByDescending(a => a.State),
+            ("state", false) => query.OrderBy(a => a.State),
+            (_, true) => query.OrderByDescending(a => a.AssetCode),
+            (_, false) => query.OrderBy(a => a.AssetCode),
+        };
+
+        IPaginate<Asset> result = new Paginate<Asset>(query, page, pageSize, 1);
+        return Task.FromResult(result);
+    }
+
     public async Task<Asset?> GetAssetByIdAsync(Guid id)
     {
         return await context.Assets.Include(x => x.Category).FirstOrDefaultAsync(u => u.Id == id);
+    }
+
+    public async Task<bool> AnyAsync()
+    {
+        return await context.Assets.AnyAsync();
     }
 }

@@ -5,7 +5,8 @@ namespace RookiePhase2.Repositories.Persistence.Data;
 public class DataSeeding(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher,
-    ICategoryRepository categoryRepository
+    ICategoryRepository categoryRepository,
+    IAssetRepository assetRepository
 )
 {
     public async Task UserSeeding()
@@ -29,6 +30,17 @@ public class DataSeeding(
         foreach (var item in categories)
         {
             await categoryRepository.InsertAsync(item);
+        }
+    }
+
+    public async Task AssetSeeding()
+    {
+        List<Asset> assets = AssetsData.Assets;
+        bool hasData = await assetRepository.AnyAsync();
+        if (hasData) return;
+        foreach (var item in assets)
+        {
+            await assetRepository.InsertAsync(item);
         }
     }
 
