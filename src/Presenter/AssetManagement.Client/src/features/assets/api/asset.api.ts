@@ -72,4 +72,8 @@ export const assetApi = {
       state:         STATE_MAP[values.state],
     });
   },
+
+  async deleteAsset(id: string): Promise<void> {
+    await apiClient.delete(`/asset/${id}`);
+  }
 };

@@ -12,6 +12,7 @@ public class AssetService(IAssetRepository assetRepository,
                           IValidatorService validatorService,
                           ICurrentUserService currentUserService) : IAssetService
 {
+
     public async Task<IPaginate<AssetListItemResponse>> GetAssetsAsync(GetAssetListRequest request)
     {
         if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
@@ -94,6 +95,24 @@ public class AssetService(IAssetRepository assetRepository,
         await assetRepository.SaveChangesAsync();
 
         return TResult.Success();
+    }
+    
+    public async Task<TResult> DeleteAsset(Guid id)
+    {
+        var asset = await assetRepository.GetAssetByIdAsync(id);
+
+        if (asset == null)
+        {
+            return TResult.Failure("Asset Not Found.", ErrorCodes.NOT_FOUND);
+        }
+
+        if (asset != null)
+        {
+            await assetRepository.DeleteAsync(asset);
+            await assetRepository.SaveChangesAsync();
+            return TResult.Success();
+        }
+        return TResult.Failure("Unable To Delete This Asset.", ErrorCodes.BAD_REQUEST);
     }
 
 }

@@ -35,4 +35,14 @@ public class AssetController(IAssetService assetService) : BaseController
         var result = await assetService.GetAssetByIdAsync(id);
         return HandleResult(result);
     }
+
+    [HttpDelete("{id}", Name = "DeleteAsset")]
+    public async Task<IActionResult> DeleteAssetAsync([FromRoute] Guid id, CancellationToken cancellationToken)
+    {
+        var result = await assetService.DeleteAsset(id);
+        return result.IsSuccess
+            ? Ok(ApiResponse<object>.Ok("Asset Deleted."))
+            : BadRequest(ApiResponse<object>.Fail(result.Error, result.ErrorCode));
+
+    }
 }

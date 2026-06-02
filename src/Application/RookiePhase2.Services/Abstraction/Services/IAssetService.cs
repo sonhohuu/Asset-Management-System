@@ -9,5 +9,6 @@ public interface IAssetService
     public Task<IPaginate<AssetListItemResponse>> GetAssetsAsync(GetAssetListRequest request);
     Task<TResult<AssetDetailResponse>> GetAssetByIdAsync(Guid id);
     Task<TResult> UpdateAssetAsync(UpdateAssetRequest request);
+    Task<TResult> DeleteAsset(Guid id);
 
 }
