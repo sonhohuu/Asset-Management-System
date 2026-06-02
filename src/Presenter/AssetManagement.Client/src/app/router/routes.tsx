@@ -11,6 +11,9 @@ import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 import { CreateUserPage } from "@/features/users/CreateUserPage";
 import { EditUserPage } from "@/features/users/EditUserPage";
+import { EditAssetPage } from "@/features/assets/EditAssetPage";
+import { CreateAssetPage } from "@/features/assets/CreateAssetPage";
+import { CreateCategoryPage } from "@/features/categories/CreateCategoryPage";
 
 export type UserRole = "Admin" | "Staff";
 
@@ -97,6 +100,33 @@ export const appRoutes: AppRoute[] = [
     element: <ManageAssetPage />,
     allowedRoles: ["Admin"],
     showInSidebar: true,
+  },
+
+  {
+    path: "/assets/create",
+    label: "Create Asset",
+    title: "Create Asset",
+    element: <CreateAssetPage />,
+    allowedRoles: ["Admin"],
+    showInSidebar: false,
+  },
+
+  {
+    path: "/assets/:id/edit",
+    label: "Edit Asset",
+    title: "Edit Asset",
+    element: <EditAssetPage />,
+    allowedRoles: ["Admin"],
+    showInSidebar: false,
+  },
+
+  {
+    path: "/assets/category/create",
+    label: "Manage Asset",
+    title: "Manage Asset",
+    element: <CreateCategoryPage />,
+    allowedRoles: ["Admin"],
+    showInSidebar: false,
   },
 
   {

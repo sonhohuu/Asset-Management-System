@@ -122,25 +122,25 @@ export function EditUserPage() {
     <>
       <title>Edit User – Online Asset Management</title>
 
-      <div className="p-8 max-w-2xl">
+      <div className="p-4 sm:p-8 max-w-2xl">
         <h2 className="text-xl font-semibold text-primary mb-6">Edit User</h2>
 
         <div className="grid gap-5">
           {/* First Name - readonly */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">First Name</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">First Name</Label>
             <Input value={user?.firstName ?? ""} disabled />
           </div>
 
           {/* Last Name - readonly */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Last Name</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Last Name</Label>
             <Input value={user?.lastName ?? ""} disabled />
           </div>
 
           {/* Date of Birth */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Date of Birth</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Date of Birth</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -155,7 +155,7 @@ export function EditUserPage() {
           </div>
 
           {/* Gender */}
-          <div className="grid grid-cols-[160px_1fr] items-center gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start sm:items-center gap-1 sm:gap-4">
             <Label>Gender</Label>
             <RadioGroup
               value={form.gender}
@@ -180,8 +180,8 @@ export function EditUserPage() {
           </div>
 
           {/* Joined Date */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Joined Date</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Joined Date</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -196,8 +196,8 @@ export function EditUserPage() {
           </div>
 
           {/* Type */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Type</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Type</Label>
             <Select
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}
@@ -213,7 +213,7 @@ export function EditUserPage() {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
             <Button onClick={handleSubmit} disabled={isSaveDisabled}>
               {isPending && <Spinner />}
               Save

@@ -15,6 +15,9 @@ public static class SeedingExtension
 
         var seeder = scope.ServiceProvider.GetRequiredService<DataSeeding>();
         await seeder.UserSeeding();
+        await seeder.CategorySeeding();
+        await seeder.AssetSeeding();
+        await seeder.SaveChangesAsync();
         return app;
     }
 

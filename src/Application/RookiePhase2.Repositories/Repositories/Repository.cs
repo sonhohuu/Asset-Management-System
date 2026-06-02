@@ -37,4 +37,9 @@ public class Repository<TEntity>(AppDbContext context) : IRepository<TEntity> wh
     {
         return context.Set<TEntity>().IgnoreQueryFilters();
     }
+
+    public void Detach(TEntity entity)
+    {
+        context.Entry(entity).State = EntityState.Detached;
+    }
 }

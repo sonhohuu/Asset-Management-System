@@ -1,12 +1,13 @@
 import { AuthContext, type AuthUser } from "@/contexts/AuthContext";
 import { authApi } from "@/features/auth/api/auth.api";
 import type { SignInResponse } from "@/features/auth/types/auth.types";
-import { restoreAuthFromSession } from "@/helpers/restoreAuthProvider";
-import { removeSessionStorage, setSessionStorage } from "@/stores/sessionStorageProvider";
+import { restoreAuthFromLocal } from "@/helpers/restoreAuthProvider";
+import { removeLocalStorage, setLocalStorage } from "@/stores/localStorageProvider";
+// import { removeSessionStorage, setSessionStorage } from "@/stores/sessionStorageProvider";
 import { useState, useCallback, useEffect, type ReactNode } from "react";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [{ user, accessToken }, setAuth] = useState(() => restoreAuthFromSession());
+    const [{ user, accessToken }, setAuth] = useState(() => restoreAuthFromLocal());
 
     function login(data: SignInResponse) {
         const resolvedLocation: AuthUser["location"] = data.location === 0 ? "HCM" : "HN";
@@ -19,21 +20,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             username: data.username
         };
 
-        setSessionStorage<string>("accessToken", data.accessToken);
-        setSessionStorage<string>("username", data.username);
-        setSessionStorage<string>("role", resolvedRole);
-        setSessionStorage<string>("location", resolvedLocation);
-        setSessionStorage<boolean>("hasChangedPasswordFirstTime", data.hasChangedPasswordFirstTime);
+        setLocalStorage<string>("accessToken", data.accessToken);
+        setLocalStorage<string>("username", data.username);
+        setLocalStorage<string>("role", resolvedRole);
+        setLocalStorage<string>("location", resolvedLocation);
+        setLocalStorage<boolean>("hasChangedPasswordFirstTime", data.hasChangedPasswordFirstTime);
 
         setAuth({ user: authUser, accessToken: data.accessToken });
     }
 
     const logout = useCallback(() => {
-        removeSessionStorage("accessToken");
-        removeSessionStorage("username");
-        removeSessionStorage("role");
-        removeSessionStorage("location");
-        removeSessionStorage("hasChangedPasswordFirstTime");
+        removeLocalStorage("accessToken");
+        removeLocalStorage("username");
+        removeLocalStorage("role");
+        removeLocalStorage("location");
+        removeLocalStorage("hasChangedPasswordFirstTime");
 
         setAuth({ user: null, accessToken: null });
     }, []);
@@ -50,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 return;
             }
 
-            setSessionStorage<string>("accessToken", newAccessToken);
+            setLocalStorage<string>("accessToken", newAccessToken);
             setAuth((current) => ({
                 user: current.user,
                 accessToken: newAccessToken,
@@ -67,7 +68,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, [logout]);
 
     function setHasChangedPasswordFirstTime() {
-        setSessionStorage<boolean>("hasChangedPasswordFirstTime", true);
+        setLocalStorage<boolean>("hasChangedPasswordFirstTime", true);
         const authUser: AuthUser = {
             role: user!.role,
             username: user!.username,
@@ -86,11 +87,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 const resolvedLocation: AuthUser["location"] = data.data.location === 0 ? "HCM" : "HN";
                 const resolvedRole: AuthUser["role"] = data.data.role === 0 ? "Admin" : "Staff";
 
-                setSessionStorage<string>("accessToken", data.data.accessToken);
-                setSessionStorage<string>("username", data.data.username);
-                setSessionStorage<string>("role", resolvedRole);
-                setSessionStorage<string>("location", resolvedLocation);
-                setSessionStorage<boolean>("hasChangedPasswordFirstTime", data.data.hasChangedPasswordFirstTime);
+                setLocalStorage<string>("accessToken", data.data.accessToken);
+                setLocalStorage<string>("username", data.data.username);
+                setLocalStorage<string>("role", resolvedRole);
+                setLocalStorage<string>("location", resolvedLocation);
+                setLocalStorage<boolean>("hasChangedPasswordFirstTime", data.data.hasChangedPasswordFirstTime);
                 const authUser: AuthUser = {
                     role: resolvedRole,
                     location: resolvedLocation,

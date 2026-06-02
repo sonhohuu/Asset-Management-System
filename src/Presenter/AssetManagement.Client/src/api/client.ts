@@ -1,5 +1,6 @@
 import { authApi } from "@/features/auth/api/auth.api";
-import { getSessionStorage, setSessionStorage } from "@/stores/sessionStorageProvider";
+import { getLocalStorage, setLocalStorage } from "@/stores/localStorageProvider";
+// import { getSessionStorage, setSessionStorage } from "@/stores/sessionStorageProvider";
 import axios from "axios";
 
 const API_BASE_URL = import.meta.env.PROD
@@ -17,7 +18,7 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   // const token = sessionStorage.getItem("accessToken");
-  const token = getSessionStorage<string>("accessToken");
+  const token = getLocalStorage<string>("accessToken");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -71,7 +72,7 @@ apiClient.interceptors.response.use(
       const data = await authApi.refreshToken();
       const newToken = data.data.accessToken;
       console.log("Get new token!!");
-      setSessionStorage<string>("accessToken", newToken);
+      setLocalStorage<string>("accessToken", newToken);
       apiClient.defaults.headers.common.Authorization = `Bearer ${newToken}`;
 
       if (typeof window !== "undefined") {

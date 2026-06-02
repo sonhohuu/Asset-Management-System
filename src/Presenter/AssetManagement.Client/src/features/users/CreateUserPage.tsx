@@ -82,7 +82,9 @@ export function CreateUserPage() {
     createUser(form, {
       onSuccess: () => {
         toast.success("User created successfully.");
-        navigate("/users");
+        navigate("/users", {
+          state: { sortBy: "staffCode", sortDir: "desc" },
+        });
       },
       onError: () => {
         toast.error("Failed to create user. Please try again.");
@@ -94,15 +96,15 @@ export function CreateUserPage() {
     <>
       <title>Create New User – Online Asset Management</title>
 
-      <div className="p-8 max-w-2xl">
+      <div className="p-4 sm:p-8 max-w-2xl">
         <h2 className="text-xl font-semibold text-primary mb-6">
           Create New User
         </h2>
 
         <div className="grid gap-5">
           {/* First Name */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label htmlFor="firstName" className="pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label htmlFor="firstName" className="sm:pt-2">
               First Name
             </Label>
             <div className="grid gap-1">
@@ -120,8 +122,8 @@ export function CreateUserPage() {
           </div>
 
           {/* Last Name */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label htmlFor="lastName" className="pt-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label htmlFor="lastName" className="sm:pt-2">
               Last Name
             </Label>
             <div className="grid gap-1">
@@ -139,8 +141,8 @@ export function CreateUserPage() {
           </div>
 
           {/* Date of Birth */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Date of Birth</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Date of Birth</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -155,7 +157,7 @@ export function CreateUserPage() {
           </div>
 
           {/* Gender */}
-          <div className="grid grid-cols-[160px_1fr] items-center gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start sm:items-center gap-1 sm:gap-4">
             <Label>Gender</Label>
             <RadioGroup
               value={form.gender}
@@ -180,8 +182,8 @@ export function CreateUserPage() {
           </div>
 
           {/* Joined Date */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Joined Date</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Joined Date</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -196,8 +198,8 @@ export function CreateUserPage() {
           </div>
 
           {/* Type */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Type</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Type</Label>
             <Select
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}
@@ -213,8 +215,11 @@ export function CreateUserPage() {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-2">
-            <Button onClick={handleSubmit} disabled={isSaveDisabled || isSuccess}>
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+            <Button
+              onClick={handleSubmit}
+              disabled={isSaveDisabled || isSuccess}
+            >
               {isPending && <Spinner />}
               Save
             </Button>

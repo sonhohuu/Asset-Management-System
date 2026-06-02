@@ -20,7 +20,7 @@ jobs:
       JwtSettings__SecretKey: ${{ secrets.JWTSETTINGS__SECRETKEY }}
       JwtSettings__AccessTokenExpirationMinutes: ${{ secrets.JWTSETTINGS__ACCESSTOKENEXPIRATIONMINUTES }}
       JwtSettings__RefreshTokenExpirationDays: ${{ secrets.JWTSETTINGS__REFRESHTOKENEXPIRATIONDAYS }}
-    if: startsWith(github.head_ref, 'feature/') || startsWith(github.head_ref, 'chore/')
+    if: startsWith(github.head_ref, 'feature/') || startsWith(github.head_ref, 'chore/') || startsWith(github.head_ref, 'test/') || startsWith(github.head_ref, 'fix/') || startsWith(github.head_ref, 'release/') || startsWith(github.head_ref, 'hotfix/')
 
     runs-on: ubuntu-latest
 

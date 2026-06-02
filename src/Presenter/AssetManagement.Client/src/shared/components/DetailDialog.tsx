@@ -61,10 +61,7 @@ export function DetailDialog<T>({
                 {field.label}
               </span>
 
-              <span
-                data-testid={`detail-value-${String(field.key)}`}
-                className="overflow-hidden text-ellipsis whitespace-nowrap"
-              >
+              <span data-testid={`detail-value-${String(field.key)}`}>
                 {field.render
                   ? field.render(data[field.key], data)
                   : String(data[field.key] ?? "")}
