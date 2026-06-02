@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 
 import { AppPage } from "@/shared/components/AppPage";
 import { AppPagination } from "@/shared/components/AppPagination";
@@ -11,8 +12,8 @@ import {
 } from "./components/AssetFilters";
 import { AssetTable } from "./components/AssetTable";
 import { useAssets } from "./hooks/useAssets";
-import { categoryOptionsMock } from "./data/assets.mock";
-import type { GetAssetListParams } from "./types/asset.types";
+import { useCategories } from "@/features/categories/hooks/useCategories";
+import type { AssetListItem, GetAssetListParams } from "./types/asset.types";
 import type { SortState } from "@/shared/components/DataTable";
 
 type AssetQueryState = {
@@ -26,6 +27,9 @@ type AssetQueryState = {
 };
 
 export function ManageAssetPage() {
+  const location = useLocation();
+  const newAsset = (location.state as { newAsset?: AssetListItem } | null)?.newAsset;
+
   const [searchInput, setSearchInput] = useState("");
 
   const [queryState, setQueryState] = useState<AssetQueryState>({
@@ -41,6 +45,15 @@ export function ManageAssetPage() {
   const [_selectedAssetId, setSelectedAssetId] = useState<string | null>(null); // TODO: US-2388 asset detail dialog
   const [_isDetailOpen, setIsDetailOpen] = useState(false); // TODO: US-2388 asset detail dialog
 
+  const { data: categoriesResponse } = useCategories();
+  const categoryOptions = (categoriesResponse?.data ?? []).map((c) => c.name);
+  const categoryNameToId = Object.fromEntries(
+    (categoriesResponse?.data ?? []).map((c) => [c.name, c.id])
+  );
+  const selectedCategoryIds = queryState.categories
+    .map((name) => categoryNameToId[name])
+    .filter(Boolean) as string[];
+
   const apiStates = queryState.states.map(
     (label) => STATE_LABEL_TO_API[label] ?? label,
   );
@@ -54,16 +67,12 @@ export function ManageAssetPage() {
   } = useAssets({
     search: queryState.search || undefined,
     states: apiStates.length > 0 ? apiStates : undefined,
-    categories:
-      queryState.categories.length > 0 ? queryState.categories : undefined,
+    categoryIds: selectedCategoryIds.length > 0 ? selectedCategoryIds : undefined,
     sortBy: queryState.sortBy,
     sortDir: queryState.sortDir,
     page: queryState.page,
     pageSize: queryState.pageSize,
   });
-
-  // TODO: replace with real category hook when GET /categories endpoint is available (US-2403)
-  const categoryOptions = categoryOptionsMock;
 
   const sort: SortState | undefined =
     queryState.sortBy && queryState.sortDir
@@ -128,7 +137,7 @@ export function ManageAssetPage() {
       {isSuccess && (
         <>
           <AssetTable
-            assets={result.items}
+            assets={newAsset ? [newAsset, ...result.items.filter((a) => a.id !== newAsset.id)] : result.items}
             sort={sort}
             onSort={handleSortChange}
             onRowClick={(asset) => {
