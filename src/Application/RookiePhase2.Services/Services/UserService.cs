@@ -7,6 +7,7 @@ using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.User;
 using RookiePhase2.Contracts.Responses.Users;
+using Microsoft.EntityFrameworkCore;
 
 namespace RookiePhase2.Services.Services;
 
@@ -80,28 +81,46 @@ public class UserService(IUserRepository userRepository,
         await validatorService.ValidateAsync(request);
         if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
             return TResult<User>.Failure("Invalid current user location claim.");
-        string userName = await GenerateUserNameAsync(request.FirstName, request.LastName);
 
-        int current_staff_number = await userRepository.GetLastestUserByStaffCodeAsync();
-        var user = new User
+        const int maxRetry = 3;
+
+        for (int attempt = 1; attempt <= maxRetry; attempt++)
         {
-            StaffCode = GetStaffCode(current_staff_number),
-            FirstName = request.FirstName,
-            LastName = request.LastName,
-            Gender = request.Gender,
-            Username = userName,
-            PasswordHashed = passwordHasher.Hash(GetPassword(userName, request.DateOfBirth)),
-            DateOfBirth = ParseDate(request.DateOfBirth),
-            Role = request.Type,
-            Location = adminLocation,
-            //Location = Location.HCM,
-            JoinedDate = ParseDate(request.JoinedDate),
-            HasChangedPasswordFirstTime = false,
-            CreatedAtUtc = DateTime.UtcNow
-        };
-        await userRepository.InsertAsync(user);
-        await userRepository.SaveChangesAsync();
-        return TResult<User>.Success(user);
+            User? user = null;
+            try
+            {
+                string userName = await GenerateUserNameAsync(request.FirstName, request.LastName);
+
+                int current_staff_number = await userRepository.GetLastestUserByStaffCodeAsync();
+                user = new User
+                {
+                    StaffCode = GetStaffCode(current_staff_number),
+                    FirstName = request.FirstName,
+                    LastName = request.LastName,
+                    Gender = request.Gender,
+                    Username = userName,
+                    PasswordHashed = passwordHasher.Hash(GetPassword(userName, request.DateOfBirth)),
+                    DateOfBirth = ParseDate(request.DateOfBirth),
+                    Role = request.Type,
+                    Location = adminLocation,
+                    //Location = Location.HCM,
+                    JoinedDate = ParseDate(request.JoinedDate),
+                    HasChangedPasswordFirstTime = false,
+                    CreatedAtUtc = DateTime.UtcNow
+                };
+                await userRepository.InsertAsync(user);
+                await userRepository.SaveChangesAsync();
+                return TResult<User>.Success(user);
+            }
+            catch (DbUpdateException) when (attempt < maxRetry)
+            {
+                if (user != null)
+                    userRepository.Detach(user);
+                continue;
+            }
+        }
+        return TResult<User>.Failure(
+            "Unable to create user because data was changed by another request.");
     }
 
     public async Task<TResult<User>> UpdateUserAsync(Guid id, UpdateUserRequest request)
@@ -130,10 +149,17 @@ public class UserService(IUserRepository userRepository,
         user.JoinedDate = ParseDate(request.JoinedDate);
         user.Role = request.Type;
 
-        await userRepository.UpdateAsync(user);
-        await userRepository.SaveChangesAsync();
+        try
+        {
+            await userRepository.UpdateAsync(user);
+            await userRepository.SaveChangesAsync();
 
-        return TResult<User>.Success(user);
+            return TResult<User>.Success(user);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TResult<User>.Failure("User was changed or deleted by another User.");
+        }
     }
 
     public async Task<TResult<GetUserDetailResponse>> GetUserDetailAsync(Guid id)

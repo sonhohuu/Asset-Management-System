@@ -22,9 +22,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(entity => entity.PasswordHashed)
             .IsRequired();
         builder
-            .HasIndex(entity => entity.Username);
+            .HasIndex(entity => entity.Username)
+            .IsUnique();
         builder
-            .HasIndex(entity => entity.StaffCode);
+            .HasIndex(entity => entity.StaffCode)
+            .IsUnique();
         #endregion
 
         #region Foreign Definition 

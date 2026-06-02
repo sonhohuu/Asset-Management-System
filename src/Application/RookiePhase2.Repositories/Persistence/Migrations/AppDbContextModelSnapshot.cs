@@ -226,9 +226,11 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StaffCode");
+                    b.HasIndex("StaffCode")
+                        .IsUnique();
 
-                    b.HasIndex("Username");
+                    b.HasIndex("Username")
+                        .IsUnique();
 
                     b.ToTable("Users", (string)null);
                 });
