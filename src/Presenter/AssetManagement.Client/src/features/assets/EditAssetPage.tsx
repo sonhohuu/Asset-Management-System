@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { parse } from "date-fns";
 import { toast } from "sonner";
+import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -136,7 +137,14 @@ export function EditAssetPage() {
           {/* Category - readonly */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
             <Label className="sm:pt-2">Category</Label>
-            <Input value={asset?.category ?? ""} disabled />
+            <div className="relative">
+              <Input
+                value={asset?.categoryName ?? ""}
+                disabled
+                className="pr-10"
+              />
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            </div>
           </div>
 
           {/* Specification */}

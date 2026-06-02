@@ -29,7 +29,7 @@ export interface Asset {
   assetCode: string;
   assetName: string;
   categoryId: string;
-  category: string;
+  categoryName: string;
   specification: string;
   installedDate: string;
   state: AssetState;
