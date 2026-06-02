@@ -7,6 +7,24 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
         return await context.Assets.CountAsync();
     }
 
+    public async Task<int> GetLatestAssetNumberByPrefixAsync(string prefix)
+    {
+        var latestAssetCode = await context.Assets
+            .IgnoreQueryFilters()
+            .Where(a => a.AssetCode.StartsWith(prefix))
+            .OrderByDescending(a => a.AssetCode)
+            .Select(a => a.AssetCode)
+            .FirstOrDefaultAsync();
+
+        if (string.IsNullOrWhiteSpace(latestAssetCode))
+        {
+            return 0;
+        }
+
+        var numberPart = latestAssetCode[prefix.Length..];
+        return int.TryParse(numberPart, out var number) ? number : 0;
+    }
+
     public Task<IPaginate<Asset>> GetAssetsAsync(
         Location location, string? search, List<AssetState>? states, List<Guid>? categoryIds,
         string sortBy, bool sortDesc, int page, int pageSize)

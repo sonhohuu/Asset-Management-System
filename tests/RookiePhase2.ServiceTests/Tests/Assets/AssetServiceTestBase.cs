@@ -5,13 +5,14 @@ namespace RookiePhase2.ServiceTests.Tests.Assets;
 public abstract class AssetServiceTestBase
 {
     protected Mock<IAssetRepository> RepoMock { get; } = new();
+    protected Mock<ICategoryRepository> CategoryRepoMock { get; } = new();
     protected Mock<IValidatorService> ValidatorMock { get; } = new();
     protected Mock<ICurrentUserService> CurrentUserMock { get; } = new();
     protected AssetService Sut { get; }
 
     protected AssetServiceTestBase()
     {
-        Sut = new AssetService(RepoMock.Object, ValidatorMock.Object, CurrentUserMock.Object);
+        Sut = new AssetService(RepoMock.Object, CategoryRepoMock.Object, ValidatorMock.Object, CurrentUserMock.Object);
     }
 
     protected static readonly Guid SampleId =

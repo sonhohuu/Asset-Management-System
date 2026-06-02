@@ -12,6 +12,11 @@ public class CategoryRepository(AppDbContext context) : Repository<Category>(con
         return await context.Categories.ToListAsync();
     }
 
+    public async Task<Category?> GetCategoryByIdAsync(Guid id)
+    {
+        return await context.Categories.FirstOrDefaultAsync(item => item.Id == id);
+    }
+
     public async Task<Category?> GetCategoryByCategoryNameAsync(string categoryName)
     {
         return await context.Categories.FirstOrDefaultAsync(item => item.Name.Equals(categoryName));

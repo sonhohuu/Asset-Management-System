@@ -9,6 +9,7 @@ using RookiePhase2.Domain.Enums;
 namespace RookiePhase2.Services.Services;
 
 public class AssetService(IAssetRepository assetRepository,
+                          ICategoryRepository categoryRepository,
                           IValidatorService validatorService,
                           ICurrentUserService currentUserService) : IAssetService
 {
@@ -55,7 +56,64 @@ public class AssetService(IAssetRepository assetRepository,
             Id = asset.Id,
             AssetCode = asset.AssetCode,
             AssetName = asset.AssetName,
-            Category = asset.Category.Name,
+            CategoryId = asset.Category.Id,
+            CategoryName = asset.Category.Name,
+            Specification = asset.Specification,
+            InstalledDate = asset.InstalledDate,
+            State = asset.State,
+            Location = asset.Location.ToString(),
+        };
+
+        return TResult<AssetDetailResponse>.Success(response);
+    }
+
+    public async Task<TResult<AssetDetailResponse>> CreateAssetAsync(CreateAssetRequest request)
+    {
+        CreateAssetRequestValidator validator = new CreateAssetRequestValidator();
+
+        var validationResult = validator.Validate(request);
+        if (!validationResult.IsValid)
+        {
+            var errors = string.Join(
+                "\n",
+                validationResult.Errors.Select(x => x.ErrorMessage)
+            );
+
+            return TResult<AssetDetailResponse>.Failure(errors);
+        }
+
+        await validatorService.ValidateAsync(request);
+
+        if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
+            return TResult<AssetDetailResponse>.Failure("Invalid current user location claim.");
+
+        var category = await categoryRepository.GetCategoryByIdAsync(request.CategoryId);
+        if (category == null)
+            return TResult<AssetDetailResponse>.Failure(string.Format(MessageKey.NotFound, "Category"), ErrorCodes.NOT_FOUND);
+
+        var assetCode = await GenerateAssetCodeAsync(category.Prefix);
+
+        var asset = new Asset
+        {
+            AssetCode = assetCode,
+            AssetName = request.AssetName,
+            CategoryId = request.CategoryId,
+            Specification = request.Specification,
+            InstalledDate = request.InstalledDate.Date,
+            State = request.State,
+            Location = adminLocation,
+        };
+
+        await assetRepository.InsertAsync(asset);
+        await assetRepository.SaveChangesAsync();
+
+        var response = new AssetDetailResponse
+        {
+            Id = asset.Id,
+            AssetCode = asset.AssetCode,
+            AssetName = asset.AssetName,
+            CategoryId = category.Id,
+            CategoryName = category.Name,
             Specification = asset.Specification,
             InstalledDate = asset.InstalledDate,
             State = asset.State,
@@ -115,4 +173,10 @@ public class AssetService(IAssetRepository assetRepository,
         return TResult.Failure("Unable To Delete This Asset.", ErrorCodes.BAD_REQUEST);
     }
 
+    private async Task<string> GenerateAssetCodeAsync(string prefix)
+    {
+        var latestNumber = await assetRepository.GetLatestAssetNumberByPrefixAsync(prefix);
+        var numberPart = (latestNumber + 1).ToString("D6");
+        return $"{prefix}{numberPart}";
+    }
 }
