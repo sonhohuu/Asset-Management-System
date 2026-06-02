@@ -18,10 +18,10 @@ import type { EditAssetFormValues } from "./schemas/asset.schema";
 import type { AssetState } from "./types/asset.types";
 
 const STATES: { value: AssetState; label: string }[] = [
-  { value: "Available",           label: "Available" },
-  { value: "NotAvailable",        label: "Not available" },
+  { value: "Available", label: "Available" },
+  { value: "NotAvailable", label: "Not available" },
   { value: "WaitingForRecycling", label: "Waiting for recycling" },
-  { value: "Recycled",            label: "Recycled" },
+  { value: "Recycled", label: "Recycled" },
 ];
 
 type EditAssetFormErrors = Partial<Record<keyof EditAssetFormValues, string>>;
@@ -115,14 +115,13 @@ export function EditAssetPage() {
     <>
       <title>Edit Asset – Online Asset Management</title>
 
-      <div className="p-8 max-w-2xl">
+      <div className="p-4 sm:p-8 max-w-2xl">
         <h2 className="text-xl font-semibold text-primary mb-6">Edit Asset</h2>
 
         <div className="grid gap-5">
-
           {/* Name */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Name</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Name</Label>
             <div className="grid gap-1">
               <Input
                 value={form.name}
@@ -135,14 +134,14 @@ export function EditAssetPage() {
           </div>
 
           {/* Category - readonly */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Category</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Category</Label>
             <Input value={asset?.category ?? ""} disabled />
           </div>
 
           {/* Specification */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Specification</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Specification</Label>
             <div className="grid gap-1">
               <Textarea
                 value={form.specification}
@@ -151,14 +150,16 @@ export function EditAssetPage() {
                 className="resize-none"
               />
               {errors.specification && (
-                <p className="text-xs text-destructive">{errors.specification}</p>
+                <p className="text-xs text-destructive">
+                  {errors.specification}
+                </p>
               )}
             </div>
           </div>
 
           {/* Installed Date */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Installed Date</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">Installed Date</Label>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -167,14 +168,16 @@ export function EditAssetPage() {
                 className="w-full"
               />
               {errors.installedDate && (
-                <p className="text-xs text-destructive">{errors.installedDate}</p>
+                <p className="text-xs text-destructive">
+                  {errors.installedDate}
+                </p>
               )}
             </div>
           </div>
 
           {/* State */}
-          <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">State</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+            <Label className="sm:pt-2">State</Label>
             <div className="grid gap-1">
               <RadioGroup
                 value={form.state}
@@ -202,7 +205,7 @@ export function EditAssetPage() {
           </div>
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 pt-2">
+          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
             <Button onClick={handleSubmit} disabled={isSaveDisabled}>
               {isPending && <Spinner />}
               Save
@@ -215,7 +218,6 @@ export function EditAssetPage() {
               Cancel
             </Button>
           </div>
-
         </div>
       </div>
     </>
