@@ -12,6 +12,7 @@ import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 import { CreateUserPage } from "@/features/users/CreateUserPage";
 import { EditUserPage } from "@/features/users/EditUserPage";
 import { EditAssetPage } from "@/features/assets/EditAssetPage";
+import { CreateAssetPage } from "@/features/assets/CreateAssetPage";
 import { CreateCategoryPage } from "@/features/categories/CreateCategoryPage";
 
 export type UserRole = "Admin" | "Staff";
@@ -99,6 +100,15 @@ export const appRoutes: AppRoute[] = [
     element: <ManageAssetPage />,
     allowedRoles: ["Admin"],
     showInSidebar: true,
+  },
+
+  {
+    path: "/assets/create",
+    label: "Create Asset",
+    title: "Create Asset",
+    element: <CreateAssetPage />,
+    allowedRoles: ["Admin"],
+    showInSidebar: false,
   },
 
   {

@@ -11,7 +11,7 @@ export interface GetAssetListParams {
   page?: number;
   pageSize?: number;
   search?: string;
-  categories?: string[];
+  categoryIds?: string[];
   states?: string[];
   sortBy?: string;
   sortDir?: "asc" | "desc";
@@ -40,4 +40,12 @@ export interface EditAssetFormValues {
   specification: string;
   installedDate: Date | undefined;
   state: AssetState;
+}
+
+export interface CreateAssetRequest {
+  name: string;
+  categoryId: string;
+  specification: string;
+  installedDate: Date;
+  state: number;
 }
