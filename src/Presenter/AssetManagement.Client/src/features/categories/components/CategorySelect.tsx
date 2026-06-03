@@ -152,7 +152,6 @@ export function CategorySelect({
                       }))
                     }
                     placeholder="Category name"
-                    maxLength={50}
                     className="min-w-0 flex-1"
                   />
                   <Input
@@ -164,7 +163,6 @@ export function CategorySelect({
                       }))
                     }
                     placeholder="Prefix"
-                    maxLength={2}
                     className="w-20"
                   />
                   <Button
