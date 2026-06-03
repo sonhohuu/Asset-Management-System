@@ -63,7 +63,7 @@ public class CreateAssetServiceTests : AssetServiceTestBase
         captured.AssetName.Should().Be(request.AssetName);
         captured.CategoryId.Should().Be(request.CategoryId);
         captured.Specification.Should().Be(request.Specification);
-        captured.InstalledDate.Should().Be(request.InstalledDate.Date);
+        captured.InstalledDate.Should().Be(request.InstalledDate);
         captured.State.Should().Be(request.State);
         captured.Location.Should().Be(Location.HCM);
     }
@@ -88,7 +88,7 @@ public class CreateAssetServiceTests : AssetServiceTestBase
         result.Data.CategoryId.Should().Be(category.Id);
         result.Data.CategoryName.Should().Be(category.Name);
         result.Data.Specification.Should().Be(request.Specification);
-        result.Data.InstalledDate.Should().Be(request.InstalledDate.Date);
+        result.Data.InstalledDate.Should().Be(request.InstalledDate);
         result.Data.State.Should().Be(request.State);
         result.Data.Location.Should().Be(Location.HCM.ToString());
     }
