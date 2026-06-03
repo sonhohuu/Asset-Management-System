@@ -12,19 +12,48 @@ public abstract class AssetServiceTestBase
 
     protected AssetServiceTestBase()
     {
+        CurrentUserMock.Setup(x => x.Location).Returns(Location.HCM.ToString());
         Sut = new AssetService(RepoMock.Object, CategoryRepoMock.Object, ValidatorMock.Object, CurrentUserMock.Object);
     }
 
     protected static readonly Guid SampleId =
         Guid.Parse("00000000-0000-0000-0000-000000000099");
 
+    protected static readonly Guid CategoryId =
+        Guid.Parse("00000000-0000-0000-0000-000000000011");
+
+    protected static Category ExistingCategory(Guid? id = null) => new()
+    {
+        Id = id ?? CategoryId,
+        Name = "Laptop",
+        Prefix = "LA",
+    };
+
     protected static Asset ExistingAsset(Guid? id = null) => new()
     {
         Id = id ?? SampleId,
         AssetCode = "LA000001",
         AssetName = "Laptop Dell XPS",
+        CategoryId = CategoryId,
+        Category = ExistingCategory(),
         Specification = "Core i7, 16GB RAM",
         InstalledDate = new DateTime(2023, 1, 10),
+        State = AssetState.Available,
+        Location = Location.HCM,
+    };
+
+    protected static IPaginate<Asset> EmptyAssetPage() =>
+        new Paginate<Asset>(Array.Empty<Asset>(), 1, 5, 1);
+
+    protected static IPaginate<Asset> AssetPageOf(params Asset[] assets) =>
+        new Paginate<Asset>(assets, 1, assets.Length, 1);
+
+    protected static CreateAssetRequest ValidCreateRequest(Guid? categoryId = null) => new()
+    {
+        AssetName = "Laptop HP Elitebook",
+        CategoryId = categoryId ?? CategoryId,
+        Specification = "Core i5, 8GB RAM, 256 SSD",
+        InstalledDate = new DateTime(2024, 3, 15),
         State = AssetState.Available,
     };
 
