@@ -13,8 +13,8 @@ export const createCategorySchema = z
             .max(50, "Category's name must be less than 50 characters!"),
         prefix: z
             .string()
-            .min(2, "Category's prefix must not be empty!")
-            .max(2, "Category's prefix must be less than 3 characters!")
+            .min(1, "Category's prefix must not be empty!")
+            .max(2, "Category's prefix must be 2 characters!")
             .regex(
                 /^[\p{L}]+$/u,
                 "Category's prefix must not have number or special letter or space!"
