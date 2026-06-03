@@ -10,28 +10,47 @@ export function AssetActionCell({ asset }: { asset: AssetListItem }) {
   const navigate = useNavigate();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
+  const isRecycled = asset.state === "Recycled";
+  const isAssigned = asset.state === "Assigned";
+
   return (
     <>
-      <div className="flex items-center justify-end gap-2">
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/assets/${asset.id}/edit`);
-          }}>
-          <Pencil className="size-4 fill-muted-foreground" />
-        </Button>
+      <div
+        className="flex items-center justify-end gap-2"
+        onClick={(e) => e.stopPropagation()}
+        style={{ cursor: "default" }}
+      >
+        <span
+          className={isRecycled || isAssigned ? "cursor-default" : undefined}
+        >
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            disabled={isRecycled || isAssigned}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/assets/${asset.id}/edit`);
+            }}
+          >
+            <Pencil className="size-4 fill-muted-foreground" />
+          </Button>
+        </span>
 
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          onClick={(e) => {
-            e.stopPropagation();
-            setDeleteDialogOpen(true);
-          }}>
-          <XCircle className="size-4 text-destructive" />
-        </Button>
+        <span
+          className={isRecycled || isAssigned ? "cursor-default" : undefined}
+        >
+          <Button
+            variant="ghost"
+            size="icon-xs"
+            disabled={isRecycled || isAssigned}
+            onClick={(e) => {
+              e.stopPropagation();
+              setDeleteDialogOpen(true);
+            }}
+          >
+            <XCircle className="size-4 text-destructive" />
+          </Button>
+        </span>
       </div>
       {/* DeleteAssetDialog — implement in US-2405 */}
       <DeleteAssetDialog
