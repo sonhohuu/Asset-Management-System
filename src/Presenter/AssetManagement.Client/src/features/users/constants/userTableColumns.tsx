@@ -39,7 +39,9 @@ export function createUserTableColumns(
       header: "",
       width: "0px",
       className: "justify-end",
-      render: (user) => <UserActionCell user={user} returnState={returnState} />,
+      render: (user) => (
+        <UserActionCell user={user} returnState={returnState} />
+      ),
     },
   ];
 }
