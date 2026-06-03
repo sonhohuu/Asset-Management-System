@@ -26,7 +26,7 @@ const DEFAULT_QUERY_STATE: AssetQueryState = {
   search: "",
   states: DEFAULT_STATES,
   categories: [],
-  sortBy: "assetCode",
+  sortBy: "assetName",
   sortDir: "asc",
   page: 1,
   pageSize: 5,
@@ -43,16 +43,18 @@ export function ManageAssetPage() {
 
   const incomingReturnState = locationState?.returnState;
 
-  const [pinnedAsset, setPinnedAsset] = useState<AssetListItem | null>(
-    locationState?.newAsset ?? null,
-  );
-
   const [searchInput, setSearchInput] = useState(
     incomingReturnState?.search ?? "",
   );
 
+  const postCreateQueryState: AssetQueryState = {
+    ...DEFAULT_QUERY_STATE,
+    sortBy: "createdDate",
+    sortDir: "desc",
+  };
+
   const [queryState, setQueryState] = useState<AssetQueryState>(
-    incomingReturnState ?? DEFAULT_QUERY_STATE,
+    incomingReturnState ?? (locationState?.newAsset ? postCreateQueryState : DEFAULT_QUERY_STATE),
   );
 
   // Keep current history entry up to date so browser back button restores filters.
@@ -109,15 +111,15 @@ export function ManageAssetPage() {
       : undefined;
 
   function handleSearchSubmit() {
-    setPinnedAsset(null);
     setQueryState((s) => ({ ...s, search: searchInput.trim(), page: 1 }));
   }
 
   function handleSortChange(nextSort: SortState | undefined) {
+    const resolved = nextSort ?? { column: DEFAULT_QUERY_STATE.sortBy!, direction: DEFAULT_QUERY_STATE.sortDir! };
     setQueryState((s) => ({
       ...s,
-      sortBy: nextSort?.column as GetAssetListParams["sortBy"],
-      sortDir: nextSort?.direction,
+      sortBy: resolved.column as GetAssetListParams["sortBy"],
+      sortDir: resolved.direction,
       page: 1,
     }));
   }
@@ -138,11 +140,9 @@ export function ManageAssetPage() {
         onSearchChange={setSearchInput}
         onSearchSubmit={handleSearchSubmit}
         onStatesChange={(v) => {
-          setPinnedAsset(null);
           setQueryState((s) => ({ ...s, states: v, page: 1 }));
         }}
         onCategoriesChange={(v) => {
-          setPinnedAsset(null);
           setQueryState((s) => ({ ...s, categories: v, page: 1 }));
         }}
         className="mb-4"
@@ -169,14 +169,7 @@ export function ManageAssetPage() {
       {isSuccess && (
         <>
           <AssetTable
-            assets={
-              pinnedAsset
-                ? [
-                    pinnedAsset,
-                    ...result.items.filter((a) => a.id !== pinnedAsset.id),
-                  ]
-                : result.items
-            }
+            assets={result.items}
             sort={sort}
             onSort={handleSortChange}
             onRowClick={(asset) => {

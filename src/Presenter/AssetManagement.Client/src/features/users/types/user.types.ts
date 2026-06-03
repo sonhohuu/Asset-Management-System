@@ -11,7 +11,7 @@ export type UserRow = {
   hasValidAssignments: boolean;
 };
 
-export type UserSortBy = "staffCode" | "fullName" | "joinedDate" | "type";
+export type UserSortBy = "staffCode" | "fullName" | "joinedDate" | "type" | "createdDate";
 
 export type SortDir = "asc" | "desc";
 
