@@ -5,9 +5,14 @@ import { Pencil, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import { DisableUserDialog } from "./DisableUserDialog";
-import type { UserRow } from "../types/user.types";
+import type { UserQueryState, UserRow } from "../types/user.types";
 
-export function UserActionCell({ user }: { user: UserRow }) {
+interface UserActionCellProps {
+  user: UserRow;
+  returnState?: UserQueryState;
+}
+
+export function UserActionCell({ user, returnState }: UserActionCellProps) {
   const navigate = useNavigate();
   const [disableDialogOpen, setDisableDialogOpen] = useState(false);
 
@@ -19,7 +24,7 @@ export function UserActionCell({ user }: { user: UserRow }) {
           size="icon-xs"
           onClick={(event) => {
             event.stopPropagation();
-            navigate(`/users/${user.id}/edit`);
+            navigate(`/users/${user.id}/edit`, { state: { returnState } });
           }}
         >
           <Pencil className="size-4 fill-muted-foreground" />

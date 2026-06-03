@@ -1,12 +1,13 @@
 import { DataTable, type SortState } from "@/shared/components/DataTable";
-import type { UserRow } from "../types/user.types";
-import { userTableColumns } from "../constants/userTableColumns";
+import type { UserQueryState, UserRow } from "../types/user.types";
+import { createUserTableColumns } from "../constants/userTableColumns";
 
 type UserTableProps = {
   users: UserRow[];
   sort?: SortState;
   onSort: (sort: SortState | undefined) => void;
   onRowClick: (user: UserRow) => void;
+  returnState?: UserQueryState;
   className?: string;
 };
 
@@ -15,12 +16,13 @@ export function UserTable({
   sort,
   onSort,
   onRowClick,
+  returnState,
   className,
 }: Readonly<UserTableProps>) {
   return (
     <DataTable
       data={users}
-      columns={userTableColumns}
+      columns={createUserTableColumns(returnState)}
       rowKey={(row) => row.id}
       sort={sort}
       onSort={onSort}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { parse } from "date-fns";
 
@@ -21,10 +21,15 @@ import { useEditUser } from "./hooks/useEditUser";
 import { useGetUser } from "./hooks/useGetUser";
 import { editUserSchema } from "./schemas/user.schema";
 import type { EditUserFormValues } from "./schemas/user.schema";
+import type { UserQueryState } from "./types/user.types";
 
 export function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnState = (
+    location.state as { returnState?: UserQueryState } | null
+  )?.returnState;
 
   const { data: user, isPending: isLoading } = useGetUser(id!);
   const { mutate: editUser, isPending, isSuccess } = useEditUser();
@@ -101,7 +106,7 @@ export function EditUserPage() {
       {
         onSuccess: () => {
           toast.success("User updated successfully.");
-          navigate("/users");
+          navigate("/users", { state: { returnState } });
         },
         onError: () => {
           toast.error("Failed to update user. Please try again.");
@@ -220,7 +225,7 @@ export function EditUserPage() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate("/users")}
+              onClick={() => navigate("/users", { state: { returnState } })}
               disabled={isPending}
             >
               Cancel

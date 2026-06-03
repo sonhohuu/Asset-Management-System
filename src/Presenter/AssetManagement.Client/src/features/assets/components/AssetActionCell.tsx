@@ -3,10 +3,15 @@ import { useNavigate } from "react-router-dom";
 import { Pencil, XCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { AssetListItem } from "../types/asset.types";
+import type { AssetListItem, AssetQueryState } from "../types/asset.types";
 import { DeleteAssetDialog } from "./DeleteAssetDialog";
 
-export function AssetActionCell({ asset }: { asset: AssetListItem }) {
+interface AssetActionCellProps {
+  asset: AssetListItem;
+  returnState?: AssetQueryState;
+}
+
+export function AssetActionCell({ asset, returnState }: AssetActionCellProps) {
   const navigate = useNavigate();
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
@@ -29,7 +34,7 @@ export function AssetActionCell({ asset }: { asset: AssetListItem }) {
             disabled={isRecycled || isAssigned}
             onClick={(e) => {
               e.stopPropagation();
-              navigate(`/assets/${asset.id}/edit`);
+              navigate(`/assets/${asset.id}/edit`, { state: { returnState } });
             }}
           >
             <Pencil className="size-4 fill-muted-foreground" />
