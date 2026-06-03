@@ -11,6 +11,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { DateFilter } from "@/shared/components/DateFilter";
+import { AppLabel } from "@/shared/components/AppLabel";
 
 import { useEditAsset } from "./hooks/useEditAsset";
 import { useGetAsset } from "./hooks/useGetAsset";
@@ -124,7 +125,9 @@ export function EditAssetPage() {
         <div className="grid gap-5">
           {/* Name */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Name</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              Name
+            </AppLabel>
             <div className="grid gap-1">
               <Input
                 value={form.name}
@@ -138,7 +141,7 @@ export function EditAssetPage() {
 
           {/* Category - readonly */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Category</Label>
+            <AppLabel className="sm:pt-2">Category</AppLabel>
             <div className="relative">
               <Input
                 value={asset?.categoryName ?? ""}
@@ -151,7 +154,9 @@ export function EditAssetPage() {
 
           {/* Specification */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Specification</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              Specification
+            </AppLabel>
             <div className="grid gap-1">
               <Textarea
                 value={form.specification}
@@ -169,7 +174,9 @@ export function EditAssetPage() {
 
           {/* Installed Date */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Installed Date</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              Installed Date
+            </AppLabel>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -187,7 +194,9 @@ export function EditAssetPage() {
 
           {/* State */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">State</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              State
+            </AppLabel>
             <div className="grid gap-1">
               <RadioGroup
                 value={form.state}
