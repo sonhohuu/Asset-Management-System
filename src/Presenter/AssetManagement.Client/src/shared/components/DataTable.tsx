@@ -61,14 +61,11 @@ export function DataTable<TData>({
       };
     }
 
-    if (sort.direction === "asc") {
-      return {
-        column,
-        direction: "desc",
-      };
-    }
-
-    return undefined;
+    //same column
+    return {
+      column,
+      direction: sort.direction === "asc" ? "desc" : "asc",
+    };
   }
 
   function renderSortIcon(column: ColumnDefinition<TData>) {
