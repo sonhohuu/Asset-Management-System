@@ -9,9 +9,10 @@ using System.Text;
 using RookiePhase2.Services.Common.Constants;
 using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Services;
+using System.Diagnostics.CodeAnalysis;
 
 namespace RookiePhase2.API;
-
+[ExcludeFromCodeCoverage]
 public static class DependencyInjection
 {
     public static IServiceCollection AddPresenter(this IServiceCollection services, IConfiguration configuration)

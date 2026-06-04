@@ -35,7 +35,9 @@ export function CreateAssetPage() {
   const isFormComplete =
     form.name.trim() !== "" &&
     form.categoryId !== "" &&
+    form.specification.trim() !== "" &&
     form.installedDate !== undefined;
+
 
   const isSaveDisabled =
     !isFormComplete || isPending || isSuccess || Object.values(errors).some(Boolean);
