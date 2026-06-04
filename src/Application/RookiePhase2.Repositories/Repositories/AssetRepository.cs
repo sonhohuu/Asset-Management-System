@@ -63,6 +63,8 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
             ("state",       false) => query.OrderBy(a => a.State).ThenByDescending(a => a.CreatedAtUtc),
             ("createdDate", true)  => query.OrderByDescending(a => a.CreatedAtUtc),
             ("createdDate", false) => query.OrderBy(a => a.CreatedAtUtc),
+            ("lastModifiedDate", true) => query.OrderByDescending(a => a.LastModifiedAtUtc),
+            ("lastModifiedDate", false) => query.OrderBy(a => a.LastModifiedAtUtc),
             (_,             true)  => query.OrderByDescending(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
             (_,             false) => query.OrderBy(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
         };

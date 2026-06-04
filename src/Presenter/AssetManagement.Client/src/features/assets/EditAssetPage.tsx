@@ -32,7 +32,9 @@ export function EditAssetPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnState = (location.state as { returnState?: AssetQueryState } | null)?.returnState;
+  const returnState = (
+    location.state as { returnState?: AssetQueryState } | null
+  )?.returnState;
 
   const { data: asset, isPending: isLoading } = useGetAsset(id!);
   const { mutate: editAsset, isPending, isSuccess } = useEditAsset();
@@ -98,7 +100,16 @@ export function EditAssetPage() {
       {
         onSuccess: () => {
           toast.success("Asset updated successfully.");
-          navigate("/assets", { state: { returnState } });
+          navigate("/assets", {
+            state: {
+              returnState: {
+                ...(returnState ?? {}),
+                sortBy: "lastModifiedDate",
+                sortDir: "desc",
+                page: 1,
+              },
+            },
+          });
         },
         onError: () => {
           toast.error("Failed to update asset. Please try again.");
