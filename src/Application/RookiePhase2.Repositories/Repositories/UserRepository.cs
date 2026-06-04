@@ -64,6 +64,8 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
             ("joinedDate",  false) => query.OrderBy(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
             ("createdDate", true)  => query.OrderByDescending(u => u.CreatedAtUtc),
             ("createdDate", false) => query.OrderBy(u => u.CreatedAtUtc),
+            ("lastModifiedDate", true) => query.OrderByDescending(a => a.LastModifiedAtUtc),
+            ("lastModifiedDate", false) => query.OrderBy(a => a.LastModifiedAtUtc),
             (_,             true)  => query.OrderByDescending(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
             (_,             false) => query.OrderBy(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
         };

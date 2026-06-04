@@ -166,6 +166,10 @@ public class AssetService(IAssetRepository assetRepository,
 
         if (asset != null)
         {
+            if (asset.State == AssetState.Assgined)
+            {
+                return TResult.Failure("Cannot delete an assigned asset.", ErrorCodes.BAD_REQUEST);
+            }
             await assetRepository.DeleteAsync(asset);
             await assetRepository.SaveChangesAsync();
             return TResult.Success();

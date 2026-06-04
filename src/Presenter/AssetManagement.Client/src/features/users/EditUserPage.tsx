@@ -28,7 +28,9 @@ export function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnState = (location.state as { returnState?: UserQueryState } | null)?.returnState;
+  const returnState = (
+    location.state as { returnState?: UserQueryState } | null
+  )?.returnState;
 
   const { data: user, isPending: isLoading } = useGetUser(id!);
   const { mutate: editUser, isPending, isSuccess } = useEditUser();
@@ -100,7 +102,16 @@ export function EditUserPage() {
       {
         onSuccess: () => {
           toast.success("User updated successfully.");
-          navigate("/users", { state: { returnState } });
+          navigate("/users", {
+            state: {
+              returnState: {
+                ...(returnState ?? {}),
+                sortBy: "lastModifiedDate",
+                sortDir: "desc",
+                page: 1,
+              },
+            },
+          });
         },
         onError: () => {
           toast.error("Failed to update user. Please try again.");
@@ -198,7 +209,10 @@ export function EditUserPage() {
             <AppLabel className="sm:pt-2" isRequired>
               Type
             </AppLabel>
-            <Select value={form.type} onValueChange={(val) => val && handleChange("type", val)}>
+            <Select
+              value={form.type}
+              onValueChange={(val) => val && handleChange("type", val)}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
@@ -218,7 +232,8 @@ export function EditUserPage() {
             <Button
               variant="outline"
               onClick={() => navigate("/users", { state: { returnState } })}
-              disabled={isPending}>
+              disabled={isPending}
+            >
               Cancel
             </Button>
           </div>
