@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using RookiePhase2.Contracts.Requests.Categories;
 using RookiePhase2.Domain.Entities;
+using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.API.Controllers;
 
@@ -8,7 +9,7 @@ namespace RookiePhase2.API.Controllers;
 [Tags("Categories")]
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/categories")]
-[Authorize]
+[Authorize(Policy = AppPolicy.AdminOnly)]
 public class CategoryController(ICategoryService categoryService) : ControllerBase
 {
     [HttpGet()]

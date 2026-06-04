@@ -66,15 +66,10 @@ export function EditUserPage() {
   }, [user]);
 
   const isFormComplete =
-    form.dateOfBirth !== undefined &&
-    form.joinedDate !== undefined &&
-    form.type !== "";
+    form.dateOfBirth !== undefined && form.joinedDate !== undefined && form.type !== "";
 
   const isSaveDisabled =
-    !isFormComplete ||
-    isPending ||
-    isSuccess ||
-    Object.values(errors).some(Boolean);
+    !isFormComplete || isPending || isSuccess || Object.values(errors).some(Boolean);
 
   function validate(): boolean {
     const result = editUserSchema.safeParse(form);
@@ -176,11 +171,8 @@ export function EditUserPage() {
             <AppLabel isRequired>Gender</AppLabel>
             <RadioGroup
               value={form.gender}
-              onValueChange={(val) =>
-                handleChange("gender", val as EditUserFormValues["gender"])
-              }
-              className="flex gap-6"
-            >
+              onValueChange={(val) => handleChange("gender", val as EditUserFormValues["gender"])}
+              className="flex gap-6">
               <div className="flex items-center gap-2">
                 <RadioGroupItem id="female" value="Female" />
                 <Label htmlFor="female" className="cursor-pointer font-normal">
@@ -208,9 +200,7 @@ export function EditUserPage() {
                 onChange={(date) => handleChange("joinedDate", date!)}
                 className="w-full"
               />
-              {errors.joinedDate && (
-                <p className="text-xs text-destructive">{errors.joinedDate}</p>
-              )}
+              {errors.joinedDate && <p className="text-xs text-destructive">{errors.joinedDate}</p>}
             </div>
           </div>
 
