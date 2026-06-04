@@ -53,7 +53,7 @@ export const userApi = {
       ...data,
       firstName,
       lastName,
-      fullName: `${lastName} ${firstName}`.trim(),
+      fullName: `${firstName} ${lastName}`.trim(),
       gender: data.gender === 0 ? "Male" : "Female",
       type: data.type === 1 ? "Staff" : "Admin",
       location: data.location === 1 ? "HN" : "HCM",
