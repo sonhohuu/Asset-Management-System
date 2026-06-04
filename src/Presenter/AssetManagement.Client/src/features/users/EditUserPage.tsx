@@ -28,7 +28,9 @@ export function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnState = (location.state as { returnState?: UserQueryState } | null)?.returnState;
+  const returnState = (
+    location.state as { returnState?: UserQueryState } | null
+  )?.returnState;
 
   const { data: user, isPending: isLoading } = useGetUser(id!);
   const { mutate: editUser, isPending, isSuccess } = useEditUser();
@@ -64,10 +66,15 @@ export function EditUserPage() {
   }, [user]);
 
   const isFormComplete =
-    form.dateOfBirth !== undefined && form.joinedDate !== undefined && form.type !== "";
+    form.dateOfBirth !== undefined &&
+    form.joinedDate !== undefined &&
+    form.type !== "";
 
   const isSaveDisabled =
-    !isFormComplete || isPending || isSuccess || Object.values(errors).some(Boolean);
+    !isFormComplete ||
+    isPending ||
+    isSuccess ||
+    Object.values(errors).some(Boolean);
 
   function validate(): boolean {
     const result = editUserSchema.safeParse(form);
@@ -100,7 +107,16 @@ export function EditUserPage() {
       {
         onSuccess: () => {
           toast.success("User updated successfully.");
-          navigate("/users", { state: { returnState } });
+          navigate("/users", {
+            state: {
+              returnState: {
+                ...(returnState ?? {}),
+                sortBy: "lastModifiedDate",
+                sortDir: "desc",
+                page: 1,
+              },
+            },
+          });
         },
         onError: () => {
           toast.error("Failed to update user. Please try again.");
@@ -160,8 +176,11 @@ export function EditUserPage() {
             <AppLabel isRequired>Gender</AppLabel>
             <RadioGroup
               value={form.gender}
-              onValueChange={(val) => handleChange("gender", val as EditUserFormValues["gender"])}
-              className="flex gap-6">
+              onValueChange={(val) =>
+                handleChange("gender", val as EditUserFormValues["gender"])
+              }
+              className="flex gap-6"
+            >
               <div className="flex items-center gap-2">
                 <RadioGroupItem id="female" value="Female" />
                 <Label htmlFor="female" className="cursor-pointer font-normal">
@@ -189,7 +208,9 @@ export function EditUserPage() {
                 onChange={(date) => handleChange("joinedDate", date!)}
                 className="w-full"
               />
-              {errors.joinedDate && <p className="text-xs text-destructive">{errors.joinedDate}</p>}
+              {errors.joinedDate && (
+                <p className="text-xs text-destructive">{errors.joinedDate}</p>
+              )}
             </div>
           </div>
 
@@ -198,7 +219,10 @@ export function EditUserPage() {
             <AppLabel className="sm:pt-2" isRequired>
               Type
             </AppLabel>
-            <Select value={form.type} onValueChange={(val) => val && handleChange("type", val)}>
+            <Select
+              value={form.type}
+              onValueChange={(val) => val && handleChange("type", val)}
+            >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
@@ -218,7 +242,8 @@ export function EditUserPage() {
             <Button
               variant="outline"
               onClick={() => navigate("/users", { state: { returnState } })}
-              disabled={isPending}>
+              disabled={isPending}
+            >
               Cancel
             </Button>
           </div>
