@@ -82,6 +82,7 @@ export function AssetFilters({
               placeholder="Search..."
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
+              maxLength={50}
               className="h-9 w-full border-border bg-background px-3 shadow-none focus-visible:ring-0 sm:w-auto"
             />
             <Button type="submit" variant="outline" aria-label="Search">

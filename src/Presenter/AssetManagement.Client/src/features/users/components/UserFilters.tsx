@@ -56,6 +56,7 @@ export function UserFilters({
               placeholder="Search..."
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
+              maxLength={50}
               className="h-9 border-border bg-background px-3 shadow-none focus-visible:ring-0"
             />
 
