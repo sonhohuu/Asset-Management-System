@@ -9,7 +9,7 @@ export function createAssetTableColumns(
   return [
     { key: "assetCode",  header: "Asset Code", sortable: true },
     { key: "assetName",  header: "Asset Name", sortable: true },
-    { key: "category",   header: "Category",   sortable: true, className: "hidden md:table-cell" },
+    { key: "category",   header: "Category",   sortable: true },
     { key: "state",      header: "State",      sortable: true, render: (a) => formatAssetState(a.state) },
     {
       key: "actions",
