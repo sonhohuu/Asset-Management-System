@@ -49,4 +49,27 @@ public class GetAssetById_ResponseShape : AssetControllerTestBase
 
         ServiceMock.Verify(x => x.GetAssetByIdAsync(SampleId), Times.Once);
     }
+
+    [Fact]
+    public async Task GetAssetById_WhenServiceReturnsSuccess_ResponseDataMatchesServiceOutput()
+    {
+        // Arrange
+        var asset = BuildAssetDetailResponse();
+        ServiceMock
+            .Setup(x => x.GetAssetByIdAsync(SampleId))
+            .ReturnsAsync(TResult<AssetDetailResponse>.Success(asset));
+
+        // Act
+        var result = await Sut.GetAssetById(SampleId);
+
+        // Assert
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var response = Assert.IsType<ApiResponse<AssetDetailResponse?>>(ok.Value);
+        response.Data!.AssetCode.Should().Be(asset.AssetCode);
+        response.Data.AssetName.Should().Be(asset.AssetName);
+        response.Data.CategoryName.Should().Be(asset.CategoryName);
+        response.Data.Specification.Should().Be(asset.Specification);
+        response.Data.State.Should().Be(asset.State);
+        response.Data.Location.Should().Be(asset.Location);
+    }
 }

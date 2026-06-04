@@ -57,4 +57,18 @@ public class GetAssetByIdServiceTests : AssetServiceTestBase
         result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
         result.Error.Should().Contain("Asset");
     }
+
+    [Fact]
+    public async Task GetAssetById_CallsRepositoryOnce()
+    {
+        // Arrange
+        RepoMock.Setup(r => r.GetAssetByIdAsync(SampleId))
+            .ReturnsAsync(ExistingAsset());
+
+        // Act
+        await Sut.GetAssetByIdAsync(SampleId);
+
+        // Assert
+        RepoMock.Verify(r => r.GetAssetByIdAsync(SampleId), Times.Once);
+    }
 }

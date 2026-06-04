@@ -46,4 +46,5 @@ public class GetAssetByIdAsync : AssetRepositoryTestBase
         // Assert
         result.Should().BeNull();
     }
+
 }
