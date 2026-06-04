@@ -50,3 +50,13 @@ export interface CreateAssetRequest {
   installedDate: Date;
   state: number;
 }
+
+export type AssetQueryState = {
+  search: string;
+  states: string[];
+  categories: string[];
+  sortBy: GetAssetListParams["sortBy"];
+  sortDir: GetAssetListParams["sortDir"];
+  page: number;
+  pageSize: number;
+};

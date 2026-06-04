@@ -37,10 +37,8 @@ export function CategorySelect({
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   const selectedCategory = categories.find((c) => c.id === value) ?? null;
-  const isCreateComplete =
-    newCategory.name.trim() !== "" && newCategory.prefix.trim() !== "";
+
   const isSaveDisabled =
-    !isCreateComplete ||
     isPending ||
     isSuccess ||
     Object.values(formErrors).some(Boolean);
@@ -68,7 +66,6 @@ export function CategorySelect({
         if (!next[field]) next[field] = issue.message;
         toast.error(issue.message);
       }
-      setFormErrors(next);
       return false;
     }
     setFormErrors({});
@@ -166,7 +163,6 @@ export function CategorySelect({
                       }))
                     }
                     placeholder="Prefix"
-                    maxLength={2}
                     className="w-20"
                   />
                   <Button

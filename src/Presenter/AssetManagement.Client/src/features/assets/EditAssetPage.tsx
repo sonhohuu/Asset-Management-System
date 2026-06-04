@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { parse } from "date-fns";
 import { toast } from "sonner";
 import { ChevronDown } from "lucide-react";
@@ -11,12 +11,13 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { DateFilter } from "@/shared/components/DateFilter";
+import { AppLabel } from "@/shared/components/AppLabel";
 
 import { useEditAsset } from "./hooks/useEditAsset";
 import { useGetAsset } from "./hooks/useGetAsset";
 import { editAssetSchema } from "./schemas/asset.schema";
 import type { EditAssetFormValues } from "./schemas/asset.schema";
-import type { AssetState } from "./types/asset.types";
+import type { AssetQueryState, AssetState } from "./types/asset.types";
 
 const STATES: { value: AssetState; label: string }[] = [
   { value: "Available", label: "Available" },
@@ -30,6 +31,8 @@ type EditAssetFormErrors = Partial<Record<keyof EditAssetFormValues, string>>;
 export function EditAssetPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
+  const returnState = (location.state as { returnState?: AssetQueryState } | null)?.returnState;
 
   const { data: asset, isPending: isLoading } = useGetAsset(id!);
   const { mutate: editAsset, isPending, isSuccess } = useEditAsset();
@@ -95,7 +98,7 @@ export function EditAssetPage() {
       {
         onSuccess: () => {
           toast.success("Asset updated successfully.");
-          navigate("/assets");
+          navigate("/assets", { state: { returnState } });
         },
         onError: () => {
           toast.error("Failed to update asset. Please try again.");
@@ -122,7 +125,9 @@ export function EditAssetPage() {
         <div className="grid gap-5">
           {/* Name */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Name</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              Name
+            </AppLabel>
             <div className="grid gap-1">
               <Input
                 value={form.name}
@@ -136,7 +141,7 @@ export function EditAssetPage() {
 
           {/* Category - readonly */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Category</Label>
+            <AppLabel className="sm:pt-2">Category</AppLabel>
             <div className="relative">
               <Input
                 value={asset?.categoryName ?? ""}
@@ -149,7 +154,9 @@ export function EditAssetPage() {
 
           {/* Specification */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Specification</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              Specification
+            </AppLabel>
             <div className="grid gap-1">
               <Textarea
                 value={form.specification}
@@ -167,7 +174,9 @@ export function EditAssetPage() {
 
           {/* Installed Date */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Installed Date</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              Installed Date
+            </AppLabel>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -185,7 +194,9 @@ export function EditAssetPage() {
 
           {/* State */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">State</Label>
+            <AppLabel className="sm:pt-2" isRequired>
+              State
+            </AppLabel>
             <div className="grid gap-1">
               <RadioGroup
                 value={form.state}
@@ -220,7 +231,7 @@ export function EditAssetPage() {
             </Button>
             <Button
               variant="outline"
-              onClick={() => navigate("/assets")}
+              onClick={() => navigate("/assets", { state: { returnState } })}
               disabled={isPending}
             >
               Cancel

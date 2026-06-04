@@ -27,4 +27,13 @@ public static class MessageKey
     public const string NotFound = "{0} not found.";
 
     #endregion
+
+    #region User
+    public const string UserNameFormat = "{0} must not contain numbers, special characters or more than 2 adjacent spaces.";
+    public const string DateFormat = "{0} must be in format dd/MM/yyyy";
+    public const string UnderAge18 = "User is under 18. Please select a different date.";
+    public const string UnderAge18JoinCompany = "User under the age of 18 may not join company. Please select a different date.";
+    public const string WeekendDay = "{0} is Saturday or Sunday. Please select a different date";
+
+    #endregion
 }

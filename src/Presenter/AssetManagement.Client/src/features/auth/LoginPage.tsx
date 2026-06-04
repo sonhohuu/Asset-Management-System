@@ -44,16 +44,19 @@ export function LoginPage() {
     setErrors({});
     return true;
   }
-  function handleChange<K extends keyof SignInRequest>(
-    field: K,
-    value: SignInRequest[K],
-  ) {
+  function handleChange<K extends keyof SignInRequest>(field: K, value: SignInRequest[K]) {
     setLoginForm((prev: SignInRequest) => ({ ...prev, [field]: value }));
 
     setErrors((prev: Partial<Record<keyof SignInRequest, string>>) => ({
       ...prev,
       [field]: undefined,
     }));
+  }
+  function handleKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      handleSubmit();
+    }
   }
 
   const handleSubmit = () => {
@@ -74,8 +77,7 @@ export function LoginPage() {
     <div className="flex items-center justify-center">
       <AppCard
         title="Welcome to Online Asset Management"
-        className="justify-center w-[calc(100vw-2rem)] sm:w-md"
-      >
+        className="justify-center w-[calc(100vw-2rem)] sm:w-md">
         <div className="grid max-w-2xl gap-5">
           <div className="grid grid-cols-[120px_1fr] items-center">
             <Label htmlFor="username">
@@ -87,11 +89,10 @@ export function LoginPage() {
               value={loginForm.username}
               required
               onChange={(e) => handleChange("username", e.target.value)}
+              onKeyDown={handleKeyDown}
             />
           </div>
-          {errors.username && (
-            <p className="text-s text-destructive">{errors.username}</p>
-          )}
+          {errors.username && <p className="text-s text-destructive">{errors.username}</p>}
 
           <div className="grid grid-cols-[120px_1fr] items-center">
             <Label htmlFor="password">
@@ -106,27 +107,23 @@ export function LoginPage() {
                 value={loginForm.password}
                 required
                 onChange={(e) => handleChange("password", e.target.value)}
+                onKeyDown={handleKeyDown}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
-              >
-                {showPassword ? (
-                  <EyeOff className="size-4" />
-                ) : (
-                  <Eye className="size-4" />
-                )}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
             </div>
           </div>
-          {errors.password && (
-            <p className="text-s text-destructive">{errors.password}</p>
-          )}
+          {errors.password && <p className="text-s text-destructive">{errors.password}</p>}
 
           <div className="flex justify-end">
-            <Button className="w-20" onClick={handleSubmit}
-                disabled={isPending || !loginForm.username || !loginForm.password}>
+            <Button
+              className="w-20"
+              onClick={handleSubmit}
+              disabled={isPending || !loginForm.username || !loginForm.password}>
               {isPending && <Spinner />}
               Login
             </Button>

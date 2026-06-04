@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { AppPage } from "@/shared/components/AppPage";
 
@@ -11,33 +11,55 @@ import { useUsers } from "@/features/users/hooks/useUsers";
 
 import type {
   GetUsersRequest,
+  UserQueryState,
   UserRole,
 } from "@/features/users/types/user.types";
 import { AppPagination } from "@/shared/components/AppPagination";
 import type { SortState } from "@/shared/components/DataTable";
 import { Spinner } from "@/components/ui/spinner";
 
-type UserQueryState = {
-  search: string;
-  types: UserRole[];
-  sortBy?: GetUsersRequest["sortBy"];
-  sortOrder?: GetUsersRequest["sortDir"];
-  page: number;
-  pageSize: number;
+const DEFAULT_QUERY_STATE: UserQueryState = {
+  search: "",
+  types: [],
+  sortBy: "joinedDate",
+  sortOrder: "desc",
+  page: 1,
+  pageSize: 5,
 };
 
 export function ManageUserPage() {
-  const [searchInput, setSearchInput] = useState("");
   const location = useLocation();
+  const navigate = useNavigate();
 
-  const [queryState, setQueryState] = useState<UserQueryState>({
-    search: "",
-    types: [],
-    sortBy: location.state?.sortBy ??"joinedDate",
-    sortOrder: location.state?.sortDir ?? "desc",
-    page: 1,
-    pageSize: 5,
-  });
+  const locationState = location.state as {
+    newUser?: boolean;
+    returnState?: UserQueryState;
+  } | null;
+
+  const incomingReturnState = locationState?.returnState;
+
+  const [searchInput, setSearchInput] = useState(
+    incomingReturnState?.search ?? "",
+  );
+
+  const postCreateQueryState: UserQueryState = {
+    ...DEFAULT_QUERY_STATE,
+    sortBy: "createdDate",
+    sortOrder: "desc",
+  };
+
+  const [queryState, setQueryState] = useState<UserQueryState>(
+    incomingReturnState ?? (locationState?.newUser ? postCreateQueryState : DEFAULT_QUERY_STATE),
+  );
+
+  // Keep current history entry up to date so browser back button restores filters.
+  useEffect(() => {
+    navigate(location.pathname, {
+      replace: true,
+      state: { returnState: queryState },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryState]);
 
   const {
     data: result,
@@ -53,6 +75,7 @@ export function ManageUserPage() {
     page: queryState.page,
     pageSize: queryState.pageSize,
   });
+
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
   const {
@@ -86,10 +109,11 @@ export function ManageUserPage() {
   }
 
   function handleSortChange(nextSort: SortState | undefined) {
+    const resolved = nextSort ?? { column: DEFAULT_QUERY_STATE.sortBy!, direction: DEFAULT_QUERY_STATE.sortOrder! };
     setQueryState((current) => ({
       ...current,
-      sortBy: nextSort?.column as GetUsersRequest["sortBy"],
-      sortOrder: nextSort?.direction,
+      sortBy: resolved.column as GetUsersRequest["sortBy"],
+      sortOrder: resolved.direction,
       page: 1,
     }));
   }
@@ -143,6 +167,7 @@ export function ManageUserPage() {
               setSelectedUserId(user.id);
               setIsDetailOpen(true);
             }}
+            returnState={queryState}
             className="mb-8"
           />
 

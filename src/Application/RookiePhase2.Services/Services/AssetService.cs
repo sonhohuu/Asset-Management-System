@@ -59,7 +59,7 @@ public class AssetService(IAssetRepository assetRepository,
             CategoryId = asset.Category.Id,
             CategoryName = asset.Category.Name,
             Specification = asset.Specification,
-            InstalledDate = asset.InstalledDate,
+            InstalledDate = DateTime.SpecifyKind(asset.InstalledDate, DateTimeKind.Utc),
             State = asset.State,
             Location = asset.Location.ToString(),
         };
@@ -99,7 +99,7 @@ public class AssetService(IAssetRepository assetRepository,
             AssetName = request.AssetName,
             CategoryId = request.CategoryId,
             Specification = request.Specification,
-            InstalledDate = request.InstalledDate.Date,
+            InstalledDate = request.InstalledDate,
             State = request.State,
             Location = adminLocation,
         };
@@ -146,7 +146,7 @@ public class AssetService(IAssetRepository assetRepository,
 
         existingAsset.AssetName = request.Name;
         existingAsset.Specification = request.Specification;
-        existingAsset.InstalledDate = request.InstalledDate.Date;
+        existingAsset.InstalledDate = request.InstalledDate;
         existingAsset.State = request.State;
 
         await assetRepository.UpdateAsync(existingAsset);

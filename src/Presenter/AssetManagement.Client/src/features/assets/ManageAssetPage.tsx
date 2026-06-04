@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { Spinner } from "@/components/ui/spinner";
 import { useCategories } from "@/features/categories/hooks/useCategories";
@@ -15,35 +15,56 @@ import {
 } from "./components/AssetFilters";
 import { AssetTable } from "./components/AssetTable";
 import { useAssets } from "./hooks/useAssets";
-import type { AssetListItem, GetAssetListParams } from "./types/asset.types";
 import { useGetAsset } from "./hooks/useGetAsset";
+import type {
+  AssetListItem,
+  AssetQueryState,
+  GetAssetListParams,
+} from "./types/asset.types";
 
-type AssetQueryState = {
-  search: string;
-  states: string[];
-  categories: string[];
-  sortBy: GetAssetListParams["sortBy"];
-  sortDir: GetAssetListParams["sortDir"];
-  page: number;
-  pageSize: number;
+const DEFAULT_QUERY_STATE: AssetQueryState = {
+  search: "",
+  states: DEFAULT_STATES,
+  categories: [],
+  sortBy: "assetName",
+  sortDir: "asc",
+  page: 1,
+  pageSize: 5,
 };
 
 export function ManageAssetPage() {
   const location = useLocation();
-  const newAsset = (location.state as { newAsset?: AssetListItem } | null)
-    ?.newAsset;
+  const navigate = useNavigate();
 
-  const [searchInput, setSearchInput] = useState("");
+  const locationState = location.state as {
+    newAsset?: AssetListItem;
+    returnState?: AssetQueryState;
+  } | null;
 
-  const [queryState, setQueryState] = useState<AssetQueryState>({
-    search: "",
-    states: DEFAULT_STATES,
-    categories: [],
-    sortBy: "assetCode",
-    sortDir: "asc",
-    page: 1,
-    pageSize: 5,
-  });
+  const incomingReturnState = locationState?.returnState;
+
+  const [searchInput, setSearchInput] = useState(
+    incomingReturnState?.search ?? "",
+  );
+
+  const postCreateQueryState: AssetQueryState = {
+    ...DEFAULT_QUERY_STATE,
+    sortBy: "createdDate",
+    sortDir: "desc",
+  };
+
+  const [queryState, setQueryState] = useState<AssetQueryState>(
+    incomingReturnState ?? (locationState?.newAsset ? postCreateQueryState : DEFAULT_QUERY_STATE),
+  );
+
+  // Keep current history entry up to date so browser back button restores filters.
+  useEffect(() => {
+    navigate(location.pathname, {
+      replace: true,
+      state: { ...locationState, returnState: queryState },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [queryState]);
 
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -94,10 +115,11 @@ export function ManageAssetPage() {
   }
 
   function handleSortChange(nextSort: SortState | undefined) {
+    const resolved = nextSort ?? { column: DEFAULT_QUERY_STATE.sortBy!, direction: DEFAULT_QUERY_STATE.sortDir! };
     setQueryState((s) => ({
       ...s,
-      sortBy: nextSort?.column as AssetQueryState["sortBy"],
-      sortDir: nextSort?.direction,
+      sortBy: resolved.column as GetAssetListParams["sortBy"],
+      sortDir: resolved.direction,
       page: 1,
     }));
   }
@@ -117,12 +139,12 @@ export function ManageAssetPage() {
         categoryOptions={categoryOptions}
         onSearchChange={setSearchInput}
         onSearchSubmit={handleSearchSubmit}
-        onStatesChange={(v) =>
-          setQueryState((s) => ({ ...s, states: v, page: 1 }))
-        }
-        onCategoriesChange={(v) =>
-          setQueryState((s) => ({ ...s, categories: v, page: 1 }))
-        }
+        onStatesChange={(v) => {
+          setQueryState((s) => ({ ...s, states: v, page: 1 }));
+        }}
+        onCategoriesChange={(v) => {
+          setQueryState((s) => ({ ...s, categories: v, page: 1 }));
+        }}
         className="mb-4"
       />
 
@@ -147,20 +169,14 @@ export function ManageAssetPage() {
       {isSuccess && (
         <>
           <AssetTable
-            assets={
-              newAsset
-                ? [
-                    newAsset,
-                    ...result.items.filter((a) => a.id !== newAsset.id),
-                  ]
-                : result.items
-            }
+            assets={result.items}
             sort={sort}
             onSort={handleSortChange}
             onRowClick={(asset) => {
               setSelectedAssetId(asset.id);
               setIsDetailOpen(true);
             }}
+            returnState={queryState}
             className="mb-8"
           />
           <AppPagination

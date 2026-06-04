@@ -21,6 +21,7 @@ import { DateFilter } from "@/shared/components/DateFilter";
 import { useCreateUser } from "./hooks/useCreateUser";
 import type { CreateUserFormValues } from "./types/user.types";
 import { createUserSchema } from "./schemas/user.schema";
+import { AppLabel } from "@/shared/components/AppLabel";
 
 export function CreateUserPage() {
   const navigate = useNavigate();
@@ -83,7 +84,7 @@ export function CreateUserPage() {
       onSuccess: () => {
         toast.success("User created successfully.");
         navigate("/users", {
-          state: { sortBy: "staffCode", sortDir: "desc" },
+          state: { newUser: true },
         });
       },
       onError: () => {
@@ -104,9 +105,9 @@ export function CreateUserPage() {
         <div className="grid gap-5">
           {/* First Name */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label htmlFor="firstName" className="sm:pt-2">
+            <AppLabel htmlFor="firstName" className="sm:pt-2" isRequired>
               First Name
-            </Label>
+            </AppLabel>
             <div className="grid gap-1">
               <Input
                 id="firstName"
@@ -123,9 +124,9 @@ export function CreateUserPage() {
 
           {/* Last Name */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label htmlFor="lastName" className="sm:pt-2">
+            <AppLabel htmlFor="lastName" className="sm:pt-2" isRequired>
               Last Name
-            </Label>
+            </AppLabel>
             <div className="grid gap-1">
               <Input
                 id="lastName"
@@ -142,7 +143,9 @@ export function CreateUserPage() {
 
           {/* Date of Birth */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Date of Birth</Label>
+            <AppLabel htmlFor="dateOfBirth" className="sm:pt-2" isRequired>
+              Date of Birth
+            </AppLabel>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -158,7 +161,9 @@ export function CreateUserPage() {
 
           {/* Gender */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start sm:items-center gap-1 sm:gap-4">
-            <Label>Gender</Label>
+            <AppLabel htmlFor="gender" className="sm:pt-2" isRequired>
+              Gender
+            </AppLabel>
             <RadioGroup
               value={form.gender}
               onValueChange={(val) =>
@@ -183,7 +188,9 @@ export function CreateUserPage() {
 
           {/* Joined Date */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Joined Date</Label>
+            <AppLabel htmlFor="joinedDate" className="sm:pt-2" isRequired>
+              Joined Date
+            </AppLabel>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -199,7 +206,9 @@ export function CreateUserPage() {
 
           {/* Type */}
           <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <Label className="sm:pt-2">Type</Label>
+            <AppLabel htmlFor="type" className="sm:pt-2" isRequired>
+              Type
+            </AppLabel>
             <Select
               value={form.type}
               onValueChange={(val) => val && handleChange("type", val)}

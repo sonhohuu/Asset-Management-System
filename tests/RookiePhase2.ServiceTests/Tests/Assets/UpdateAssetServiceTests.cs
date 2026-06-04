@@ -43,7 +43,7 @@ public class UpdateAssetServiceTests : AssetServiceTestBase
         captured.Should().NotBeNull();
         captured!.AssetName.Should().Be(request.Name);
         captured.Specification.Should().Be(request.Specification);
-        captured.InstalledDate.Should().Be(request.InstalledDate.Date);
+        captured.InstalledDate.Should().Be(request.InstalledDate);
         captured.State.Should().Be(request.State);
     }
 

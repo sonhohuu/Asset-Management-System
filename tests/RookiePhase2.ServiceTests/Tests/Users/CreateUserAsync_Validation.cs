@@ -1,3 +1,4 @@
+using RookiePhase2.Services.Common.Constants;
 using RookiePhase2.ServiceTests.Tests.Users;
 
 namespace RookiePhase2.ServiceTests.Tests.Users;
@@ -5,16 +6,16 @@ namespace RookiePhase2.ServiceTests.Tests.Users;
 public class CreateUserAsync_Validation : UserServiceTestBase
 {
     [Theory]
-    [InlineData("", "Nguyen", "First name is required.")]
-    [InlineData("Duy123", "Nguyen", "First name must not contain numbers, special characters or space.")]
-    [InlineData("Duy@", "Nguyen", "First name must not contain numbers, special characters or space.")]
-    [InlineData("Duy  Anh", "Nguyen", "First name must not contain numbers, special characters or space.")]
-    [InlineData("Duy ", "Nguyen", "First name must not contain numbers, special characters or space.")]
-    [InlineData("Duy", "", "Last name is required.")]
-    [InlineData("Duy", "Nguyen123", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
-    [InlineData("Duy", "Nguyen@", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
-    [InlineData("Duy", "Nguyen  Van", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
-    [InlineData("Duy", "Nguyen ", "Last name must not contain numbers, special characters or more than 2 adjacent spaces")]
+    [InlineData("", "Nguyen", "First Name is required.")]
+    [InlineData("Duy123", "Nguyen", "First name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy@", "Nguyen", "First name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy  Anh", "Nguyen", "First name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy ", "Nguyen", "First name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy", "", "Last Name is required.")]
+    [InlineData("Duy", "Nguyen123", "Last name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy", "Nguyen@", "Last name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy", "Nguyen  Van", "Last name must not contain numbers, special characters or more than 2 adjacent spaces.")]
+    [InlineData("Duy", "Nguyen ", "Last name must not contain numbers, special characters or more than 2 adjacent spaces.")]
     public async Task CreateUser_WithInvalidName_ShouldReturnFailure(
         string firstName,
         string lastName,
@@ -34,7 +35,7 @@ public class CreateUserAsync_Validation : UserServiceTestBase
     }
 
     [Theory]
-    [InlineData("", "Please Select Date of Birth")]
+    [InlineData("", "Date of Birth is required")]
     [InlineData("2002-05-19", "Date of Birth must be in format dd/MM/yyyy")]
     [InlineData("19-05-2002", "Date of Birth must be in format dd/MM/yyyy")]
     [InlineData("32/05/2002", "Date of Birth must be in format dd/MM/yyyy")]
@@ -57,7 +58,7 @@ public class CreateUserAsync_Validation : UserServiceTestBase
     }
 
     [Theory]
-    [InlineData("", "Please select Joined Date")]
+    [InlineData("", "Joined Date is required")]
     [InlineData("2026-05-25", "Joined Date must be in format dd/MM/yyyy")]
     [InlineData("25-05-2026", "Joined Date must be in format dd/MM/yyyy")]
     [InlineData("32/05/2026", "Joined Date must be in format dd/MM/yyyy")]

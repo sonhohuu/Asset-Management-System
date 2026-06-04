@@ -10,6 +10,6 @@ public class GetAssetListRequest
     public string? Search { get; set; }
     public List<AssetState>? States { get; set; }
     public List<Guid>? CategoryIds { get; set; }
-    public string SortBy { get; set; } = "AssetCode";
+    public string SortBy { get; set; } = "AssetName";
     public string SortDir { get; set; } = "asc";
 }

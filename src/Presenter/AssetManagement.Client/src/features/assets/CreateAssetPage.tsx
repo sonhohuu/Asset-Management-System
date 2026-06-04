@@ -14,6 +14,7 @@ import { CategorySelect } from "@/features/categories/components/CategorySelect"
 import { useCreateAsset } from "./hooks/useCreateAsset";
 import { createAssetSchema } from "./schemas/asset.schema";
 import type { CreateAssetFormValues } from "./schemas/asset.schema";
+import { AppLabel } from "@/shared/components/AppLabel";
 
 type CreateAssetFormErrors = Partial<Record<keyof CreateAssetFormValues, string>>;
 
@@ -34,7 +35,9 @@ export function CreateAssetPage() {
   const isFormComplete =
     form.name.trim() !== "" &&
     form.categoryId !== "" &&
+    form.specification.trim() !== "" &&
     form.installedDate !== undefined;
+
 
   const isSaveDisabled =
     !isFormComplete || isPending || isSuccess || Object.values(errors).some(Boolean);
@@ -87,7 +90,9 @@ export function CreateAssetPage() {
 
           {/* Name */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Name *</Label>
+            <AppLabel className="pt-2" isRequired>
+              Name
+            </AppLabel>
             <div className="grid gap-1">
               <Input
                 value={form.name}
@@ -102,7 +107,9 @@ export function CreateAssetPage() {
 
           {/* Category */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Category *</Label>
+            <AppLabel className="pt-2" isRequired>
+              Category
+            </AppLabel>
             <CategorySelect
               value={form.categoryId}
               onChange={(id) => handleChange("categoryId", id)}
@@ -112,7 +119,9 @@ export function CreateAssetPage() {
 
           {/* Specification */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Specification</Label>
+            <AppLabel className="pt-2" isRequired>
+              Specification
+            </AppLabel>
             <div className="grid gap-1">
               <Textarea
                 value={form.specification}
@@ -129,7 +138,9 @@ export function CreateAssetPage() {
 
           {/* Installed Date */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">Installed Date *</Label>
+            <AppLabel className="pt-2" isRequired>
+              Installed Date
+            </AppLabel>
             <div className="grid gap-1">
               <DateFilter
                 placeholder="dd/MM/yyyy"
@@ -145,7 +156,9 @@ export function CreateAssetPage() {
 
           {/* State */}
           <div className="grid grid-cols-[160px_1fr] items-start gap-4">
-            <Label className="pt-2">State *</Label>
+            <AppLabel className="pt-2" isRequired>
+              State
+            </AppLabel>
             <div className="grid gap-1">
               <RadioGroup
                 value={form.state}

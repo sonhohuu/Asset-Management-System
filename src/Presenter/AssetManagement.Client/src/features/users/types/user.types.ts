@@ -11,7 +11,7 @@ export type UserRow = {
   hasValidAssignments: boolean;
 };
 
-export type UserSortBy = "staffCode" | "fullName" | "joinedDate" | "type";
+export type UserSortBy = "staffCode" | "fullName" | "joinedDate" | "type" | "createdDate";
 
 export type SortDir = "asc" | "desc";
 
@@ -58,6 +58,15 @@ export interface EditUserFormValues {
   joinedDate: Date | undefined;
   type: string;
 }
+
+export type UserQueryState = {
+  search: string;
+  types: UserRole[];
+  sortBy?: GetUsersRequest["sortBy"];
+  sortOrder?: GetUsersRequest["sortDir"];
+  page: number;
+  pageSize: number;
+};
 
 export interface User {
   id: string;
