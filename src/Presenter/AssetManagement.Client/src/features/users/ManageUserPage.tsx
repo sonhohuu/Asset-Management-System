@@ -31,16 +31,25 @@ export function ManageUserPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const incomingReturnState = (
-    location.state as { returnState?: UserQueryState } | null
-  )?.returnState;
+  const locationState = location.state as {
+    newUser?: boolean;
+    returnState?: UserQueryState;
+  } | null;
+
+  const incomingReturnState = locationState?.returnState;
 
   const [searchInput, setSearchInput] = useState(
     incomingReturnState?.search ?? "",
   );
 
+  const postCreateQueryState: UserQueryState = {
+    ...DEFAULT_QUERY_STATE,
+    sortBy: "createdDate",
+    sortOrder: "desc",
+  };
+
   const [queryState, setQueryState] = useState<UserQueryState>(
-    incomingReturnState ?? DEFAULT_QUERY_STATE,
+    incomingReturnState ?? (locationState?.newUser ? postCreateQueryState : DEFAULT_QUERY_STATE),
   );
 
   // Keep current history entry up to date so browser back button restores filters.
@@ -100,10 +109,11 @@ export function ManageUserPage() {
   }
 
   function handleSortChange(nextSort: SortState | undefined) {
+    const resolved = nextSort ?? { column: DEFAULT_QUERY_STATE.sortBy!, direction: DEFAULT_QUERY_STATE.sortOrder! };
     setQueryState((current) => ({
       ...current,
-      sortBy: nextSort?.column as GetUsersRequest["sortBy"],
-      sortOrder: nextSort?.direction,
+      sortBy: resolved.column as GetUsersRequest["sortBy"],
+      sortOrder: resolved.direction,
       page: 1,
     }));
   }

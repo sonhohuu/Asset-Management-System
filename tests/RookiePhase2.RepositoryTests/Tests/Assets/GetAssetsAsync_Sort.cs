@@ -83,17 +83,17 @@ public class GetAssetsAsync_Sort : AssetRepositoryTestBase
     }
 
     [Fact]
-    public async Task GetAssetsAsync_UnknownSortBy_FallsBackToAssetCodeAsc()
+    public async Task GetAssetsAsync_UnknownSortBy_FallsBackToAssetNameAsc()
     {
         // Arrange
         await SeedAsync(
-            MakeAsset(assetCode: "LA000002"),
-            MakeAsset(assetCode: "LA000001"));
+            MakeAsset(assetCode: "LA000002", assetName: "Zebra Monitor"),
+            MakeAsset(assetCode: "LA000001", assetName: "Alpha Laptop"));
 
         // Act
         var result = await Sut.GetAssetsAsync(Location.HCM, null, null, null, "garbage", sortDesc: false, 1, 10);
 
         // Assert
-        result.Items[0].AssetCode.Should().Be("LA000001");
+        result.Items[0].AssetName.Should().Be("Alpha Laptop");
     }
 }

@@ -52,16 +52,20 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
 
         query = (sortBy, sortDesc) switch
         {
-            ("staffCode", true) => query.OrderByDescending(u => u.StaffCode),
-            ("staffCode", false) => query.OrderBy(u => u.StaffCode),
-            ("fullName", true) => query.OrderByDescending(u => u.FirstName),
-            ("fullName", false) => query.OrderBy(u => u.FirstName),
-            ("username", true) => query.OrderByDescending(u => u.Username),
-            ("username", false) => query.OrderBy(u => u.Username),
-            ("type", true) => query.OrderByDescending(u => u.Role),
-            ("type", false) => query.OrderBy(u => u.Role),
-            (_, true) => query.OrderByDescending(u => u.JoinedDate),
-            (_, false) => query.OrderBy(u => u.JoinedDate),
+            ("staffCode",   true)  => query.OrderByDescending(u => u.StaffCode).ThenByDescending(u => u.CreatedAtUtc),
+            ("staffCode",   false) => query.OrderBy(u => u.StaffCode).ThenByDescending(u => u.CreatedAtUtc),
+            ("fullName",    true)  => query.OrderByDescending(u => u.FirstName).ThenByDescending(u => u.CreatedAtUtc),
+            ("fullName",    false) => query.OrderBy(u => u.FirstName).ThenByDescending(u => u.CreatedAtUtc),
+            ("username",    true)  => query.OrderByDescending(u => u.Username).ThenByDescending(u => u.CreatedAtUtc),
+            ("username",    false) => query.OrderBy(u => u.Username).ThenByDescending(u => u.CreatedAtUtc),
+            ("type",        true)  => query.OrderByDescending(u => u.Role).ThenByDescending(u => u.CreatedAtUtc),
+            ("type",        false) => query.OrderBy(u => u.Role).ThenByDescending(u => u.CreatedAtUtc),
+            ("joinedDate",  true)  => query.OrderByDescending(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+            ("joinedDate",  false) => query.OrderBy(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+            ("createdDate", true)  => query.OrderByDescending(u => u.CreatedAtUtc),
+            ("createdDate", false) => query.OrderBy(u => u.CreatedAtUtc),
+            (_,             true)  => query.OrderByDescending(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+            (_,             false) => query.OrderBy(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
         };
 
         IPaginate<User> result = new Paginate<User>(query, page, pageSize, 1);

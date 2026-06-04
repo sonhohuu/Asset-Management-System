@@ -53,16 +53,18 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
 
         query = (sortBy, sortDesc) switch
         {
-            ("assetCode", true) => query.OrderByDescending(a => a.AssetCode),
-            ("assetCode", false) => query.OrderBy(a => a.AssetCode),
-            ("assetName", true) => query.OrderByDescending(a => a.AssetName),
-            ("assetName", false) => query.OrderBy(a => a.AssetName),
-            ("category", true) => query.OrderByDescending(a => a.Category.Name),
-            ("category", false) => query.OrderBy(a => a.Category.Name),
-            ("state", true) => query.OrderByDescending(a => a.State),
-            ("state", false) => query.OrderBy(a => a.State),
-            (_, true) => query.OrderByDescending(a => a.AssetCode),
-            (_, false) => query.OrderBy(a => a.AssetCode),
+            ("assetCode",   true)  => query.OrderByDescending(a => a.AssetCode).ThenByDescending(a => a.CreatedAtUtc),
+            ("assetCode",   false) => query.OrderBy(a => a.AssetCode).ThenByDescending(a => a.CreatedAtUtc),
+            ("assetName",   true)  => query.OrderByDescending(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
+            ("assetName",   false) => query.OrderBy(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
+            ("category",    true)  => query.OrderByDescending(a => a.Category.Name).ThenByDescending(a => a.CreatedAtUtc),
+            ("category",    false) => query.OrderBy(a => a.Category.Name).ThenByDescending(a => a.CreatedAtUtc),
+            ("state",       true)  => query.OrderByDescending(a => a.State).ThenByDescending(a => a.CreatedAtUtc),
+            ("state",       false) => query.OrderBy(a => a.State).ThenByDescending(a => a.CreatedAtUtc),
+            ("createdDate", true)  => query.OrderByDescending(a => a.CreatedAtUtc),
+            ("createdDate", false) => query.OrderBy(a => a.CreatedAtUtc),
+            (_,             true)  => query.OrderByDescending(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
+            (_,             false) => query.OrderBy(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
         };
 
         IPaginate<Asset> result = new Paginate<Asset>(query, page, pageSize, 1);

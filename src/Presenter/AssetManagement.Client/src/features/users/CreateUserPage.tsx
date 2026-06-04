@@ -84,7 +84,7 @@ export function CreateUserPage() {
       onSuccess: () => {
         toast.success("User created successfully.");
         navigate("/users", {
-          state: { sortBy: "staffCode", sortDir: "desc" },
+          state: { newUser: true },
         });
       },
       onError: () => {
