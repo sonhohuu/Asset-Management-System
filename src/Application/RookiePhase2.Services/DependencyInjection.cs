@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<IDateTimeService, DateTimeService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IAssetService, AssetService>();
+        services.AddScoped<IAssignmentService, AssignmentService>();
         return services;
     }
 

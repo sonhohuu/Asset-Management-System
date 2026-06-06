@@ -15,4 +15,7 @@ public class User : DeletionAudited
     public bool HasChangedPasswordFirstTime { get; set; }
 
     public virtual ICollection<RefreshToken> RefreshTokens { get; set; }
+
+    public virtual ICollection<Assignment> AssignmentsCreated { get; set; }
+    public virtual ICollection<Assignment> AssignmentsReceived { get; set; }
 }
