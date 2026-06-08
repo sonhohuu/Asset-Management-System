@@ -49,7 +49,8 @@ export function ManageUserPage() {
   };
 
   const [queryState, setQueryState] = useState<UserQueryState>(
-    incomingReturnState ?? (locationState?.newUser ? postCreateQueryState : DEFAULT_QUERY_STATE),
+    incomingReturnState ??
+      (locationState?.newUser ? postCreateQueryState : DEFAULT_QUERY_STATE),
   );
 
   // Keep current history entry up to date so browser back button restores filters.
@@ -109,7 +110,10 @@ export function ManageUserPage() {
   }
 
   function handleSortChange(nextSort: SortState | undefined) {
-    const resolved = nextSort ?? { column: DEFAULT_QUERY_STATE.sortBy!, direction: DEFAULT_QUERY_STATE.sortOrder! };
+    const resolved = nextSort ?? {
+      column: DEFAULT_QUERY_STATE.sortBy!,
+      direction: DEFAULT_QUERY_STATE.sortOrder!,
+    };
     setQueryState((current) => ({
       ...current,
       sortBy: resolved.column as GetUsersRequest["sortBy"],

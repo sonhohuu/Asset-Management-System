@@ -15,13 +15,13 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Spinner } from "@/components/ui/spinner";
-import { DateFilter } from "@/shared/components/DateFilter";
 import { AppLabel } from "@/shared/components/AppLabel";
+import { AppPage } from "@/shared/components/AppPage";
+import { DateFilter } from "@/shared/components/DateFilter";
 
 import { useEditUser } from "./hooks/useEditUser";
 import { useGetUser } from "./hooks/useGetUser";
-import { editUserSchema } from "./schemas/user.schema";
-import type { EditUserFormValues } from "./schemas/user.schema";
+import { editUserSchema, type EditUserFormValues } from "./schemas/user.schema";
 import type { UserQueryState } from "./types/user.types";
 
 export function EditUserPage() {
@@ -66,10 +66,15 @@ export function EditUserPage() {
   }, [user]);
 
   const isFormComplete =
-    form.dateOfBirth !== undefined && form.joinedDate !== undefined && form.type !== "";
+    form.dateOfBirth !== undefined &&
+    form.joinedDate !== undefined &&
+    form.type !== "";
 
   const isSaveDisabled =
-    !isFormComplete || isPending || isSuccess || Object.values(errors).some(Boolean);
+    !isFormComplete ||
+    isPending ||
+    isSuccess ||
+    Object.values(errors).some(Boolean);
 
   function validate(): boolean {
     const result = editUserSchema.safeParse(form);
@@ -129,116 +134,123 @@ export function EditUserPage() {
   }
 
   return (
-    <>
-      <title>Edit User – Online Asset Management</title>
+    <AppPage title="Edit User" className="px-10 py-12 max-w-2xl">
+      <h2 className="text-xl font-semibold text-primary mb-6">Edit User</h2>
 
-      <div className="p-4 sm:p-8 max-w-2xl">
-        <h2 className="text-xl font-semibold text-primary mb-6">Edit User</h2>
+      <div className="grid gap-5">
+        {/* First Name - readonly */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel className="sm:pt-2">First Name</AppLabel>
+          <Input value={user?.firstName ?? ""} disabled />
+        </div>
 
-        <div className="grid gap-5">
-          {/* First Name - readonly */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2">First Name</AppLabel>
-            <Input value={user?.firstName ?? ""} disabled />
-          </div>
+        {/* Last Name - readonly */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel className="sm:pt-2">Last Name</AppLabel>
+          <Input value={user?.lastName ?? ""} disabled />
+        </div>
 
-          {/* Last Name - readonly */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2">Last Name</AppLabel>
-            <Input value={user?.lastName ?? ""} disabled />
-          </div>
-
-          {/* Date of Birth */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              Date of Birth
-            </AppLabel>
-            <div className="grid gap-1">
-              <DateFilter
-                placeholder="dd/MM/yyyy"
-                value={form.dateOfBirth}
-                onChange={(date) => handleChange("dateOfBirth", date!)}
-                className="w-full"
-              />
-              {errors.dateOfBirth && (
-                <p className="text-xs text-destructive">{errors.dateOfBirth}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Gender */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start sm:items-center gap-1 sm:gap-4">
-            <AppLabel isRequired>Gender</AppLabel>
-            <RadioGroup
-              value={form.gender}
-              onValueChange={(val) => handleChange("gender", val as EditUserFormValues["gender"])}
-              className="flex gap-6">
-              <div className="flex items-center gap-2">
-                <RadioGroupItem id="female" value="Female" />
-                <Label htmlFor="female" className="cursor-pointer font-normal">
-                  Female
-                </Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <RadioGroupItem id="male" value="Male" />
-                <Label htmlFor="male" className="cursor-pointer font-normal">
-                  Male
-                </Label>
-              </div>
-            </RadioGroup>
-          </div>
-
-          {/* Joined Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              Joined Date
-            </AppLabel>
-            <div className="grid gap-1">
-              <DateFilter
-                placeholder="dd/MM/yyyy"
-                value={form.joinedDate}
-                onChange={(date) => handleChange("joinedDate", date!)}
-                className="w-full"
-              />
-              {errors.joinedDate && <p className="text-xs text-destructive">{errors.joinedDate}</p>}
-            </div>
-          </div>
-
-          {/* Type */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              Type
-            </AppLabel>
-            <Select
-              value={form.type}
-              onValueChange={(val) => val && handleChange("type", val)}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Select type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="Admin">Admin</SelectItem>
-                <SelectItem value="Staff">Staff</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
-            <Button onClick={handleSubmit} disabled={isSaveDisabled}>
-              {isPending && <Spinner />}
-              Save
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => navigate("/users", { state: { returnState } })}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
+        {/* Date of Birth */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="dateOfBirth" className="sm:pt-2" isRequired>
+            Date of Birth
+          </AppLabel>
+          <div className="grid gap-1">
+            <DateFilter
+              id="dateOfBirth"
+              placeholder="dd/MM/yyyy"
+              value={form.dateOfBirth}
+              onChange={(date) => handleChange("dateOfBirth", date!)}
+              className="w-full"
+            />
+            {errors.dateOfBirth && (
+              <p className="text-xs text-destructive">{errors.dateOfBirth}</p>
+            )}
           </div>
         </div>
+
+        {/* Gender */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start sm:items-center gap-1 sm:gap-4">
+          <AppLabel htmlFor="gender" className="sm:pt-2" isRequired>
+            Gender
+          </AppLabel>
+          <RadioGroup
+            id="gender"
+            value={form.gender}
+            onValueChange={(val) =>
+              handleChange("gender", val as EditUserFormValues["gender"])
+            }
+            className="flex gap-6"
+          >
+            <div className="flex items-center gap-2">
+              <RadioGroupItem id="female" value="Female" />
+              <Label htmlFor="female" className="cursor-pointer font-normal">
+                Female
+              </Label>
+            </div>
+            <div className="flex items-center gap-2">
+              <RadioGroupItem id="male" value="Male" />
+              <Label htmlFor="male" className="cursor-pointer font-normal">
+                Male
+              </Label>
+            </div>
+          </RadioGroup>
+        </div>
+
+        {/* Joined Date */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="joinedDate" className="sm:pt-2" isRequired>
+            Joined Date
+          </AppLabel>
+          <div className="grid gap-1">
+            <DateFilter
+              id="joinedDate"
+              placeholder="dd/MM/yyyy"
+              value={form.joinedDate}
+              onChange={(date) => handleChange("joinedDate", date!)}
+              className="w-full"
+            />
+            {errors.joinedDate && (
+              <p className="text-xs text-destructive">{errors.joinedDate}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Type */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="type" className="sm:pt-2" isRequired>
+            Type
+          </AppLabel>
+          <Select
+            id="type"
+            value={form.type}
+            onValueChange={(val) => val && handleChange("type", val)}
+          >
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Select type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Admin">Admin</SelectItem>
+              <SelectItem value="Staff">Staff</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+          <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+            {isPending && <Spinner />}
+            Save
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate("/users", { state: { returnState } })}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+        </div>
       </div>
-    </>
+    </AppPage>
   );
 }

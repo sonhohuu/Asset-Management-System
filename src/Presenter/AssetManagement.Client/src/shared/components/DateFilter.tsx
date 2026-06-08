@@ -16,7 +16,7 @@ type DateFilterProps = {
   onChange: (date: Date | undefined) => void;
   className?: string;
   placeholder?: string;
-};
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">;
 
 const MAX_DAY_BY_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -40,6 +40,7 @@ export function DateFilter({
   onChange,
   className,
   placeholder = "dd/MM/yyyy",
+  ...inputProps
 }: Readonly<DateFilterProps>) {
   const [inputValue, setInputValue] = useState(
     value ? format(value, "dd/MM/yyyy") : "",
@@ -174,6 +175,7 @@ export function DateFilter({
         }
       >
         <input
+          {...inputProps}
           value={inputValue}
           onChange={handleInputChange}
           placeholder={placeholder}
