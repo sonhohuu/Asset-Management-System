@@ -8,7 +8,7 @@ namespace RookiePhase2.API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/assignments")]
 [Authorize(Policy = AppPolicy.AdminOnly)]
-public class AssignmentController : ControllerBase
+public class AssignmentsController : ControllerBase
 {
     
 }

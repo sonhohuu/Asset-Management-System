@@ -159,7 +159,7 @@ public class CreateAssetServiceTests : AssetServiceTestBase
             CategoryId = CategoryId,
             Specification = "Core i5, 8GB RAM",
             InstalledDate = new DateTime(2024, 3, 15),
-            State = AssetState.Assgined,
+            State = AssetState.Assigned,
         };
 
         // Act

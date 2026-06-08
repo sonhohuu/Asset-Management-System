@@ -10,5 +10,5 @@ public class Assignment : DeletionAudited
     public Asset Asset { get; set; }
     public DateTime AssignedDate { get; set; }
     public string Note { get; set; }
-    public AssignmentStatus State { get; set; }
+    public AssignmentState State { get; set; }
 }

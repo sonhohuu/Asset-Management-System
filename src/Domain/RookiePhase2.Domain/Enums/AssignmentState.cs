@@ -1,6 +1,6 @@
 namespace RookiePhase2.Domain.Enums;
 
-public enum AssignmentStatus
+public enum AssignmentState
 {
     WaitingForAcceptance = 1,
     Accepted = 2,
