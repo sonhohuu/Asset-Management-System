@@ -6,7 +6,8 @@ import { ManageUserPage } from "@/features/users/ManageUserPage";
 import { ManageAssetPage } from "@/features/assets/ManageAssetPage";
 import { ManageAssignmentPage } from "@/features/assignments/ManageAssignmentPage";
 import { RequestForReturningPage } from "@/features/returning-requests/RequestForReturningPage";
-import { ReportPage } from "@/features/report/ReportPage";
+// TODO: Uncomment when ReportPage is ready
+// import { ReportPage } from "@/features/report/ReportPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 import { CreateUserPage } from "@/features/users/CreateUserPage";
@@ -147,12 +148,13 @@ export const appRoutes: AppRoute[] = [
     showInSidebar: true,
   },
 
-  {
-    path: "/reports",
-    label: "Report",
-    title: "Report",
-    element: <ReportPage />,
-    allowedRoles: ["Admin"],
-    showInSidebar: true,
-  },
+  // TODO: Uncomment when ReportPage is ready
+  // {
+  //   path: "/reports",
+  //   label: "Report",
+  //   title: "Report",
+  //   element: <ReportPage />,
+  //   allowedRoles: ["Admin"],
+  //   showInSidebar: true,
+  // },
 ];

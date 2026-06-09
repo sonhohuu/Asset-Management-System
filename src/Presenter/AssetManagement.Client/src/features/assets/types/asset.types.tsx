@@ -36,10 +36,10 @@ export interface Asset {
   location: string;
 }
 
-export interface EditAssetFormValues {
+export interface EditAssetRequest {
   name: string;
   specification: string;
-  installedDate: Date | undefined;
+  installedDate: Date;
   state: AssetState;
 }
 

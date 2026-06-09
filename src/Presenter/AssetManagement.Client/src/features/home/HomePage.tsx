@@ -2,9 +2,12 @@ import { AppPage } from "@/shared/components/AppPage";
 
 export function HomePage() {
   return (
-    <AppPage title="Home">
-      <div className="p-6">
-        <h1 className="text-xl font-semibold text-primary">Home</h1>
+    <AppPage title="Home" className="px-10 py-12">
+      <h1 className="mb-4 text-xl font-semibold text-primary">Home</h1>
+      <div>
+        {
+          // TODO
+        }
       </div>
     </AppPage>
   );

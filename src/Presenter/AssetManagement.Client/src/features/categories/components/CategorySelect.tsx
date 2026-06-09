@@ -11,19 +11,26 @@ import { createCategorySchema } from "@/features/categories/schemas/category.sch
 import type { CreateCategoryRequest } from "@/features/categories/types/category.types";
 
 interface CategorySelectProps {
+  id?: string;
   value: string;
   onChange: (categoryId: string) => void;
   error?: string;
 }
 
 export function CategorySelect({
+  id,
   value,
   onChange,
   error,
-}: CategorySelectProps) {
+}: Readonly<CategorySelectProps>) {
   const { data: categoriesResponse } = useCategories();
   const categories = categoriesResponse?.data ?? [];
-  const { mutate: createCategory, isPending, isSuccess, reset: resetMutation } = useCreateCategory();
+  const {
+    mutate: createCategory,
+    isPending,
+    isSuccess,
+    reset: resetMutation,
+  } = useCreateCategory();
 
   const [showDropdown, setShowDropdown] = useState(false);
   const [showCreateForm, setShowCreateForm] = useState(false);
@@ -39,9 +46,7 @@ export function CategorySelect({
   const selectedCategory = categories.find((c) => c.id === value) ?? null;
 
   const isSaveDisabled =
-    isPending ||
-    isSuccess ||
-    Object.values(formErrors).some(Boolean);
+    isPending || isSuccess || Object.values(formErrors).some(Boolean);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -98,6 +103,7 @@ export function CategorySelect({
     <div className="grid gap-1">
       <div className="relative" ref={dropdownRef}>
         <button
+          id={id}
           type="button"
           className="flex w-full items-center justify-between rounded-md border border-input bg-white px-3 py-2 text-left text-sm text-gray-900 shadow-sm transition hover:border-gray-400"
           onClick={() => setShowDropdown((prev) => !prev)}
