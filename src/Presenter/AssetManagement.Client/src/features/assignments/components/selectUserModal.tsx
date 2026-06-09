@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
-
-import { SelectUserFilters } from "@/features/assignments/components/selectUserFilters";
-import { SelectUserTable } from "./selectUserTable";
 import { AppPagination } from "@/shared/components/AppPagination";
+import type { SortState } from "@/shared/components/DataTable";
 import { SelectionPopover } from "@/shared/components/SelectionPopover";
 import { useUsers } from "@/features/users/hooks/useUsers";
-
 import type { GetUsersRequest, UserQueryState, UserRow } from "@/features/users/types/user.types";
-import type { SortState } from "@/shared/components/DataTable";
-import { RadioGroup } from "@/components/ui/radio-group";
+
+import { selectUserTableColumns } from "../constants/userTableColumns";
+
+import { SelectEntityFilters } from "./SelectEntityFilters";
+import { SelectEntityTable } from "./SelectEntityTable";
 
 const DEFAULT_QUERY_STATE: UserQueryState = {
   search: "",
@@ -122,12 +122,12 @@ export function SelectUserModal({
         )
       }>
       <div className="space-y-4">
-        <SelectUserFilters
+        <SelectEntityFilters
           title="Select User"
           search={searchInput}
           onSearchChange={setSearchInput}
           onSearchSubmit={handleSearchSubmit}
-          className="mb-0"
+          className="mb-2"
         />
 
         {isPending && (
@@ -147,16 +147,18 @@ export function SelectUserModal({
         )}
 
         {!isPending && !isError && (
-          <RadioGroup value={draftSelectedUser?.id ?? ""} onValueChange={setDraftSelectedUser}>
-            <SelectUserTable
-              users={result?.items ?? []}
-              sort={sort}
-              onSort={handleSortChange}
-              selectedUserId={draftSelectedUser?.id ?? null}
-              onSelectUser={setDraftSelectedUser}
-              className="mb-0"
-            />
-          </RadioGroup>
+          <SelectEntityTable<UserRow>
+            data={result?.items ?? []}
+            columns={selectUserTableColumns()}
+            rowKey={(user) => user.id}
+            sort={sort}
+            onSort={handleSortChange}
+            selectedItemId={draftSelectedUser?.id ?? null}
+            onSelectItem={setDraftSelectedUser}
+            containerClassName="max-h-[22rem] overflow-y-auto pr-1"
+            emptyMessage="No users found."
+            className="mb-0"
+          />
         )}
       </div>
     </SelectionPopover>

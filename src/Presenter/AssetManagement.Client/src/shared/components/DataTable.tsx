@@ -41,6 +41,8 @@ type DataTableProps<TData> = {
   onRowClick?: (row: TData) => void;
 
   className?: string;
+  containerClassName?: string;
+  stickyHeader?: boolean;
   emptyMessage?: string;
 };
 
@@ -52,6 +54,8 @@ export function DataTable<TData>({
   onSort,
   onRowClick,
   className,
+  containerClassName,
+  stickyHeader = false,
   emptyMessage = "no data found.",
 }: Readonly<DataTableProps<TData>>) {
   function getNextSort(column: string): SortState | undefined {
@@ -90,6 +94,7 @@ export function DataTable<TData>({
 
   return (
     <Table
+      containerClassName={containerClassName}
       className={cn(
         "min-w-max border-separate border-spacing-x-4 border-spacing-y-0",
         className,
@@ -107,6 +112,7 @@ export function DataTable<TData>({
                 style={{ width: column.width }}
                 className={cn(
                   "h-8 px-0 pb-1 align-bottom text-sm font-semibold text-foreground",
+                  stickyHeader && "sticky top-0 z-10 bg-white",
                   showHeaderBorder && "border-b-2 border-zinc-600",
                   isLastColumn && showHeaderBorder && "border-b-0",
                   column.sortable && "cursor-pointer select-none",

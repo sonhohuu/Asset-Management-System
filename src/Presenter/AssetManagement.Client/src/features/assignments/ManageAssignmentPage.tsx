@@ -6,7 +6,7 @@ import type { UserRow } from "@/features/users/types/user.types";
 import { Search } from "lucide-react";
 import { useState } from "react";
 
-import { SelectUserModal } from "./components/selectUserModal";
+import { SelectUserModal } from "./components/SelectUserModal";
 
 export function ManageAssignmentPage() {
   const [isSelectUserOpen, setIsSelectUserOpen] = useState(false);
