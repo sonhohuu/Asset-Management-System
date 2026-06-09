@@ -6,11 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonGroup } from "@/components/ui/button-group";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 type DateFilterProps = {
@@ -48,9 +44,7 @@ export function DateFilter({
   isDisableFuture = false,
   ...inputProps
 }: Readonly<DateFilterProps>) {
-  const [inputValue, setInputValue] = useState(
-    value ? format(value, "dd/MM/yyyy") : "",
-  );
+  const [inputValue, setInputValue] = useState(value ? format(value, "dd/MM/yyyy") : "");
   const [open, setOpen] = useState(false);
 
   function isBlockedDate(date: Date) {
@@ -88,9 +82,7 @@ export function DateFilter({
         const isFullFormat = /^\d{2}\/\d{2}\/\d{4}$/.test(raw);
         if (isFullFormat) {
           const parsed = parse(raw, "dd/MM/yyyy", new Date());
-          onChange(
-            isValid(parsed) && !isBlockedDate(parsed) ? parsed : undefined,
-          );
+          onChange(isValid(parsed) && !isBlockedDate(parsed) ? parsed : undefined);
         } else {
           onChange(undefined);
         }
@@ -110,8 +102,7 @@ export function DateFilter({
     if (ddRaw.length === 2) {
       const day = parseInt(ddRaw, 10);
       const month = mmRaw !== undefined ? parseInt(mmRaw, 10) : undefined;
-      const year =
-        yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+      const year = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
       if (!isNaN(day)) {
         ddResult = String(clampDay(day, month, year)).padStart(2, "0");
       }
@@ -128,12 +119,9 @@ export function DateFilter({
           mmResult = String(clampMonth(month)).padStart(2, "0");
 
           const day = parseInt(ddResult, 10);
-          const year =
-            yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+          const year = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
           if (!isNaN(day)) {
-            ddResult = String(
-              clampDay(day, parseInt(mmResult, 10), year),
-            ).padStart(2, "0");
+            ddResult = String(clampDay(day, parseInt(mmResult, 10), year)).padStart(2, "0");
             result = ddResult;
           }
         }
@@ -149,10 +137,7 @@ export function DateFilter({
           const month = parseInt(mmResult, 10);
           const day = parseInt(ddResult, 10);
           if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
-            const clampedDay = String(clampDay(day, month, year)).padStart(
-              2,
-              "0",
-            );
+            const clampedDay = String(clampDay(day, month, year)).padStart(2, "0");
             result = clampedDay + "/" + mmResult + "/" + yyyyRaw;
           }
         }
@@ -169,9 +154,7 @@ export function DateFilter({
       const isFullFormat = /^\d{2}\/\d{2}\/\d{4}$/.test(result);
       if (isFullFormat) {
         const parsed = parse(result, "dd/MM/yyyy", new Date());
-        onChange(
-          isValid(parsed) && !isBlockedDate(parsed) ? parsed : undefined,
-        );
+        onChange(isValid(parsed) && !isBlockedDate(parsed) ? parsed : undefined);
       } else {
         onChange(undefined);
       }
@@ -207,8 +190,7 @@ export function DateFilter({
               className="h-9 w-9 shrink-0 shadow-none"
               aria-label="Open date picker"
             />
-          }
-        >
+          }>
           <CalendarIcon className="size-4 text-foreground stroke-3" />
         </PopoverTrigger>
       </ButtonGroup>
@@ -216,8 +198,7 @@ export function DateFilter({
       <PopoverContent
         align="start"
         sideOffset={0}
-        className="w-auto rounded-t-none border-border p-0 shadow-none"
-      >
+        className="w-auto rounded-t-none border-border p-0 shadow-none">
         <Calendar
           mode="single"
           selected={value}
