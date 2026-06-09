@@ -3,15 +3,12 @@ import type { ColumnDefinition } from "@/shared/components/DataTable";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 
 
-type SelectUserTableColumnsArgs = {
-  selectedUserId: string | null;
-  onSelectUser: (user: UserRow | null) => void;
-};
+// type SelectUserTableColumnsArgs = {
+//   selectedUserId: string | null;
+//   onSelectUser: (user: UserRow | null) => void;
+// };
 
-export function selectUserTableColumns({
-  selected,
-  onSelectUser,
-}: SelectUserTableColumnsArgs): ColumnDefinition<UserRow>[] {
+export function selectUserTableColumns(): ColumnDefinition<UserRow>[] {
   return [
     {
       key: "select",
