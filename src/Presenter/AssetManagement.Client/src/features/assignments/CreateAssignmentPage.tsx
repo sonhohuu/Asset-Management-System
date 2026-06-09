@@ -1,0 +1,153 @@
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { AppLabel } from "@/shared/components/AppLabel";
+import { AppPage } from "@/shared/components/AppPage";
+import { DateFilter } from "@/shared/components/DateFilter";
+import { useState } from "react";
+import type { UserRow } from "../users/types/user.types";
+import { SelectUserModal } from "./components/selectUserModal";
+import { Search } from "lucide-react";
+import { Popover, PopoverTrigger } from "@/components/ui/popover";
+import { ButtonGroup } from "@/components/ui/button-group";
+
+export function CreateAssignmentPage() {
+    const [isSelectUserOpen, setIsSelectUserOpen] = useState(false);
+    const [selectedUser, setSelectedUser] = useState<UserRow | null>(null);
+    return (
+        <AppPage title="Create New Asset" className="px-10 py-12 max-w-2xl">
+            <h2 className="text-xl font-semibold text-primary mb-6">
+                Create New Assignment
+            </h2>
+
+            <div className="grid gap-5">
+                {/* Name */}
+                <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+                    <AppLabel htmlFor="name" className="sm:pt-2" isRequired>
+                        Name
+                    </AppLabel>
+                    <div className="grid gap-1">
+                        <Input
+                            id="name"
+                            // value={form.name}
+                            onChange={() => console.log()}
+                        // maxLength={50}
+                        />
+                        {/* {errors.name && (
+                            <p className="text-xs text-destructive">{errors.name}</p>
+                        )} */}
+                    </div>
+                </div>
+
+                <Popover open={isSelectUserOpen} onOpenChange={setIsSelectUserOpen}>
+                    <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+                        <AppLabel htmlFor="name" className="sm:pt-2" isRequired>
+                            Name
+                        </AppLabel>
+                        <div className="grid gap-1">
+                            <form
+                                className="w-full sm:w-auto"
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    // onSearchSubmit();
+                                }}
+                            >
+                                <PopoverTrigger
+                                    render={
+                                        <ButtonGroup className="w-full sm:w-auto">
+                                            <Input
+                                                placeholder="Search..."
+                                                value={selectedUser?.fullName ?? ""}                                                
+                                                readOnly
+                                                className="h-9 w-full border-border bg-background px-3 shadow-none focus-visible:ring-0 sm:w-auto"
+                                            />
+                                            <Button type="button" variant="outline" aria-label="Search">
+                                                <Search />
+                                            </Button>
+
+                                        </ButtonGroup>
+                                    }
+                                />
+
+                            </form>
+                        </div>
+                        {/* <Input value={selectedUser?.fullName ?? ""} readOnly placeholder="Select a user" /> */}
+
+                        {/* <PopoverTrigger
+                            render={
+                                <Button type="button" variant="outline" aria-label="Search">
+                                    <Search />
+                                </Button>
+                            }
+                        /> */}
+                    </div>
+
+                    <SelectUserModal
+                        selectedUser={selectedUser}
+                        onSave={(user) => {
+                            setSelectedUser(user);
+                            setIsSelectUserOpen(false);
+                        }}
+                        onCancel={() => setIsSelectUserOpen(false)}
+                    />
+                </Popover>
+
+
+
+                {/* Installed Date */}
+                <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+                    <AppLabel htmlFor="installedDate" className="sm:pt-2" isRequired>
+                        Installed Date
+                    </AppLabel>
+                    <div className="grid gap-1">
+                        <DateFilter
+                            id="installedDate"
+                            placeholder="dd/MM/yyyy"
+                            value={undefined}
+                            onChange={() => console.log()}
+                            className="w-full"
+                        />
+                        {/* {errors.installedDate && (
+                            <p className="text-xs text-destructive">{errors.installedDate}</p>
+                        )} */}
+                    </div>
+                </div>
+
+                {/* Specification */}
+                <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+                    <AppLabel htmlFor="specification" className="sm:pt-2" isRequired>
+                        Specification
+                    </AppLabel>
+                    <div className="grid gap-1">
+                        <Textarea
+                            id="specification"
+                            // value={form.specification}
+                            // onChange={(e) => handleChange("specification", e.target.value)}
+                            rows={4}
+                            className="resize-none"
+                            maxLength={500}
+                        />
+                        {/* {errors.specification && (
+                            <p className="text-xs text-destructive">{errors.specification}</p>
+                        )} */}
+                    </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex justify-end gap-3 pt-2">
+                    {/* <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+                        {isPending && <Spinner />}
+                        Save
+                    </Button> */}
+                    <Button
+                        variant="outline"
+                    // onClick={() => navigate("/assets")}
+                    // disabled={isPending}
+                    >
+                        Cancel
+                    </Button>
+                </div>
+            </div>
+        </AppPage>
+    );
+}

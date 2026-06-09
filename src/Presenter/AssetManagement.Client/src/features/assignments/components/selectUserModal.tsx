@@ -10,6 +10,7 @@ import { useUsers } from "@/features/users/hooks/useUsers";
 
 import type { GetUsersRequest, UserQueryState, UserRow } from "@/features/users/types/user.types";
 import type { SortState } from "@/shared/components/DataTable";
+import { RadioGroup } from "@/components/ui/radio-group";
 
 const DEFAULT_QUERY_STATE: UserQueryState = {
   search: "",
@@ -146,7 +147,7 @@ export function SelectUserModal({
         )}
 
         {!isPending && !isError && (
-          <div>
+          <RadioGroup value={draftSelectedUser?.id ?? ""} onValueChange={setDraftSelectedUser}>
             <SelectUserTable
               users={result?.items ?? []}
               sort={sort}
@@ -155,7 +156,7 @@ export function SelectUserModal({
               onSelectUser={setDraftSelectedUser}
               className="mb-0"
             />
-          </div>
+          </RadioGroup>
         )}
       </div>
     </SelectionPopover>

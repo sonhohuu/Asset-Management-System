@@ -36,10 +36,10 @@ export function SelectionPopover({
         {children}
       </div>
 
-      <div className="flex items-end justify-between gap-4 px-6 py-4">
+      <div className="flex items-end justify-between gap-4 px-6">
         <div className="min-w-0 flex-1">{footerContent}</div>
       </div>
-      <div className="flex justify-end shrink-0 gap-3 m-4">
+      <div className="flex justify-end shrink-0 gap-3 mb-2 px-6">
         <Button type="button" onClick={onSave} disabled={saveDisabled}>
           Save
         </Button>

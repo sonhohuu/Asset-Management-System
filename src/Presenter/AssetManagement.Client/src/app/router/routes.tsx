@@ -14,7 +14,7 @@ import { CreateUserPage } from "@/features/users/CreateUserPage";
 import { EditUserPage } from "@/features/users/EditUserPage";
 import { EditAssetPage } from "@/features/assets/EditAssetPage";
 import { CreateAssetPage } from "@/features/assets/CreateAssetPage";
-import { CreateCategoryPage } from "@/features/categories/CreateCategoryPage";
+import { CreateAssignmentPage } from "@/features/assignments/CreateAssignmentPage";
 
 export type UserRole = "Admin" | "Staff";
 
@@ -122,21 +122,20 @@ export const appRoutes: AppRoute[] = [
   },
 
   {
-    path: "/assets/category/create",
-    label: "Manage Asset",
-    title: "Manage Asset",
-    element: <CreateCategoryPage />,
-    allowedRoles: ["Admin"],
-    showInSidebar: false,
-  },
-
-  {
     path: "/assignments",
     label: "Manage Assignment",
     title: "Manage Assignment",
     element: <ManageAssignmentPage />,
     allowedRoles: ["Admin"],
     showInSidebar: true,
+  },
+
+  {
+    path: "/assignments/create",
+    label: "Create New Assignment",
+    title: "Create Assignment",
+    element: <CreateAssignmentPage />,
+    allowedRoles: ["Admin"],
   },
 
   {
