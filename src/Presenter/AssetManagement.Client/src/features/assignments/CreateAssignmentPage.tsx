@@ -6,7 +6,7 @@ import { AppPage } from "@/shared/components/AppPage";
 import { DateFilter } from "@/shared/components/DateFilter";
 import { useState } from "react";
 import type { UserRow } from "../users/types/user.types";
-import { SelectUserModal } from "@/features/assignments/components/SelectUserModal";
+import { SelectUserModal } from "./components/SelectUserModal";
 import { SelectAssetModal } from "@/features/assignments/components/SelectAssetModal";
 import { Search } from "lucide-react";
 import { Popover, PopoverTrigger } from "@/components/ui/popover";
