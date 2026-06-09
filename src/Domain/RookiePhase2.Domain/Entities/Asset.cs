@@ -11,4 +11,6 @@ public class Asset : ModificationAudited
     public string Specification { get; set; }
 
     public virtual Category Category { get; set; }
+
+    public virtual ICollection<Assignment> HistoricalAssignments { get; set; }
 }

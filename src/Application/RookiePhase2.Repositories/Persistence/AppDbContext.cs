@@ -16,6 +16,7 @@ public class AppDbContext : DbContext
     public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
     public virtual DbSet<Category> Categories { get; set; }
     public virtual DbSet<Asset> Assets { get; set; }
+    public virtual DbSet<Assignment> Assignments { get; set; }
     #endregion
 
     private readonly ILogger<AppDbContext> _logger;

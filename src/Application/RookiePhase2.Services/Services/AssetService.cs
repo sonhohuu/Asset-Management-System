@@ -166,7 +166,7 @@ public class AssetService(IAssetRepository assetRepository,
 
         if (asset != null)
         {
-            if (asset.State == AssetState.Assgined)
+            if (asset.State == AssetState.Assigned)
             {
                 return TResult.Failure("Cannot delete an assigned asset.", ErrorCodes.BAD_REQUEST);
             }

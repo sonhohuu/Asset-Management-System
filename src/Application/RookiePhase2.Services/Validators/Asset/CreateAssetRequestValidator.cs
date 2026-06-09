@@ -28,7 +28,7 @@ public sealed class CreateAssetRequestValidator : AbstractValidator<CreateAssetR
         RuleFor(x => x.State)
             .IsInEnum()
             .WithMessage(string.Format(MessageKey.InvalidValue, "Asset State"))
-            .NotEqual(AssetState.Assgined)
+            .NotEqual(AssetState.Assigned)
             .WithMessage("Asset State cannot be set to Assigned.")
             .NotEqual(AssetState.WaitingForRecycling)
             .WithMessage("Asset State cannot be set to Waiting for recycling.")

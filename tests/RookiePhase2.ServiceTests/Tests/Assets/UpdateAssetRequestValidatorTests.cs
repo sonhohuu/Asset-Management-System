@@ -192,7 +192,7 @@ public class UpdateAssetRequestValidatorTests
     [Fact]
     public void Validate_AssignedState_Fails()
     {
-        var result = _validator.Validate(ValidWith(state: AssetState.Assgined));
+        var result = _validator.Validate(ValidWith(state: AssetState.Assigned));
 
         result.IsValid.Should().BeFalse();
         result.Errors.Should().Contain(e =>
