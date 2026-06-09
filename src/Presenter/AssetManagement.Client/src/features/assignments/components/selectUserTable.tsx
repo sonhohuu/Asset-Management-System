@@ -15,17 +15,14 @@ export function SelectUserTable({
   users,
   sort,
   onSort,
-  selectedUserId,
+  // selectedUserId,
   onSelectUser,
   className,
 }: Readonly<UserTableProps>) {
   return (
     <DataTable
       data={users}
-      columns={selectUserTableColumns({
-        selectedUserId,
-        onSelectUser,
-      })}
+      columns={selectUserTableColumns()}
       rowKey={(row) => row.id}
       sort={sort}
       onSort={onSort}

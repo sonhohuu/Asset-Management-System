@@ -1,34 +1,36 @@
 import type { UserRow } from "../../users/types/user.types";
 import type { ColumnDefinition } from "@/shared/components/DataTable";
-import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroupItem } from "@/components/ui/radio-group";
 
 
-type SelectUserTableColumnsArgs = {
-  selectedUserId: string | null;
-  onSelectUser: (user: UserRow | null) => void;
-};
+// type SelectUserTableColumnsArgs = {
+//   selectedUserId: string | null;
+//   onSelectUser: (user: UserRow | null) => void;
+// };
 
-export function selectUserTableColumns({
-  selectedUserId,
-  onSelectUser,
-}: SelectUserTableColumnsArgs): ColumnDefinition<UserRow>[] {
+export function selectUserTableColumns(): ColumnDefinition<UserRow>[] {
   return [
     {
       key: "select",
       showHeaderBorder: false,
       header: "",
-      width: "10px",
+      width: "0px",
       className: "border-b-0",
-      render: (user) => (
-        <div onClick={(event) => event.stopPropagation()}>
-          <Checkbox
-            checked={selectedUserId === user.id}
-            onCheckedChange={(checked) => {
-              onSelectUser(checked ? user : null);
-            }}
+      render:
+        // <div onClick={(event) => event.stopPropagation()}>
+        //   <Checkbox
+        //     checked={selectedUserId === user.id}
+        //     onCheckedChange={(checked) => {
+        //       onSelectUser(checked ? user : null);
+        //     }}
+        //   />
+        // </div>
+        (user: UserRow) => (
+          <RadioGroupItem
+              value={user.id}
+              className="h-4 w-4 rounded-full"
           />
-        </div>
-      ),
+        ),
     },
     {
       key: "staffCode",
