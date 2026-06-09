@@ -19,4 +19,15 @@ public class AssignmentsController(IAssignmentService assignmentService) : BaseC
         var result = await assignmentService.CreateAssignmentAsync(request);
         return HandleResult(result);
     }
+
+    [HttpPut("{id}", Name = "UpdateAssignment")]
+    public async Task<IActionResult> UpdateAssignment(
+    [FromRoute] Guid id,
+    [FromBody] UpdateAssignmentRequest request)
+    {
+        request.Id = id;
+        var result = await assignmentService.UpdateAssignmentAsync(request);
+
+        return HandleResult(result);
+    }
 }

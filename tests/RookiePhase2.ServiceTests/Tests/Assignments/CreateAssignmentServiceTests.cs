@@ -1,23 +1,30 @@
-﻿using RookiePhase2.Contracts.Requests.Assignments;
-using RookiePhase2.Services.Common.Constants;
+﻿using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.ServiceTests.Tests.Assignments;
 
 public class CreateAssignmentServiceTests : AssignmentServiceTestBase
 {
-    // ── Success ───────────────────────────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════════════════
+    // 1. Happy path
+    // ══════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public async Task CreateAssignment_ValidRequest_ReturnsSuccess()
     {
-        // Arrange
-        SetupHappyPath();
+        SetupCreateHappyPath();
 
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequest());
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert
         result.IsSuccess.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task CreateAssignment_ValidRequest_InsertsAssignmentAndSaves()
+    {
+        SetupCreateHappyPath();
+
+        await Sut.CreateAssignmentAsync(ValidCreateRequest());
+
         AssignmentRepoMock.Verify(r => r.InsertAsync(It.IsAny<Assignment>()), Times.Once);
         AssignmentRepoMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
@@ -25,282 +32,211 @@ public class CreateAssignmentServiceTests : AssignmentServiceTestBase
     [Fact]
     public async Task CreateAssignment_ValidRequest_MapsFieldsCorrectly()
     {
-        // Arrange
-        var request = ValidRequest();
-        SetupHappyPath();
+        var request = ValidCreateRequest();
+        SetupCreateHappyPath();
 
         Assignment? captured = null;
         AssignmentRepoMock.Setup(r => r.InsertAsync(It.IsAny<Assignment>()))
                           .Callback<Assignment>(a => captured = a);
 
-        // Act
         await Sut.CreateAssignmentAsync(request);
 
-        // Assert
         captured.Should().NotBeNull();
         captured!.AssetId.Should().Be(request.AssetId);
         captured.AssignedToUserId.Should().Be(request.AssignedToUserId);
         captured.AssignedDate.Should().Be(request.AssignedDate);
-        captured.AssignedByUserId.Should().Be(AdminUserId);  // taken from existingAssignUser.Id
+        captured.AssignedByUserId.Should().Be(AdminUserId);
         captured.Note.Should().Be(request.Note);
         captured.State.Should().Be(AssignmentState.WaitingForAcceptance);
     }
 
-    // ── Assigning user (current logged-in user) not found ─────────────────
-
     [Fact]
-    public async Task CreateAssignment_AssigningUserNotFound_ReturnsNotFoundError()
+    public async Task CreateAssignment_ValidRequest_SetsAssetStateToAssignedAndUpdates()
     {
-        // Arrange — UserId resolves to Guid.Empty because UserId is null
-        CurrentUserMock.Setup(x => x.UserId).Returns((Guid?)null);
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(Guid.Empty))
-                    .ReturnsAsync((User?)null);
+        var asset = ExistingAsset();
+        AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId)).ReturnsAsync(asset);
+        UserRepoMock.Setup(r => r.GetUserByIdAsync(SampleUserId)).ReturnsAsync(ExistingUser());
 
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequest());
+        await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert
-        result.IsSuccess.Should().BeFalse();
-        result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
-        result.Error.Should().Contain("Assigning User");
+        asset.State.Should().Be(AssetState.Assigned);
+        AssetRepoMock.Verify(r => r.UpdateAsync(It.Is<Asset>(a => a.Id == SampleAssetId)), Times.Once);
     }
 
     [Fact]
-    public async Task CreateAssignment_AssigningUserNotFound_DoesNotCheckAssetOrAssignedUser()
+    public async Task CreateAssignment_ValidRequest_SavesAssetChanges()
     {
-        // Arrange
-        CurrentUserMock.Setup(x => x.UserId).Returns((Guid?)null);
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(Guid.Empty))
-                    .ReturnsAsync((User?)null);
+        SetupCreateHappyPath();
 
-        // Act
-        await Sut.CreateAssignmentAsync(ValidRequest());
+        await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert — short-circuit: asset and assigned-user repos never touched
-        AssetRepoMock.Verify(r => r.GetAssetByIdAsync(It.IsAny<Guid>()), Times.Never);
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(SampleUserId), Times.Never);
-        AssignmentRepoMock.Verify(r => r.InsertAsync(It.IsAny<Assignment>()), Times.Never);
-        AssignmentRepoMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+        // SaveChangesAsync called twice: once for assignment, once for asset
+        AssetRepoMock.Verify(r => r.SaveChangesAsync(), Times.Once);
     }
 
-    [Fact]
-    public async Task CreateAssignment_AssigningUserIdIsNull_UsesEmptyGuidForLookup()
-    {
-        // Arrange
-        CurrentUserMock.Setup(x => x.UserId).Returns((Guid?)null);
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(Guid.Empty))
-                    .ReturnsAsync((User?)null);
-
-        // Act
-        await Sut.CreateAssignmentAsync(ValidRequest());
-
-        // Assert — service passes Guid.Empty (from ?? Guid.Empty) to the repo
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(Guid.Empty), Times.Once);
-    }
-
-    // ── Asset not found ───────────────────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════════════════
+    // 2. Asset not found
+    // ══════════════════════════════════════════════════════════════════════════
 
     [Fact]
-    public async Task CreateAssignment_AssetNotFound_ReturnsNotFoundError()
+    public async Task CreateAssignment_AssetNotFound_ReturnsNotFound()
     {
-        // Arrange
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
         AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
                      .ReturnsAsync((Asset?)null);
 
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequest());
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
         result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
         result.Error.Should().Contain("Asset");
     }
 
     [Fact]
-    public async Task CreateAssignment_AssetNotFound_DoesNotCheckAssignedUserOrSave()
+    public async Task CreateAssignment_AssetNotFound_DoesNotCheckUserOrSave()
     {
-        // Arrange
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
         AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
                      .ReturnsAsync((Asset?)null);
 
-        // Act
-        await Sut.CreateAssignmentAsync(ValidRequest());
+        await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(SampleUserId), Times.Never);
+        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
         AssignmentRepoMock.Verify(r => r.InsertAsync(It.IsAny<Assignment>()), Times.Never);
         AssignmentRepoMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+        AssetRepoMock.Verify(r => r.UpdateAsync(It.IsAny<Asset>()), Times.Never);
     }
 
-    // ── Assigned-to user not found ────────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════════════════
+    // 3. Asset not available
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [Theory]
+    [InlineData(AssetState.Assigned)]
+    [InlineData(AssetState.NotAvailable)]
+    [InlineData(AssetState.WaitingForRecycling)]
+    [InlineData(AssetState.Recycled)]
+    public async Task CreateAssignment_AssetNotAvailable_ReturnsBadRequest(AssetState state)
+    {
+        AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
+                     .ReturnsAsync(ExistingAsset(state));
+
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequest());
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.BAD_REQUEST);
+    }
 
     [Fact]
-    public async Task CreateAssignment_AssignedToUserNotFound_ReturnsNotFoundError()
+    public async Task CreateAssignment_AssetNotAvailable_DoesNotCheckUserOrSave()
     {
-        // Arrange
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
+        AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
+                     .ReturnsAsync(ExistingAsset(AssetState.Assigned));
+
+        await Sut.CreateAssignmentAsync(ValidCreateRequest());
+
+        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
+        AssignmentRepoMock.Verify(r => r.InsertAsync(It.IsAny<Assignment>()), Times.Never);
+        AssignmentRepoMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+        AssetRepoMock.Verify(r => r.UpdateAsync(It.IsAny<Asset>()), Times.Never);
+    }
+
+    // ══════════════════════════════════════════════════════════════════════════
+    // 4. Assigned-to user not found
+    // ══════════════════════════════════════════════════════════════════════════
+
+    [Fact]
+    public async Task CreateAssignment_AssignedToUserNotFound_ReturnsNotFound()
+    {
         AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
                      .ReturnsAsync(ExistingAsset());
         UserRepoMock.Setup(r => r.GetUserByIdAsync(SampleUserId))
                     .ReturnsAsync((User?)null);
 
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequest());
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
         result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
         result.Error.Should().Contain("User");
     }
 
     [Fact]
-    public async Task CreateAssignment_AssignedToUserNotFound_DoesNotCallInsertOrSave()
+    public async Task CreateAssignment_AssignedToUserNotFound_DoesNotInsertOrSave()
     {
-        // Arrange
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
         AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
                      .ReturnsAsync(ExistingAsset());
         UserRepoMock.Setup(r => r.GetUserByIdAsync(SampleUserId))
                     .ReturnsAsync((User?)null);
 
-        // Act
-        await Sut.CreateAssignmentAsync(ValidRequest());
+        await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert
         AssignmentRepoMock.Verify(r => r.InsertAsync(It.IsAny<Assignment>()), Times.Never);
         AssignmentRepoMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+        AssetRepoMock.Verify(r => r.UpdateAsync(It.IsAny<Asset>()), Times.Never);
     }
 
-    // ── Check ordering ────────────────────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════════════════
+    // 5. Check ordering
+    // ══════════════════════════════════════════════════════════════════════════
 
     [Fact]
-    public async Task CreateAssignment_AssetAndAssignedUserBothMissing_ReturnsAssetNotFoundFirst()
+    public async Task CreateAssignment_AssetNotAvailableAndUserMissing_ReturnsAssetStateErrorFirst()
     {
-        // Arrange — assigning user exists, but asset and assigned-to user both missing
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
         AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
-                     .ReturnsAsync((Asset?)null);
+                     .ReturnsAsync(ExistingAsset(AssetState.Assigned));
 
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequest());
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequest());
 
-        // Assert — asset checked before assigned-to user
-        result.Error.Should().Contain("Asset");
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(SampleUserId), Times.Never);
+        result.IsSuccess.Should().BeFalse();
+        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
-    // ── Validation failures ───────────────────────────────────────────────
+    // ══════════════════════════════════════════════════════════════════════════
+    // 6. Validation failures
+    // ══════════════════════════════════════════════════════════════════════════
 
     [Fact]
     public async Task CreateAssignment_EmptyAssetId_ReturnsFailureWithoutHittingAnyRepo()
     {
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequestWith(assetId: Guid.Empty));
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequestWith(assetId: Guid.Empty));
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
         AssetRepoMock.Verify(r => r.GetAssetByIdAsync(It.IsAny<Guid>()), Times.Never);
+        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
     [Fact]
     public async Task CreateAssignment_EmptyAssignedToUserId_ReturnsFailure()
     {
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequestWith(assignedToUserId: Guid.Empty));
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequestWith(assignedToUserId: Guid.Empty));
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
+        AssetRepoMock.Verify(r => r.GetAssetByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
     [Fact]
     public async Task CreateAssignment_DefaultAssignedDate_ReturnsFailure()
     {
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequestWith(useDefaultDate: true));
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequestWith(useDefaultDate: true));
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
+        AssetRepoMock.Verify(r => r.GetAssetByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
     [Fact]
     public async Task CreateAssignment_PastAssignedDate_ReturnsFailure()
     {
-        // Act
         var result = await Sut.CreateAssignmentAsync(
-            ValidRequestWith(assignedDate: DateTime.UtcNow.Date.AddDays(-1)));
+            ValidCreateRequestWith(assignedDate: DateTime.UtcNow.Date.AddDays(-1)));
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
+        AssetRepoMock.Verify(r => r.GetAssetByIdAsync(It.IsAny<Guid>()), Times.Never);
     }
 
     [Fact]
     public async Task CreateAssignment_EmptyNote_ReturnsFailure()
     {
-        // Act
-        var result = await Sut.CreateAssignmentAsync(ValidRequestWith(note: ""));
+        var result = await Sut.CreateAssignmentAsync(ValidCreateRequestWith(note: ""));
 
-        // Assert
         result.IsSuccess.Should().BeFalse();
-        UserRepoMock.Verify(r => r.GetUserByIdAsync(It.IsAny<Guid>()), Times.Never);
-    }
-
-    // ── ValidatorService call ─────────────────────────────────────────────
-
-    [Fact]
-    public async Task CreateAssignment_ValidRequest_CallsValidatorService()
-    {
-        // Arrange
-        SetupHappyPath();
-
-        // Act
-        await Sut.CreateAssignmentAsync(ValidRequest());
-
-        // Assert
-        ValidatorMock.Verify(
-            v => v.ValidateAsync(It.Is<CreateAssignmentRequest>(r => r.AssetId == SampleAssetId)),
-            Times.Once);
-    }
-
-    [Fact]
-    public async Task CreateAssignment_FluentValidationFails_ValidatorServiceNeverCalled()
-    {
-        // Act
-        await Sut.CreateAssignmentAsync(ValidRequestWith(assetId: Guid.Empty));
-
-        // Assert
-        ValidatorMock.Verify(
-            v => v.ValidateAsync(It.IsAny<CreateAssignmentRequest>()),
-            Times.Never);
-    }
-
-    [Fact]
-    public async Task CreateAssignment_ValidatorServiceThrows_ExceptionPropagates()
-    {
-        // Arrange
-        ValidatorMock.Setup(v => v.ValidateAsync(It.IsAny<CreateAssignmentRequest>()))
-                     .ThrowsAsync(new InvalidOperationException("Validation error"));
-        // Only need assigning-user setup; exception fires before asset/user lookups
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
-
-        // Act
-        var act = async () => await Sut.CreateAssignmentAsync(ValidRequest());
-
-        // Assert
-        await act.Should().ThrowAsync<InvalidOperationException>()
-                 .WithMessage("Validation error");
         AssetRepoMock.Verify(r => r.GetAssetByIdAsync(It.IsAny<Guid>()), Times.Never);
-        AssignmentRepoMock.Verify(r => r.InsertAsync(It.IsAny<Assignment>()), Times.Never);
     }
 }

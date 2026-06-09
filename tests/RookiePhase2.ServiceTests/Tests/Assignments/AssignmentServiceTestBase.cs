@@ -1,7 +1,9 @@
 ﻿using RookiePhase2.Contracts.Requests.Assignments;
+using System.Diagnostics.CodeAnalysis;
 
 namespace RookiePhase2.ServiceTests.Tests.Assignments;
 
+[ExcludeFromCodeCoverage]
 public abstract class AssignmentServiceTestBase
 {
     protected Mock<IAssetRepository> AssetRepoMock { get; } = new();
@@ -22,6 +24,9 @@ public abstract class AssignmentServiceTestBase
             CurrentUserMock.Object);
     }
 
+    protected static readonly Guid SampleAssignmentId =
+        Guid.Parse("00000000-0000-0000-0000-000000000010");
+
     protected static readonly Guid SampleAssetId =
         Guid.Parse("00000000-0000-0000-0000-000000000001");
 
@@ -31,36 +36,50 @@ public abstract class AssignmentServiceTestBase
     protected static readonly Guid AdminUserId =
         Guid.Parse("00000000-0000-0000-0000-000000000099");
 
-    protected static Asset ExistingAsset(Guid? id = null) => new()
+    protected static Asset ExistingAsset(
+        AssetState state = AssetState.Available) => new()
+        {
+            Id = SampleAssetId,
+            AssetCode = "LA000001",
+            AssetName = "Laptop Dell XPS",
+            Specification = "Core i7, 16GB RAM",
+            InstalledDate = new DateTime(2023, 1, 10),
+            State = state,
+            Location = Location.HCM,
+        };
+
+    // Overload dùng khi test cần asset với Id khác (e.g. PersistsChanges)
+    protected static Asset ExistingAsset(Guid id, AssetState state = AssetState.Available) => new()
     {
-        Id = id ?? SampleAssetId,
-        AssetCode = "LA000001",
-        AssetName = "Laptop Dell XPS",
-        Specification = "Core i7, 16GB RAM",
-        InstalledDate = new DateTime(2023, 1, 10),
-        State = AssetState.Available,
+        Id = id,
+        AssetCode = "LA000002",
+        AssetName = "Laptop HP Elitebook",
+        Specification = "Core i5, 8GB RAM",
+        InstalledDate = new DateTime(2023, 6, 1),
+        State = state,
         Location = Location.HCM,
     };
 
-    /// <summary>Admin user — the one currently logged in (AssignedBy).</summary>
-    protected static User ExistingAdminUser(Guid? id = null) => new()
+    protected static User ExistingUser() => new()
     {
-        Id = id ?? AdminUserId,
-        Username = "admin",
-        FirstName = "Admin",
-        LastName = "User",
-    };
-
-    /// <summary>Regular user — the one being assigned to (AssignedTo).</summary>
-    protected static User ExistingUser(Guid? id = null) => new()
-    {
-        Id = id ?? SampleUserId,
+        Id = SampleUserId,
         Username = "johndoe",
         FirstName = "John",
         LastName = "Doe",
     };
 
-    protected static CreateAssignmentRequest ValidRequest() => new()
+    // Overload dùng khi test cần user với Id khác
+    protected static User ExistingUser(Guid id) => new()
+    {
+        Id = id,
+        Username = "janedoe",
+        FirstName = "Jane",
+        LastName = "Doe",
+    };
+
+    // ── Create helpers ────────────────────────────────────────────────────
+
+    protected static CreateAssignmentRequest ValidCreateRequest() => new()
     {
         AssetId = SampleAssetId,
         AssignedToUserId = SampleUserId,
@@ -68,14 +87,14 @@ public abstract class AssignmentServiceTestBase
         Note = "Please handle with care",
     };
 
-    protected static CreateAssignmentRequest ValidRequestWith(
+    protected static CreateAssignmentRequest ValidCreateRequestWith(
         Guid? assetId = null,
         Guid? assignedToUserId = null,
         DateTime? assignedDate = null,
         bool useDefaultDate = false,
         string? note = null)
     {
-        var r = ValidRequest();
+        var r = ValidCreateRequest();
         if (assetId.HasValue) r.AssetId = assetId.Value;
         if (assignedToUserId.HasValue) r.AssignedToUserId = assignedToUserId.Value;
         if (assignedDate.HasValue) r.AssignedDate = assignedDate.Value;
@@ -84,15 +103,12 @@ public abstract class AssignmentServiceTestBase
         return r;
     }
 
-    /// <summary>
-    /// Sets up the three repo lookups needed for a fully successful flow.
-    /// </summary>
-    protected void SetupHappyPath()
+    // ── Create happy path ─────────────────────────────────────────────────
+
+    protected void SetupCreateHappyPath()
     {
-        UserRepoMock.Setup(r => r.GetUserByIdAsync(AdminUserId))
-                    .ReturnsAsync(ExistingAdminUser());
         AssetRepoMock.Setup(r => r.GetAssetByIdAsync(SampleAssetId))
-                     .ReturnsAsync(ExistingAsset());
+                     .ReturnsAsync(ExistingAsset(AssetState.Available));
         UserRepoMock.Setup(r => r.GetUserByIdAsync(SampleUserId))
                     .ReturnsAsync(ExistingUser());
     }

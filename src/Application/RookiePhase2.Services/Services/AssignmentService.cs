@@ -29,13 +29,12 @@ public class AssignmentService(IAssetRepository assetRepository,
 
         await validatorService.ValidateAsync(request);
 
-        var existingAssignUser = await userRepository.GetUserByIdAsync(currentUserService.UserId ?? Guid.Empty);
-        if (existingAssignUser == null)
-            return TResult.Failure(string.Format(MessageKey.NotFound, "Assigning User"), ErrorCodes.NOT_FOUND);
-
         var existingAsset = await assetRepository.GetAssetByIdAsync(request.AssetId);
         if (existingAsset == null)
             return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+
+        if(existingAsset.State != AssetState.Available)
+            return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Asset", AssetState.Available), ErrorCodes.BAD_REQUEST);
 
         var existingUser = await userRepository.GetUserByIdAsync(request.AssignedToUserId);
         if (existingUser == null)
@@ -46,13 +45,75 @@ public class AssignmentService(IAssetRepository assetRepository,
             AssetId = request.AssetId,
             AssignedToUserId = request.AssignedToUserId,
             AssignedDate = request.AssignedDate,
-            AssignedByUserId = existingAssignUser.Id,
+            AssignedByUserId = currentUserService.UserId.Value,
             Note = request.Note,
             State = AssignmentState.WaitingForAcceptance,
         };
 
+        existingAsset.State = AssetState.Assigned;
+
         await assignmentRepository.InsertAsync(assignment);
         await assignmentRepository.SaveChangesAsync();
+
+        await assetRepository.UpdateAsync(existingAsset);
+        await assetRepository.SaveChangesAsync();
+
+        return TResult.Success();
+    }
+
+    public async Task<TResult> UpdateAssignmentAsync(UpdateAssignmentRequest request)
+    {
+        UpdateAssignmentRequestValidator validator = new UpdateAssignmentRequestValidator();
+
+        var validationResult = validator.Validate(request);
+        if (!validationResult.IsValid)
+        {
+            var errors = string.Join(
+                "\n",
+                validationResult.Errors.Select(x => x.ErrorMessage)
+            );
+
+            return TResult.Failure(errors);
+        }
+
+        await validatorService.ValidateAsync(request);
+
+        var existingAssignment = await assignmentRepository.GetAssignmentByIdAsync(request.Id);
+        if (existingAssignment == null)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        if(existingAssignment.State != AssignmentState.WaitingForAcceptance)
+            return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Assignment", AssignmentState.WaitingForAcceptance), ErrorCodes.BAD_REQUEST);
+
+        var existingAsset = await assetRepository.GetAssetByIdAsync(request.AssetId);
+        if (existingAsset == null)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+
+        if (existingAsset.State != AssetState.Available)
+            return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Asset", AssetState.Available), ErrorCodes.BAD_REQUEST);
+
+        var existingUser = await userRepository.GetUserByIdAsync(request.AssignedToUserId);
+        if (existingUser == null)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "User"), ErrorCodes.NOT_FOUND);
+
+        var oldAssetId = existingAssignment.AssetId;
+        var oldAsset = await assetRepository.GetAssetByIdAsync(oldAssetId);
+        oldAsset.State = AssetState.Available;
+
+        existingAssignment.AssetId = request.AssetId;
+        existingAssignment.AssignedToUserId = request.AssignedToUserId;
+        existingAssignment.AssignedDate = request.AssignedDate;
+        existingAssignment.AssignedByUserId = currentUserService.UserId.Value;
+        existingAssignment.Note = request.Note;
+
+        existingAsset.State = AssetState.Assigned;
+
+        await assignmentRepository.UpdateAsync(existingAssignment);
+        await assignmentRepository.SaveChangesAsync();
+
+        await assetRepository.UpdateAsync(existingAsset);
+        await assetRepository.UpdateAsync(oldAsset);
+        await assetRepository.SaveChangesAsync();
 
         return TResult.Success();
     }
