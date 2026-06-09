@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
 using RookiePhase2.Contracts.Requests.Assets;
-using RookiePhase2.Domain.Entities;
 using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.API.Controllers;
@@ -10,7 +9,7 @@ namespace RookiePhase2.API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [Authorize(Policy = AppPolicy.AdminOnly)]
-public class AssetsController(IAssetService assetService) : ControllerBase
+public class AssetsController(IAssetService assetService) : BaseController
 {
     [HttpGet]
     public async Task<IActionResult> GetAssets([FromQuery] GetAssetListRequest request)

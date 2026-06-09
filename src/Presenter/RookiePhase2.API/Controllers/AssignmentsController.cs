@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authorization;
+using RookiePhase2.Contracts.Requests.Assignments;
 using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.API.Controllers;
@@ -8,7 +9,14 @@ namespace RookiePhase2.API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/assignments")]
 [Authorize(Policy = AppPolicy.AdminOnly)]
-public class AssignmentsController : ControllerBase
+public class AssignmentsController(IAssignmentService assignmentService) : BaseController
 {
-    
+    [HttpPost(Name = "CreateAssignment")]
+    public async Task<IActionResult> CreateAssignment(
+        [FromBody] CreateAssignmentRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await assignmentService.CreateAssignmentAsync(request);
+        return HandleResult(result);
+    }
 }
