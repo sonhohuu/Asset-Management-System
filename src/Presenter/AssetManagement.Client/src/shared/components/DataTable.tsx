@@ -23,6 +23,7 @@ export type ColumnDefinition<TData> = {
   key: keyof TData | string;
   header: string;
   sortable?: boolean;
+  showHeaderBorder?: boolean;
   width?: string;
   className?: string;
   headerClassName?: string;
@@ -98,14 +99,16 @@ export function DataTable<TData>({
         <TableRow className="border-0 hover:bg-transparent">
           {columns.map((column, index) => {
             const isLastColumn = index === columns.length - 1;
+            const showHeaderBorder = column.showHeaderBorder ?? true;
 
             return (
               <TableHead
                 key={String(column.key)}
                 style={{ width: column.width }}
                 className={cn(
-                  "h-8 border-b-2 border-zinc-600 px-0 pb-1 align-bottom text-sm font-semibold text-foreground",
-                  isLastColumn && "border-b-0",
+                  "h-8 px-0 pb-1 align-bottom text-sm font-semibold text-foreground",
+                  showHeaderBorder && "border-b-2 border-zinc-600",
+                  isLastColumn && showHeaderBorder && "border-b-0",
                   column.sortable && "cursor-pointer select-none",
                   column.headerClassName,
                 )}

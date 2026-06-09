@@ -1,0 +1,52 @@
+import type { UserRow } from "../../users/types/user.types";
+import type { ColumnDefinition } from "@/shared/components/DataTable";
+import { Checkbox } from "@/components/ui/checkbox";
+
+
+type SelectUserTableColumnsArgs = {
+  selectedUserId: string | null;
+  onSelectUser: (user: UserRow | null) => void;
+};
+
+export function selectUserTableColumns({
+  selectedUserId,
+  onSelectUser,
+}: SelectUserTableColumnsArgs): ColumnDefinition<UserRow>[] {
+  return [
+    {
+      key: "select",
+      showHeaderBorder: false,
+      header: "",
+      width: "10px",
+      className: "border-b-0",
+      render: (user) => (
+        <div onClick={(event) => event.stopPropagation()}>
+          <Checkbox
+            checked={selectedUserId === user.id}
+            onCheckedChange={(checked) => {
+              onSelectUser(checked ? user : null);
+            }}
+          />
+        </div>
+      ),
+    },
+    {
+      key: "staffCode",
+      header: "Staff Code",
+      sortable: true,
+    },
+    {
+      key: "fullName",
+      header: "Full Name",
+      sortable: true,
+    },
+    {
+      key: "type",
+      header: "Type",
+      showHeaderBorder: true,
+      headerClassName: "border-b-2 border-zinc-600",
+      className: "border-b border-zinc-300",
+      sortable: true,
+    },
+  ];
+}
