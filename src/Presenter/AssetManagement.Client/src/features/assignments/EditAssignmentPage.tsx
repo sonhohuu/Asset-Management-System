@@ -22,6 +22,7 @@ import { useEditAssignment } from "./hooks/useEditAssignment";
 import { useGetAssignmentWithFullName } from "./hooks/useGetAssignmentWithFullName";
 import { type EditAssignmentFormValues, editAssignmentSchema } from "./schemas/assignment.schema";
 import type { AssignmentQueryState } from "./types/assignment.types";
+import { parseAssignmentUtcDate } from "./utils/assignmentDate";
 
 type EditAssignmentFormErrors = Partial<Record<keyof EditAssignmentFormValues, string>>;
 const USER_MODAL_PAGE_SIZE = 5;
@@ -74,7 +75,7 @@ export function EditAssignmentPage() {
       ...prev,
       userId: assignment.assignedToUserId,
       assetId: assignment.assetId,
-      assignedDate: new Date(assignment.assignedDate),
+      assignedDate: parseAssignmentUtcDate(assignment.assignedDate),
       note: assignment.note ?? "",
     }));
   }, [assignment]);
