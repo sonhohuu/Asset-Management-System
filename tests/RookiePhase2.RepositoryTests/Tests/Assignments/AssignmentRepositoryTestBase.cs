@@ -77,7 +77,7 @@ public abstract class AssignmentRepositoryTestBase : IDisposable
             AssignedByUser = assignedBy,
             AssignedDate = assignedDate ?? new DateTime(2026, 1, 10),
             State = state,
-            Note = note,
+            Note = note!,
             CreatedAtUtc = assignedDate ?? new DateTime(2026, 1, 10),
         };
 
@@ -87,7 +87,7 @@ public abstract class AssignmentRepositoryTestBase : IDisposable
 
         var assets = assignments
             .Select(a => a.Asset)
-            .Where(a => a != null)
+            .OfType<Asset>()
             .Distinct()
             .ToList();
 
@@ -97,12 +97,12 @@ public abstract class AssignmentRepositoryTestBase : IDisposable
                 a.AssignedToUser,
                 a.AssignedByUser
             })
-            .Where(u => u != null)
+            .OfType<User>()
             .Distinct()
             .ToList();
 
-        Db.Users.AddRange(users!);
-        Db.Assets.AddRange(assets!);
+        Db.Users.AddRange(users);
+        Db.Assets.AddRange(assets);
         Db.Assignments.AddRange(assignments);
 
         await Db.SaveChangesAsync();
