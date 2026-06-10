@@ -1,64 +1,70 @@
 import { useEffect, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
-
-import { SelectUserFilters } from "@/features/assignments/components/selectUserFilters";
-import { SelectUserTable } from "./selectUserTable";
+import { useAssets } from "@/features/assets/hooks/useAssets";
+import type {
+  AssetListItem,
+  AssetQueryState,
+  GetAssetListParams,
+} from "@/features/assets/types/asset.types";
 import { AppPagination } from "@/shared/components/AppPagination";
-import { SelectionPopover } from "@/shared/components/SelectionPopover";
-import { useUsers } from "@/features/users/hooks/useUsers";
-
-import type { GetUsersRequest, UserQueryState, UserRow } from "@/features/users/types/user.types";
 import type { SortState } from "@/shared/components/DataTable";
-import { RadioGroup } from "@/components/ui/radio-group";
+import { SelectionPopover } from "@/shared/components/SelectionPopover";
 
-const DEFAULT_QUERY_STATE: UserQueryState = {
+import { selectAssetSelectionTableColumns } from "../constants/assetTableColumns";
+
+import { SelectEntityFilters } from "./SelectEntityFilters";
+import { SelectEntityTable } from "./SelectEntityTable";
+
+const DEFAULT_QUERY_STATE: AssetQueryState = {
   search: "",
-  types: [],
-  sortBy: "joinedDate",
-  sortOrder: "desc",
+  states: [],
+  categories: [],
+  sortBy: "assetName",
+  sortDir: "asc",
   page: 1,
   pageSize: 5,
 };
 
-type SelectUserModalProps = {
-  selectedUser: UserRow | null;
-  onSave: (user: UserRow) => void;
+type SelectAssetModalProps = {
+  selectedAsset: AssetListItem | null;
+  onSave: (asset: AssetListItem) => void;
   onCancel: () => void;
 };
 
-export function SelectUserModal({
-  selectedUser,
+export function SelectAssetModal({
+  selectedAsset,
   onSave,
   onCancel,
-}: Readonly<SelectUserModalProps>) {
+}: Readonly<SelectAssetModalProps>) {
   const [searchInput, setSearchInput] = useState("");
-  const [queryState, setQueryState] = useState<UserQueryState>(DEFAULT_QUERY_STATE);
-  const [draftSelectedUser, setDraftSelectedUser] = useState<UserRow | null>(selectedUser);
+  const [queryState, setQueryState] =
+    useState<AssetQueryState>(DEFAULT_QUERY_STATE);
+  const [draftSelectedAsset, setDraftSelectedAsset] =
+    useState<AssetListItem | null>(selectedAsset);
 
   useEffect(() => {
-    setDraftSelectedUser(selectedUser);
-  }, [selectedUser]);
+    setDraftSelectedAsset(selectedAsset);
+  }, [selectedAsset]);
 
   const {
     data: result,
     isPending,
     isError,
     error,
-  } = useUsers({
+  } = useAssets({
     search: queryState.search || undefined,
-    type: queryState.types.length === 1 ? queryState.types[0] : undefined,
     sortBy: queryState.sortBy,
-    sortDir: queryState.sortOrder,
+    sortDir: queryState.sortDir,
     page: queryState.page,
     pageSize: queryState.pageSize,
   });
 
   const sort: SortState | undefined =
-    queryState.sortBy && queryState.sortOrder
+    queryState.sortBy && queryState.sortDir
       ? {
           column: queryState.sortBy,
-          direction: queryState.sortOrder,
+          direction: queryState.sortDir,
         }
       : undefined;
 
@@ -73,13 +79,13 @@ export function SelectUserModal({
   function handleSortChange(nextSort: SortState | undefined) {
     const resolved = nextSort ?? {
       column: DEFAULT_QUERY_STATE.sortBy!,
-      direction: DEFAULT_QUERY_STATE.sortOrder!,
+      direction: DEFAULT_QUERY_STATE.sortDir!,
     };
 
     setQueryState((current) => ({
       ...current,
-      sortBy: resolved.column as GetUsersRequest["sortBy"],
-      sortOrder: resolved.direction,
+      sortBy: resolved.column as GetAssetListParams["sortBy"],
+      sortDir: resolved.direction,
       page: 1,
     }));
   }
@@ -92,16 +98,15 @@ export function SelectUserModal({
   }
 
   function handleSave() {
-    if (!draftSelectedUser) return;
-    onSave(draftSelectedUser);
+    if (!draftSelectedAsset) return;
+    onSave(draftSelectedAsset);
   }
 
   return (
     <SelectionPopover
-      //title="Select User"
       onSave={handleSave}
       onCancel={onCancel}
-      saveDisabled={isPending || isError || !draftSelectedUser}
+      saveDisabled={isPending || isError || !draftSelectedAsset}
       footerContent={
         !isPending &&
         !isError && (
@@ -120,26 +125,27 @@ export function SelectUserModal({
             }
           />
         )
-      }>
+      }
+    >
       <div className="space-y-4">
-        <SelectUserFilters
-          title="Select User"
+        <SelectEntityFilters
+          title="Select Asset"
           search={searchInput}
           onSearchChange={setSearchInput}
           onSearchSubmit={handleSearchSubmit}
-          className="mb-0"
+          className="mb-2"
         />
 
         {isPending && (
           <div className="flex items-center justify-center py-10">
             <Spinner className="mr-2" />
-            <span>Loading users...</span>
+            <span>Loading assets...</span>
           </div>
         )}
 
         {isError && (
           <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4">
-            <p className="font-medium text-destructive">Failed to load users.</p>
+            <p className="font-medium text-destructive">Failed to load assets.</p>
             <p className="mt-1 text-sm text-muted-foreground">
               {error instanceof Error ? error.message : "Unexpected error occurred."}
             </p>
@@ -147,16 +153,18 @@ export function SelectUserModal({
         )}
 
         {!isPending && !isError && (
-          <RadioGroup value={draftSelectedUser?.id ?? ""} onValueChange={setDraftSelectedUser}>
-            <SelectUserTable
-              users={result?.items ?? []}
-              sort={sort}
-              onSort={handleSortChange}
-              selectedUserId={draftSelectedUser?.id ?? null}
-              onSelectUser={setDraftSelectedUser}
-              className="mb-0"
-            />
-          </RadioGroup>
+          <SelectEntityTable<AssetListItem>
+            data={result?.items ?? []}
+            columns={selectAssetSelectionTableColumns()}
+            rowKey={(asset) => asset.id}
+            sort={sort}
+            onSort={handleSortChange}
+            selectedItemId={draftSelectedAsset?.id ?? null}
+            onSelectItem={setDraftSelectedAsset}
+            containerClassName="max-h-[22rem] overflow-y-auto pr-1"
+            emptyMessage="No assets found."
+            className="mb-0"
+          />
         )}
       </div>
     </SelectionPopover>

@@ -29,17 +29,15 @@ export function SelectionPopover({
       side="bottom"
       sideOffset={8}
       className={cn(
-        "w-[760px] rounded-xl border border-zinc-300 bg-white p-0 shadow-md",
+        "w-[760px] rounded-xl border border-zinc-300 bg-white p-0 shadow-md gap-0",
         className,
       )}>
-      <div className={cn("px-6 py-4", bodyClassName)}>
-        {children}
-      </div>
+      <div className={cn("px-3 py-2", bodyClassName)}>{children}</div>
 
-      <div className="flex items-end justify-between gap-4 px-6">
+      <div className="flex items-end justify-between gap-4 px-6 my-2">
         <div className="min-w-0 flex-1">{footerContent}</div>
       </div>
-      <div className="flex justify-end shrink-0 gap-3 mb-2 px-6">
+      <div className="flex justify-end shrink-0 gap-3 my-4 px-6">
         <Button type="button" onClick={onSave} disabled={saveDisabled}>
           Save
         </Button>
