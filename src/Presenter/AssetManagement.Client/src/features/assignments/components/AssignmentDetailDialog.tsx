@@ -56,7 +56,7 @@ export function AssignmentDetailDialog({
             return (
               <React.Fragment key={field.testId}>
                 <span>{field.label}</span>
-                <span data-testid={field.testId} className="break-all">
+                <span data-testid={field.testId} className="wrap-break-word">
                   {display}
                 </span>
               </React.Fragment>

@@ -157,6 +157,56 @@ public class AssignmentService(IAssetRepository assetRepository,
         return TResult.Success();
     }
 
+    public async Task<IPaginate<MyAssignmentListItemResponse>> GetMyAssignmentsAsync(
+        GetMyAssignmentListRequest request)
+    {
+        var userId = currentUserService.UserId!.Value;
+        var sortDesc = "desc".Equals(request.SortDir, StringComparison.OrdinalIgnoreCase);
+
+        var page = await assignmentRepository.GetMyAssignmentsAsync(
+            userId, request.SortBy, sortDesc, request.Page, request.PageSize);
+
+        return new Paginate<MyAssignmentListItemResponse>
+        {
+            Page = page.Page,
+            Size = page.Size,
+            Total = page.Total,
+            TotalPages = page.TotalPages,
+            Items = page.Items.Select(a => new MyAssignmentListItemResponse
+            {
+                Id = a.Id,
+                AssetCode = a.Asset.AssetCode,
+                AssetName = a.Asset.AssetName,
+                Category = a.Asset.Category.Name,
+                AssignedDate = DateOnly.FromDateTime(a.AssignedDate),
+                State = (int)a.State,
+            }).ToList(),
+        };
+    }
+
+    public async Task<TResult<AssignmentDetailResponse>> GetMyAssignmentByIdAsync(Guid id, Guid userId)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null || assignment.AssignedToUserId != userId)
+            return TResult<AssignmentDetailResponse>.Failure(
+                string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        var response = new AssignmentDetailResponse
+        {
+            Id = assignment.Id,
+            AssetCode = assignment.Asset.AssetCode,
+            AssetName = assignment.Asset.AssetName,
+            Specification = assignment.Asset.Specification,
+            AssignedTo = assignment.AssignedToUser.Username,
+            AssignedBy = assignment.AssignedByUser.Username,
+            AssignedDate = DateOnly.FromDateTime(assignment.AssignedDate),
+            State = (int)assignment.State,
+            Note = assignment.Note,
+        };
+
+        return TResult<AssignmentDetailResponse>.Success(response);
+    }
+
     public async Task<TResult<AssignmentDetailResponse>> GetAssignmentByIdAsync(Guid id)
     {
         var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
