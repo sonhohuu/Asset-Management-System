@@ -53,30 +53,7 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
     }
 
     [Fact]
-    public async Task GetAssignmentsAsync_EmptySearchAndStates_ReturnsAllAssignments()
-    {
-        await SeedAsync(
-            MakeAssignment(
-                MakeAsset("LA000001", "Laptop"),
-                MakeUser("staff1"),
-                MakeUser("admin1", role: Role.Admin),
-                new DateTime(2024, 1, 1),
-                AssignmentState.Accepted),
-            MakeAssignment(
-                MakeAsset("LA000002", "Laptop 2"),
-                MakeUser("staff2"),
-                MakeUser("admin2", role: Role.Admin),
-                new DateTime(2024, 1, 2),
-                AssignmentState.Declined));
-
-        var result = await Sut.GetAssignmentsAsync(
-            Location.HCM, "  ", [], null, "assignedDate", true, 1, 10);
-
-        result.Total.Should().Be(2);
-    }
-
-    [Fact]
-    public async Task GetAssignmentsAsync_MultipleStates_ReturnsAnyMatchingState()
+    public async Task GetAssignmentsAsync_EmptySearchAndStates_ReturnsSupportedAssignments()
     {
         await SeedAsync(
             MakeAssignment(
@@ -96,12 +73,43 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
                 MakeUser("staff3"),
                 MakeUser("admin3", role: Role.Admin),
                 new DateTime(2024, 1, 3),
+                AssignmentState.WaitingForAcceptance));
+
+        var result = await Sut.GetAssignmentsAsync(
+            Location.HCM, "  ", [], null, "assignedDate", true, 1, 10);
+
+        result.Total.Should().Be(2);
+        result.Items.Select(a => a.State).Should().BeEquivalentTo(
+            [AssignmentState.Accepted, AssignmentState.WaitingForAcceptance]);
+    }
+
+    [Fact]
+    public async Task GetAssignmentsAsync_MultipleStates_ReturnsSupportedMatchingStates()
+    {
+        await SeedAsync(
+            MakeAssignment(
+                MakeAsset("LA000001", "Laptop"),
+                MakeUser("staff1"),
+                MakeUser("admin1", role: Role.Admin),
+                new DateTime(2024, 1, 1),
+                AssignmentState.Accepted),
+            MakeAssignment(
+                MakeAsset("LA000002", "Laptop 2"),
+                MakeUser("staff2"),
+                MakeUser("admin2", role: Role.Admin),
+                new DateTime(2024, 1, 2),
+                AssignmentState.WaitingForAcceptance),
+            MakeAssignment(
+                MakeAsset("LA000003", "Laptop 3"),
+                MakeUser("staff3"),
+                MakeUser("admin3", role: Role.Admin),
+                new DateTime(2024, 1, 3),
                 AssignmentState.Returned));
 
         var result = await Sut.GetAssignmentsAsync(
             Location.HCM,
             null,
-            [AssignmentState.Accepted, AssignmentState.Returned],
+            [AssignmentState.Accepted, AssignmentState.WaitingForAcceptance],
             null,
             "assignedDate",
             true,
@@ -109,7 +117,38 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
             10);
 
         result.Items.Select(a => a.State).Should().BeEquivalentTo(
-            [AssignmentState.Accepted, AssignmentState.Returned]);
+            [AssignmentState.Accepted, AssignmentState.WaitingForAcceptance]);
+    }
+
+    [Fact]
+    public async Task GetAssignmentsAsync_UnsupportedStateFilter_ReturnsNoAssignments()
+    {
+        await SeedAsync(
+            MakeAssignment(
+                MakeAsset("LA000001", "Declined Laptop"),
+                MakeUser("staff1"),
+                MakeUser("admin1", role: Role.Admin),
+                new DateTime(2024, 1, 1),
+                AssignmentState.Declined),
+            MakeAssignment(
+                MakeAsset("LA000002", "Returned Laptop"),
+                MakeUser("staff2"),
+                MakeUser("admin2", role: Role.Admin),
+                new DateTime(2024, 1, 2),
+                AssignmentState.Returned));
+
+        var result = await Sut.GetAssignmentsAsync(
+            Location.HCM,
+            null,
+            [AssignmentState.Declined, AssignmentState.Returned],
+            null,
+            "assignedDate",
+            true,
+            1,
+            10);
+
+        result.Total.Should().Be(0);
+        result.Items.Should().BeEmpty();
     }
 
     [Fact]
@@ -235,7 +274,7 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
                 MakeUser("zach"),
                 MakeUser("zachadmin", role: Role.Admin),
                 new DateTime(2024, 1, 3),
-                AssignmentState.Returned));
+                AssignmentState.Accepted));
 
         var result = await Sut.GetAssignmentsAsync(
             Location.HCM, null, null, null, sortBy, sortDesc, 1, 10);

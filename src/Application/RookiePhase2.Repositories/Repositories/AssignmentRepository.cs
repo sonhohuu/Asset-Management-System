@@ -17,7 +17,10 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
             .Include(a => a.Asset)
             .Include(a => a.AssignedToUser)
             .Include(a => a.AssignedByUser)
-            .Where(a => a.Asset.Location == location);
+            .Where(a =>
+                a.Asset.Location == location &&
+                (a.State == AssignmentState.WaitingForAcceptance ||
+                 a.State == AssignmentState.Accepted));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
