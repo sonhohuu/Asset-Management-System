@@ -10,7 +10,7 @@ public class GetAssignmentByIdAsync : AssignmentRepositoryTestBase
         var assignedBy = MakeUser("adminuser");
         var asset = MakeAsset();
         var assignment = MakeAssignment(asset, assignedTo, assignedBy);
-        await SeedAsync(assignedTo, assignedBy, asset, assignment);
+        await SeedAsync(assignment);
 
         // Act
         var result = await Sut.GetAssignmentByIdAsync(assignment.Id);
@@ -28,7 +28,7 @@ public class GetAssignmentByIdAsync : AssignmentRepositoryTestBase
         var assignedBy = MakeUser("adminuser");
         var asset = MakeAsset();
         var assignment = MakeAssignment(asset, assignedTo, assignedBy);
-        await SeedAsync(assignedTo, assignedBy, asset, assignment);
+        await SeedAsync(assignment);
         Db.ChangeTracker.Clear();
 
         // Act
@@ -52,7 +52,7 @@ public class GetAssignmentByIdAsync : AssignmentRepositoryTestBase
         var assignedBy = MakeUser("adminuser");
         var asset = MakeAsset();
         var assignment = MakeAssignment(asset, assignedTo, assignedBy);
-        await SeedAsync(assignedTo, assignedBy, asset, assignment);
+        await SeedAsync(assignment);
 
         // Act
         var result = await Sut.GetAssignmentByIdAsync(Guid.NewGuid());

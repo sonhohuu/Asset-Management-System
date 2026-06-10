@@ -1,6 +1,7 @@
 using RookiePhase2.Contracts.Requests.Assignments;
 using RookiePhase2.Contracts.Responses.Assignments;
 using RookiePhase2.Domain.Enums;
+using RookiePhase2.Services.Common.Exceptions;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.Assignment;
 
@@ -12,6 +13,43 @@ public class AssignmentService(IAssetRepository assetRepository,
                           IValidatorService validatorService,
                           ICurrentUserService currentUserService) : IAssignmentService
 {
+    public async Task<IPaginate<AssignmentListItemResponse>> GetAssignmentsAsync(
+        GetAssignmentListRequest request)
+    {
+        if (!Enum.TryParse<Location>(currentUserService.Location, out var adminLocation))
+        {
+            throw new NotFoundException("Admin location not found.");
+        }
+
+        var sortDesc = request.SortDir.Equals("desc", StringComparison.OrdinalIgnoreCase);
+        var page = await assignmentRepository.GetAssignmentsAsync(
+            adminLocation,
+            request.Search?.Trim(),
+            request.States,
+            request.AssignedDate,
+            request.SortBy,
+            sortDesc,
+            request.Page,
+            request.PageSize);
+
+        return new Paginate<AssignmentListItemResponse>
+        {
+            Page = page.Page,
+            Size = page.Size,
+            Total = page.Total,
+            TotalPages = page.TotalPages,
+            Items = page.Items.Select(a => new AssignmentListItemResponse
+            {
+                Id = a.Id,
+                AssetCode = a.Asset.AssetCode,
+                AssetName = a.Asset.AssetName,
+                AssignedTo = a.AssignedToUser.Username,
+                AssignedBy = a.AssignedByUser.Username,
+                AssignedDate = a.AssignedDate,
+                State = a.State,
+            }).ToList(),
+        };
+    }
 
     public async Task<TResult> CreateAssignmentAsync(CreateAssignmentRequest request)
     {
@@ -34,7 +72,7 @@ public class AssignmentService(IAssetRepository assetRepository,
         if (existingAsset == null)
             return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
 
-        if(existingAsset.State != AssetState.Available)
+        if (existingAsset.State != AssetState.Available)
             return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Asset", AssetState.Available), ErrorCodes.BAD_REQUEST);
 
         var existingUser = await userRepository.GetUserByIdAsync(request.AssignedToUserId);
@@ -83,7 +121,7 @@ public class AssignmentService(IAssetRepository assetRepository,
         if (existingAssignment == null)
             return TResult.Failure(string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
 
-        if(existingAssignment.State != AssignmentState.WaitingForAcceptance)
+        if (existingAssignment.State != AssignmentState.WaitingForAcceptance)
             return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Assignment", AssignmentState.WaitingForAcceptance), ErrorCodes.BAD_REQUEST);
 
         var existingAsset = await assetRepository.GetAssetByIdAsync(request.AssetId);

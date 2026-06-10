@@ -13,6 +13,7 @@ public abstract class AssignmentRepositoryTestBase : IDisposable
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
+
         Db = new AppDbContext(options, NullLogger<AppDbContext>.Instance);
         Sut = new AssignmentRepository(Db);
     }
@@ -27,49 +28,84 @@ public abstract class AssignmentRepositoryTestBase : IDisposable
         Assets = [],
     };
 
-    protected static User MakeUser(string username = "johndoe") => new()
-    {
-        Id = Guid.NewGuid(),
-        StaffCode = $"SD{Guid.NewGuid().ToString("N")[..4].ToUpper()}",
-        FirstName = "John",
-        LastName = "Doe",
-        Username = username,
-        PasswordHashed = "hash",
-        DateOfBirth = new DateTime(1990, 1, 1),
-        JoinedDate = DateTime.UtcNow,
-        Role = Role.Staff,
-        Location = Location.HCM,
-    };
+    protected static User MakeUser(
+        string username = "johndoe",
+        Location location = Location.HCM,
+        Role role = Role.Staff) => new()
+        {
+            Id = Guid.NewGuid(),
+            StaffCode = $"SD{Guid.NewGuid().ToString("N")[..4].ToUpper()}",
+            FirstName = username,
+            LastName = "User",
+            Username = username,
+            PasswordHashed = "hash",
+            DateOfBirth = new DateTime(1990, 1, 1),
+            JoinedDate = new DateTime(2020, 1, 1),
+            Role = role,
+            Location = location,
+        };
 
-    protected Asset MakeAsset(string assetCode = "LA000001") => new()
-    {
-        Id = Guid.NewGuid(),
-        AssetCode = assetCode,
-        AssetName = "Laptop Dell XPS",
-        CategoryId = LaptopCategoryId,
-        Specification = "Core i7, 16GB RAM",
-        InstalledDate = new DateTime(2024, 1, 1),
-        State = AssetState.Assigned,
-        Location = Location.HCM,
-    };
+    protected Asset MakeAsset(
+        string assetCode = "LA000001",
+        string assetName = "Laptop Dell XPS",
+        Location location = Location.HCM) => new()
+        {
+            Id = Guid.NewGuid(),
+            AssetCode = assetCode,
+            AssetName = assetName,
+            CategoryId = LaptopCategoryId,
+            Specification = "Core i7, 16GB RAM",
+            InstalledDate = new DateTime(2024, 1, 1),
+            State = AssetState.Assigned,
+            Location = location,
+        };
 
-    protected Assignment MakeAssignment(Asset asset, User assignedTo, User assignedBy, string? note = "Handle with care") => new()
-    {
-        Id = Guid.NewGuid(),
-        AssetId = asset.Id,
-        AssignedToUserId = assignedTo.Id,
-        AssignedByUserId = assignedBy.Id,
-        AssignedDate = new DateTime(2026, 1, 10),
-        State = AssignmentState.WaitingForAcceptance,
-        Note = note,
-    };
+    protected static Assignment MakeAssignment(
+        Asset asset,
+        User assignedTo,
+        User assignedBy,
+        DateTime? assignedDate = null,
+        AssignmentState state = AssignmentState.WaitingForAcceptance,
+        string? note = "Handle with care") => new()
+        {
+            Id = Guid.NewGuid(),
+            AssetId = asset.Id,
+            Asset = asset,
+            AssignedToUserId = assignedTo.Id,
+            AssignedToUser = assignedTo,
+            AssignedByUserId = assignedBy.Id,
+            AssignedByUser = assignedBy,
+            AssignedDate = assignedDate ?? new DateTime(2026, 1, 10),
+            State = state,
+            Note = note!,
+            CreatedAtUtc = assignedDate ?? new DateTime(2026, 1, 10),
+        };
 
-    protected async Task SeedAsync(User assignedTo, User assignedBy, Asset asset, Assignment assignment)
+    protected async Task SeedAsync(params Assignment[] assignments)
     {
         Db.Categories.Add(LaptopCategory());
-        Db.Users.AddRange(assignedTo, assignedBy);
-        Db.Assets.Add(asset);
-        Db.Assignments.Add(assignment);
+
+        var assets = assignments
+            .Select(a => a.Asset)
+            .OfType<Asset>()
+            .Distinct()
+            .ToList();
+
+        var users = assignments
+            .SelectMany(a => new[]
+            {
+                a.AssignedToUser,
+                a.AssignedByUser
+            })
+            .OfType<User>()
+            .Distinct()
+            .ToList();
+
+        Db.Users.AddRange(users);
+        Db.Assets.AddRange(assets);
+        Db.Assignments.AddRange(assignments);
+
         await Db.SaveChangesAsync();
+        Db.ChangeTracker.Clear();
     }
 }
