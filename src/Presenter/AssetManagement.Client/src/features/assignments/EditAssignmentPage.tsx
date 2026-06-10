@@ -54,6 +54,17 @@ export function EditAssignmentPage() {
   useEffect(() => {
     if (!assignment) return;
 
+    setSelectedUser({
+      id: assignment.assignedToUserId,
+      staffCode: assignment.assignedToStaffCode,
+      fullName: assignment.assignedToFullName,
+      username: assignment.assignedToUsername,
+      joinedDate: "",
+      type: "Staff",
+      isDisabled: false,
+      hasValidAssignments: false,
+    });
+
     setForm((prev) => ({
       ...prev,
       userId: assignment.assignedToUserId,
