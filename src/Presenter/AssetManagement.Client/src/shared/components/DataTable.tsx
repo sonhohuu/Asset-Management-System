@@ -27,7 +27,8 @@ export type ColumnDefinition<TData> = {
   width?: string;
   className?: string;
   headerClassName?: string;
-  render?: (row: TData) => ReactNode;
+  testId?: string;
+  render?: (row: TData, rowIndex: number) => ReactNode;
 };
 
 type DataTableProps<TData> = {
@@ -60,20 +61,12 @@ export function DataTable<TData>({
 }: Readonly<DataTableProps<TData>>) {
   function getNextSort(column: string): SortState | undefined {
     if (sort?.column !== column) {
-      return {
-        column,
-        direction: "asc",
-      };
+      return { column, direction: "asc" };
     }
-
-    if (sort.direction === "asc") {
-      return {
-        column,
-        direction: "desc",
-      };
-    }
-
-    return undefined;
+    return {
+      column,
+      direction: sort.direction === "asc" ? "desc" : "asc",
+    };
   }
 
   function renderSortIcon(column: ColumnDefinition<TData>) {
@@ -109,6 +102,7 @@ export function DataTable<TData>({
             return (
               <TableHead
                 key={String(column.key)}
+                data-testid={column.testId}
                 style={{ width: column.width }}
                 className={cn(
                   "h-8 px-0 pb-1 align-bottom text-sm font-semibold text-foreground",
@@ -147,7 +141,7 @@ export function DataTable<TData>({
             </TableCell>
           </TableRow>
         ) : (
-          data.map((row) => (
+          data.map((row, rowIndex) => (
             <TableRow
               key={rowKey(row)}
               onClick={() => onRowClick?.(row)}
@@ -169,7 +163,7 @@ export function DataTable<TData>({
                     )}
                   >
                     {column.render
-                      ? column.render(row)
+                      ? column.render(row, rowIndex)
                       : String(row[column.key as keyof TData] ?? "")}
                   </TableCell>
                 );

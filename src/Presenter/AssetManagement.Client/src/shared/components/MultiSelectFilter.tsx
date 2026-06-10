@@ -16,6 +16,7 @@ type MultiSelectFilterProps = {
   onChange: (values: string[]) => void;
   width?: number | string;
   className?: string;
+  testId?: string;
 };
 
 export function MultiSelectFilter({
@@ -25,6 +26,7 @@ export function MultiSelectFilter({
   onChange,
   width,
   className,
+  testId,
 }: Readonly<MultiSelectFilterProps>) {
   const isAllSelected = selectedValues.length === options.length;
 
@@ -56,6 +58,7 @@ export function MultiSelectFilter({
         render={
           <Button
             variant="outline"
+            data-testid={testId}
             className={cn(
               "h-9 w-48 justify-between border-border bg-background p-0 font-normal shadow-none",
               className,
