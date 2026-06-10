@@ -51,8 +51,6 @@ public class AssetService(IAssetRepository assetRepository,
                 string.Format(MessageKey.NotFound, "Asset"),
                 ErrorCodes.NOT_FOUND);
 
-        Console.WriteLine($"{asset.HistoricalAssignments}");
-
         var response = new AssetDetailResponse
         {
             Id = asset.Id,
@@ -180,6 +178,11 @@ public class AssetService(IAssetRepository assetRepository,
             {
                 return TResult.Failure("Cannot delete an assigned asset.", ErrorCodes.BAD_REQUEST);
             }
+            if (asset.HistoricalAssignments != null && asset.HistoricalAssignments.Any())
+            {
+                return TResult.Failure("Cannot delete an asset with historical assignments.", ErrorCodes.BAD_REQUEST);
+            }
+        
             await assetRepository.DeleteAsync(asset);
             await assetRepository.SaveChangesAsync();
             return TResult.Success();

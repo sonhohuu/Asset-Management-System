@@ -65,6 +65,7 @@ export function AssetActionCell({ asset, returnState }: AssetActionCellProps) {
         onSuccess={() => {
           setDeleteDialogOpen(false);
         }}
+        returnState={returnState}
       />
     </>
   );
