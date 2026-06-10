@@ -179,4 +179,26 @@ public class AssignmentService(IAssetRepository assetRepository,
 
         return TResult<AssignmentDetailResponse>.Success(response);
     }
+
+    public async Task<TResult<AssignmentDetailWithUserFullNameResponse>> GetAssignmentByIdWithFullNameAsync(Guid id)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null)
+            return TResult<AssignmentDetailWithUserFullNameResponse>.Failure(
+                string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        var response = new AssignmentDetailWithUserFullNameResponse
+        {
+            Id = assignment.Id,
+            AssetCode = assignment.Asset.AssetCode,
+            AssetName = assignment.Asset.AssetName,
+            Specification = assignment.Asset.Specification,
+            AssignedToUsername = assignment.AssignedToUser.Username,
+            AssignedToFullName = assignment.AssignedToUser.FirstName + " " + assignment.AssignedToUser.LastName,
+            AssignedDate = DateOnly.FromDateTime(assignment.AssignedDate),
+            Note = assignment.Note,
+        };
+
+        return TResult<AssignmentDetailWithUserFullNameResponse>.Success(response);
+    }
 }

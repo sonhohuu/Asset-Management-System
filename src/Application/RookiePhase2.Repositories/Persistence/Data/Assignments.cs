@@ -24,8 +24,8 @@ public static class AssignmentsData
             var asset = assets[assetIndex];
 
             for (var historyIndex = 0;
-                 historyIndex < HistoricalAssignmentsPerAsset;
-                 historyIndex++)
+                historyIndex < HistoricalAssignmentsPerAsset;
+                historyIndex++)
             {
                 var userIndex =
                     (assetIndex * HistoricalAssignmentsPerAsset + historyIndex) %

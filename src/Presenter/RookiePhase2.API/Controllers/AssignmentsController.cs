@@ -35,6 +35,13 @@ public class AssignmentsController(IAssignmentService assignmentService) : BaseC
         return HandleResult(result);
     }
 
+    [HttpGet("with-fullname/{id}", Name = "GetAssignmentByIdWithFullName")]
+    public async Task<IActionResult> GetAssignmentByIdWithFullNameAsync([FromRoute] Guid id)
+    {
+        var result = await assignmentService.GetAssignmentByIdWithFullNameAsync(id);
+        return HandleResult(result);
+    }
+
     [HttpPut("{id}", Name = "UpdateAssignment")]
     public async Task<IActionResult> UpdateAssignment(
     [FromRoute] Guid id,
