@@ -10,6 +10,27 @@ export type AssignmentDetail = {
   note: string | null;
 };
 
+export type AssignmentDetailWithUserFullName = {
+  id: string;
+  assetId: string;
+  assignedToUserId: string;
+  assetCode: string;
+  assetName: string;
+  specification: string;
+  assignedToUsername: string;
+  assignedToStaffCode: string;
+  assignedToFullName: string;
+  assignedDate: string;
+  note: string | null;
+};
+
+export type UpdateAssignmentRequest = {
+  assetId: string;
+  assignedToUserId: string;
+  assignedDate: string;
+  note: string;
+};
+
 export type AssignmentState =
   | "WaitingForAcceptance"
   | "Accepted"
@@ -48,8 +69,8 @@ export interface GetAssignmentListParams {
 }
 
 export interface CreateAssignmentRequest {
-  assetId: string,
-  assignedToUserId: string,
-  assignedDate: Date,
-  note: string
+  assetId: string;
+  assignedToUserId: string;
+  assignedDate: Date;
+  note: string;
 }

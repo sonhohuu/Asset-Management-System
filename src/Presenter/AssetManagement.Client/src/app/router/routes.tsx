@@ -15,6 +15,7 @@ import { EditUserPage } from "@/features/users/EditUserPage";
 import { EditAssetPage } from "@/features/assets/EditAssetPage";
 import { CreateAssetPage } from "@/features/assets/CreateAssetPage";
 import { CreateAssignmentPage } from "@/features/assignments/CreateAssignmentPage";
+import { EditAssignmentPage } from "@/features/assignments/EditAssignmentPage";
 
 export type UserRole = "Admin" | "Staff";
 
@@ -135,6 +136,14 @@ export const appRoutes: AppRoute[] = [
     label: "Create New Assignment",
     title: "Create Assignment",
     element: <CreateAssignmentPage />,
+    allowedRoles: ["Admin"],
+  },
+
+  {
+    path: "/assignments/:id/edit",
+    label: "Edit Assignment",
+    title: "Edit Assignment",
+    element: <EditAssignmentPage />,
     allowedRoles: ["Admin"],
   },
 
