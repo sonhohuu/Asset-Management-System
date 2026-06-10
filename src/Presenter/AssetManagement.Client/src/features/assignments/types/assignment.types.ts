@@ -10,6 +10,13 @@ export type AssignmentDetail = {
   note: string | null;
 };
 
+export type AssignmentState =
+  | "WaitingForAcceptance"
+  | "Accepted"
+  | "Declined"
+  | "WaitingForReturning"
+  | "Returned";
+
 export interface AssignmentListItem {
   id: string;
   assetCode: string;
@@ -17,7 +24,7 @@ export interface AssignmentListItem {
   assignedTo: string;
   assignedBy: string;
   assignedDate: string;
-  state: string;
+  state: AssignmentState;
 }
 
 export interface AssignmentQueryState {
@@ -34,7 +41,7 @@ export interface GetAssignmentListParams {
   page?: number;
   pageSize?: number;
   search?: string;
-  states?: string[];
+  states?: AssignmentState[];
   assignedDate?: string;
   sortBy?: string;
   sortDir?: "asc" | "desc";
