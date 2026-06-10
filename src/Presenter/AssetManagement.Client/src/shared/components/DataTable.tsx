@@ -144,6 +144,7 @@ export function DataTable<TData>({
           data.map((row, rowIndex) => (
             <TableRow
               key={rowKey(row)}
+              id={rowKey(row)}
               onClick={() => onRowClick?.(row)}
               className={cn(
                 "border-0 hover:bg-transparent",

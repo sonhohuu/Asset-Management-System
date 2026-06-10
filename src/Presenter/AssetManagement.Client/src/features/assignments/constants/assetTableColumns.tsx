@@ -11,7 +11,7 @@ export function selectAssetSelectionTableColumns(): ColumnDefinition<AssetListIt
       width: "0px",
       className: "border-b-0",
       render: (asset: AssetListItem) => (
-        <RadioGroupItem value={asset.id} className="h-4 w-4 rounded-full" />
+        <RadioGroupItem id="test-{}" value={asset.id} className="h-4 w-4 rounded-full" />
       ),
     },
     {

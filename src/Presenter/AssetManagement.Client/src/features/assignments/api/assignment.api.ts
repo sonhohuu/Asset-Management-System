@@ -1,6 +1,11 @@
 import type { PagedResult } from "@/shared/types/paged.types";
 
 import type { AssignmentListItem, GetAssignmentListParams } from "../types/assignment.types";
+import type { CreateAssignmentFormValues } from "../schemas/assignment.schema";
+import type { ApiResponse } from "@/shared/types/api.types";
+import apiClient from "@/api/client";
+import { date } from "zod";
+import { toUtcDate } from "@/lib/utils";
 
 // TODO: replace with real API call when GET /api/v1/assignments is implemented
 const MOCK_ASSIGNMENTS: AssignmentListItem[] = [
@@ -144,4 +149,16 @@ export const assignmentApi = {
 
     return { items: paged, page, pageSize, totalCount: total, totalPages };
   },
+
+  async createAssignment(values: CreateAssignmentFormValues): Promise<object> {
+    const { data: apiResponse } = await apiClient.post<ApiResponse<object>>("/assignments", {
+      assetId: values.assetId.trim(),
+      assignedToUserId: values.userId.trim(),
+      assignedDate: toUtcDate(values.assignedDate),
+      note: values.note.trim()
+    });
+    const result = apiResponse.data;
+    console.log(apiResponse);
+    return result;
+  }
 };

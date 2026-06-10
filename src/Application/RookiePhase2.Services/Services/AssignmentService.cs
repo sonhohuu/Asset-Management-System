@@ -6,10 +6,10 @@ using RookiePhase2.Services.Validators.Assignment;
 namespace RookiePhase2.Services.Services;
 
 public class AssignmentService(IAssetRepository assetRepository,
-                          IUserRepository userRepository,
-                          IAssignmentRepository assignmentRepository,
-                          IValidatorService validatorService,
-                          ICurrentUserService currentUserService) : IAssignmentService
+    IUserRepository userRepository,
+    IAssignmentRepository assignmentRepository,
+    IValidatorService validatorService,
+    ICurrentUserService currentUserService) : IAssignmentService
 {
 
     public async Task<TResult> CreateAssignmentAsync(CreateAssignmentRequest request)

@@ -56,6 +56,7 @@ export function SelectAssetModal({
     search: queryState.search || undefined,
     sortBy: queryState.sortBy,
     sortDir: queryState.sortDir,
+    states: ["Available"],
     page: queryState.page,
     pageSize: queryState.pageSize,
   });

@@ -27,3 +27,10 @@ export interface GetAssignmentListParams {
   sortBy?: string;
   sortDir?: "asc" | "desc";
 }
+
+export interface CreateAssignmentRequest {
+  assetId: string,
+  assignedToUserId: string,
+  assignedDate: Date,
+  note: string
+}
