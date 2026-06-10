@@ -6,7 +6,8 @@ public class DataSeeding(
     IUserRepository userRepository,
     IPasswordHasher passwordHasher,
     ICategoryRepository categoryRepository,
-    IAssetRepository assetRepository
+    IAssetRepository assetRepository,
+    IAssignmentRepository assignmentRepository
 )
 {
     public async Task UserSeeding()
@@ -41,6 +42,17 @@ public class DataSeeding(
         foreach (var item in assets)
         {
             await assetRepository.InsertAsync(item);
+        }
+    }
+
+    public async Task AssignmentSeeding()
+    {
+        List<Assignment> assignments = AssignmentsData.Assignments;
+        bool hasData = await assignmentRepository.AnyAsync();
+        if (hasData) return;
+        foreach (var item in assignments)
+        {
+            await assignmentRepository.InsertAsync(item);
         }
     }
 
