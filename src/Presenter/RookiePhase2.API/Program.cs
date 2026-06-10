@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using RookiePhase2.API;
 using RookiePhase2.API.Extensions;
 using RookiePhase2.Repositories;
@@ -13,7 +14,8 @@ builder.Services
     .AddRepositoriesLayer(builder.Configuration)
     .AddServicesLayer(builder.Configuration)
     .AddPresenter(builder.Configuration);
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddCorsPolicy(builder.Configuration);
 
 var app = builder.Build();

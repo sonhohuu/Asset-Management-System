@@ -251,4 +251,31 @@ public class AssignmentService(IAssetRepository assetRepository,
 
         return TResult<AssignmentDetailWithUserFullNameResponse>.Success(response);
     }
+
+    public async Task<TResult> RespondAssignmentAsync(Guid id, Guid userId, RespondAssignmentRequest request)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null || assignment.AssignedToUserId != userId)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        if (assignment.State != AssignmentState.WaitingForAcceptance)
+            return TResult.Failure(
+                "Only 'Waiting for Acceptance' assignments can be responded to.",
+                ErrorCodes.BAD_REQUEST);
+
+        if (request.Action == AssignmentResponseAction.Accept)
+        {
+            assignment.State = AssignmentState.Accepted;
+        }
+        else
+        {
+            assignment.State = AssignmentState.Declined;
+            assignment.Asset.State = AssetState.Available;
+            await assetRepository.UpdateAsync(assignment.Asset);
+        }
+
+        await assignmentRepository.UpdateAsync(assignment);
+        await assignmentRepository.SaveChangesAsync();
+        return TResult.Success();
+    }
 }
