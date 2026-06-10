@@ -4,6 +4,10 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
 {
     public async Task<Assignment?> GetAssignmentByIdAsync(Guid id)
     {
-        return await context.Assignments.FirstOrDefaultAsync(a => a.Id == id);
+        return await context.Assignments
+            .Include(a => a.Asset)
+            .Include(a => a.AssignedToUser)
+            .Include(a => a.AssignedByUser)
+            .FirstOrDefaultAsync(a => a.Id == id);
     }
 }

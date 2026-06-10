@@ -54,14 +54,17 @@ export function DetailDialog<T>({
       )}
 
       {!isLoading && !error && data && (
-        <div className="grid grid-cols-[140px_1fr] gap-y-4 text-zinc-500 w-4/5">
+        <div className="grid grid-cols-[140px_1fr] gap-y-4 text-zinc-500">
           {fields.map((field) => (
             <React.Fragment key={String(field.key)}>
               <span data-testid={`detail-label-${String(field.key)}`}>
                 {field.label}
               </span>
 
-              <span data-testid={`detail-value-${String(field.key)}`}>
+              <span
+                data-testid={`detail-value-${String(field.key)}`}
+                className="break-all"
+              >
                 {field.render
                   ? field.render(data[field.key], data)
                   : String(data[field.key] ?? "")}

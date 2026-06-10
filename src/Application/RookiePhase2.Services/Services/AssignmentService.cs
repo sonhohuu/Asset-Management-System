@@ -1,4 +1,5 @@
 using RookiePhase2.Contracts.Requests.Assignments;
+using RookiePhase2.Contracts.Responses.Assignments;
 using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.Assignment;
@@ -116,5 +117,28 @@ public class AssignmentService(IAssetRepository assetRepository,
         await assetRepository.SaveChangesAsync();
 
         return TResult.Success();
+    }
+
+    public async Task<TResult<AssignmentDetailResponse>> GetAssignmentByIdAsync(Guid id)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null)
+            return TResult<AssignmentDetailResponse>.Failure(
+                string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        var response = new AssignmentDetailResponse
+        {
+            Id = assignment.Id,
+            AssetCode = assignment.Asset.AssetCode,
+            AssetName = assignment.Asset.AssetName,
+            Specification = assignment.Asset.Specification,
+            AssignedTo = assignment.AssignedToUser.Username,
+            AssignedBy = assignment.AssignedByUser.Username,
+            AssignedDate = DateOnly.FromDateTime(assignment.AssignedDate),
+            State = (int)assignment.State,
+            Note = assignment.Note,
+        };
+
+        return TResult<AssignmentDetailResponse>.Success(response);
     }
 }
