@@ -21,6 +21,7 @@ import {
   type EditAssetFormValues,
 } from "./schemas/asset.schema";
 import type { AssetQueryState, AssetState } from "./types/asset.types";
+// import { DEFAULT_QUERY_STATE } from "./ManageAssetPage";
 
 const STATES: { value: AssetState; label: string }[] = [
   { value: "Available", label: "Available" },

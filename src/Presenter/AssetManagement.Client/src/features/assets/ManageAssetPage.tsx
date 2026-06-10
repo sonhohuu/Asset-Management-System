@@ -22,7 +22,7 @@ import type {
   GetAssetListParams,
 } from "./types/asset.types";
 
-const DEFAULT_QUERY_STATE: AssetQueryState = {
+export const DEFAULT_QUERY_STATE: AssetQueryState = {
   search: "",
   states: DEFAULT_STATES,
   categories: [],
