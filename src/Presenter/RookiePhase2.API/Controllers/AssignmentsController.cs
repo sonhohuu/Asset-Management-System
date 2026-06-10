@@ -11,6 +11,14 @@ namespace RookiePhase2.API.Controllers;
 [Authorize(Policy = AppPolicy.AdminOnly)]
 public class AssignmentsController(IAssignmentService assignmentService) : BaseController
 {
+    [HttpGet]
+    public async Task<IActionResult> GetAssignments(
+        [FromQuery] GetAssignmentListRequest request)
+    {
+        var result = await assignmentService.GetAssignmentsAsync(request);
+        return Ok(ApiResponse<object>.Ok(result));
+    }
+
     [HttpPost(Name = "CreateAssignment")]
     public async Task<IActionResult> CreateAssignment(
         [FromBody] CreateAssignmentRequest request,
