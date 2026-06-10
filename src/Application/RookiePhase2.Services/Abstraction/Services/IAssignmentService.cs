@@ -12,4 +12,5 @@ public interface IAssignmentService
     Task<TResult> CreateAssignmentAsync(CreateAssignmentRequest request);
     Task<TResult> UpdateAssignmentAsync(UpdateAssignmentRequest request);
     Task<TResult<AssignmentDetailResponse>> GetAssignmentByIdAsync(Guid id);
+    Task<TResult<AssignmentDetailWithUserFullNameResponse>> GetAssignmentByIdWithFullNameAsync(Guid id); 
 }

@@ -8,7 +8,7 @@ export function cn(...inputs: ClassValue[]) {
 export function toUtcDate(date: Date) {
   const currentDate = new Date();
   return new Date(date.getFullYear(),
-                  date.getMonth() + 1,
+                  date.getMonth(),
                   date.getDate(),
                   currentDate.getHours(),
                   currentDate.getMinutes(),

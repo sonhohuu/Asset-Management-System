@@ -98,6 +98,15 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
+    public async Task<Assignment?> GetAssginmentByIdWithUserFullNameAsync(Guid id)
+    {
+        return await context.Assignments
+            .Include(item => item.Asset)
+            .Include(item => item.AssignedToUser)
+            .Include(item => item.AssignedByUser)
+            .FirstOrDefaultAsync(item => item.Id == id);
+    }
+
     public async Task<bool> AnyAsync()
     {
         return await context.Assignments.AnyAsync();
