@@ -11,6 +11,8 @@ import {
   ASSIGNMENT_STATE_LABEL_TO_API,
 } from "./constants/assignmentStateLabels";
 import { useAssignments } from "./hooks/useAssignments";
+import { useGetAssignment } from "./hooks/useGetAssignment";
+import { AssignmentDetailDialog } from "./components/AssignmentDetailDialog";
 import { AssignmentFilters } from "./components/AssignmentFilters";
 import { AssignmentTable } from "./components/AssignmentTable";
 import type { AssignmentQueryState } from "./types/assignment.types";
@@ -29,6 +31,15 @@ export function ManageAssignmentPage() {
   const [searchInput, setSearchInput] = useState("");
   const [queryState, setQueryState] =
     useState<AssignmentQueryState>(DEFAULT_QUERY_STATE);
+
+  const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
+
+  const {
+    data: selectedAssignment,
+    isPending: isDetailLoading,
+    error: detailError,
+  } = useGetAssignment(selectedAssignmentId ?? "");
 
   const apiStates = queryState.states
     .map((label) => ASSIGNMENT_STATE_LABEL_TO_API[label])
@@ -123,6 +134,10 @@ export function ManageAssignmentPage() {
             pageSize={result.pageSize}
             sort={sort}
             onSort={handleSortChange}
+            onRowClick={(assignment) => {
+              setSelectedAssignmentId(assignment.id);
+              setIsDetailOpen(true);
+            }}
             className="mb-8"
           />
           <AppPagination
@@ -136,6 +151,14 @@ export function ManageAssignmentPage() {
           />
         </>
       )}
+      <AssignmentDetailDialog
+        open={isDetailOpen}
+        assignment={selectedAssignment ?? null}
+        onClose={() => setIsDetailOpen(false)}
+        onCloseComplete={() => setSelectedAssignmentId(null)}
+        isLoading={isDetailLoading}
+        error={detailError instanceof Error ? detailError : null}
+      />
     </AppPage>
   );
 }

@@ -1,21 +1,20 @@
+import { apiClient } from "@/api/client";
+import type { ApiResponse } from "@/shared/types/api.types";
 import type { PagedResult } from "@/shared/types/paged.types";
 
-import type { AssignmentListItem, GetAssignmentListParams } from "../types/assignment.types";
 import type { CreateAssignmentFormValues } from "../schemas/assignment.schema";
-import type { ApiResponse } from "@/shared/types/api.types";
-import apiClient from "@/api/client";
-import { date } from "zod";
 import { toUtcDate } from "@/lib/utils";
+import type { AssignmentDetail, AssignmentListItem, GetAssignmentListParams } from "../types/assignment.types";
 
 // TODO: replace with real API call when GET /api/v1/assignments is implemented
 const MOCK_ASSIGNMENTS: AssignmentListItem[] = [
   {
-    id: "00000000-0000-0000-0000-000000000001",
-    assetCode: "LA100003",
-    assetName: "Laptop HP ProBook 440 G1",
-    assignedTo: "hungtv1",
-    assignedBy: "binhnv",
-    assignedDate: "2018-10-12T00:00:00",
+    id: "49ccebe1-eab8-4e0e-e8d1-08dec6a86759",
+    assetCode: "LA000001",
+    assetName: "Laptop Dell XPS 15",
+    assignedTo: "annv",
+    assignedBy: "annv",
+    assignedDate: "2026-06-10",
     state: "WaitingForAcceptance",
   },
   {
@@ -148,6 +147,15 @@ export const assignmentApi = {
     const paged = items.slice((page - 1) * pageSize, page * pageSize);
 
     return { items: paged, page, pageSize, totalCount: total, totalPages };
+  },
+
+  async getAssignmentById(id: string): Promise<AssignmentDetail> {
+    const response = await apiClient.get<ApiResponse<AssignmentDetail>>(`/assignments/${id}`);
+    const data = response?.data?.data;
+    if (!data) {
+      throw new Error(response?.data?.message ?? "Cannot load assignment detail.");
+    }
+    return data;
   },
 
   async createAssignment(values: CreateAssignmentFormValues): Promise<object> {

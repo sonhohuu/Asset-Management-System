@@ -9,6 +9,7 @@ type AssignmentTableProps = {
   pageSize: number;
   sort?: SortState;
   onSort: (sort: SortState | undefined) => void;
+  onRowClick?: (assignment: AssignmentListItem) => void;
   className?: string;
 };
 
@@ -18,6 +19,7 @@ export function AssignmentTable({
   pageSize,
   sort,
   onSort,
+  onRowClick,
   className,
 }: Readonly<AssignmentTableProps>) {
   return (
@@ -27,6 +29,7 @@ export function AssignmentTable({
       rowKey={(row) => row.id}
       sort={sort}
       onSort={onSort}
+      onRowClick={onRowClick}
       emptyMessage="No assignments found."
       className={className}
     />
