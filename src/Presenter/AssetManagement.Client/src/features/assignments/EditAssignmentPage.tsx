@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
@@ -14,6 +14,7 @@ import { AppLabel } from "@/shared/components/AppLabel";
 import { AppPage } from "@/shared/components/AppPage";
 import { DateFilter } from "@/shared/components/DateFilter";
 
+import { userApi } from "../users/api/user.api";
 import type { UserRow } from "../users/types/user.types";
 import { SelectAssetModal } from "./components/SelectAssetModal";
 import { SelectUserModal } from "./components/SelectUserModal";
@@ -23,6 +24,7 @@ import { type EditAssignmentFormValues, editAssignmentSchema } from "./schemas/a
 import type { AssignmentQueryState } from "./types/assignment.types";
 
 type EditAssignmentFormErrors = Partial<Record<keyof EditAssignmentFormValues, string>>;
+const USER_MODAL_PAGE_SIZE = 5;
 
 export function EditAssignmentPage() {
   const { id } = useParams<{ id: string }>();
@@ -50,6 +52,9 @@ export function EditAssignmentPage() {
     note: "",
   });
   const [errors, setErrors] = useState<EditAssignmentFormErrors>({});
+  const [currentUserModalPage, setCurrentUserModalPage] = useState(1);
+  const [isResolvingUserModalPage, setIsResolvingUserModalPage] = useState(false);
+  const userModalRequestIdRef = useRef(0);
 
   useEffect(() => {
     if (!assignment) return;
@@ -73,6 +78,47 @@ export function EditAssignmentPage() {
       note: assignment.note ?? "",
     }));
   }, [assignment]);
+
+  async function handleUserModalOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      userModalRequestIdRef.current += 1;
+      setIsResolvingUserModalPage(false);
+      setIsSelectUserOpen(false);
+      return;
+    }
+
+    const requestId = userModalRequestIdRef.current + 1;
+    userModalRequestIdRef.current = requestId;
+
+    if (!selectedUser) {
+      setCurrentUserModalPage(1);
+      setIsSelectUserOpen(true);
+      return;
+    }
+
+    setIsResolvingUserModalPage(true);
+
+    try {
+      const pageLookup = await userApi.getUserPage(selectedUser.id, {
+        sortBy: "staffCode",
+        sortDir: "desc",
+        pageSize: USER_MODAL_PAGE_SIZE,
+      });
+
+      if (userModalRequestIdRef.current === requestId) {
+        setCurrentUserModalPage(pageLookup.page);
+      }
+    } catch {
+      if (userModalRequestIdRef.current === requestId) {
+        setCurrentUserModalPage(1);
+      }
+    } finally {
+      if (userModalRequestIdRef.current === requestId) {
+        setIsResolvingUserModalPage(false);
+        setIsSelectUserOpen(true);
+      }
+    }
+  }
 
   const isFormComplete =
     form.userId !== "" &&
@@ -160,7 +206,7 @@ export function EditAssignmentPage() {
       <h2 className="mb-6 text-xl font-semibold text-primary">Edit Assignment</h2>
 
       <div className="grid gap-5">
-        <Popover open={isSelectUserOpen} onOpenChange={setIsSelectUserOpen}>
+        <Popover open={isSelectUserOpen} onOpenChange={handleUserModalOpenChange}>
           <div className="grid grid-cols-1 items-start gap-1 sm:grid-cols-[160px_1fr] sm:gap-4">
             <AppLabel htmlFor="user" className="sm:pt-2" isRequired>
               User
@@ -181,8 +227,12 @@ export function EditAssignmentPage() {
                         readOnly
                         className="h-9 w-full border-border bg-background px-3 shadow-none focus-visible:ring-0 sm:w-auto"
                       />
-                      <Button type="button" variant="outline" aria-label="Search">
-                        <Search />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        aria-label="Search"
+                        disabled={isResolvingUserModalPage}>
+                        {isResolvingUserModalPage ? <Spinner /> : <Search />}
                       </Button>
                     </ButtonGroup>
                   }
@@ -193,6 +243,8 @@ export function EditAssignmentPage() {
           </div>
 
           <SelectUserModal
+            open={isSelectUserOpen}
+            initialPage={currentUserModalPage}
             selectedUser={selectedUser}
             onSave={(user) => {
               setSelectedUser(user);
