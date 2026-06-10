@@ -75,7 +75,15 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
 
     public async Task<Asset?> GetAssetByIdAsync(Guid id)
     {
-        return await context.Assets.Include(x => x.Category).FirstOrDefaultAsync(u => u.Id == id);
+        return await context.Assets
+            .Include(x => x.Category)
+            .Include(x => x.HistoricalAssignments
+                .Where(h => h.State == AssignmentState.Returned))
+                .ThenInclude(h => h.AssignedToUser)
+            .Include(x => x.HistoricalAssignments
+                .Where(h => h.State == AssignmentState.Returned))
+                .ThenInclude(h => h.AssignedByUser)
+            .FirstOrDefaultAsync(x => x.Id == id);
     }
 
     public async Task<bool> AnyAsync()

@@ -51,6 +51,8 @@ public class AssetService(IAssetRepository assetRepository,
                 string.Format(MessageKey.NotFound, "Asset"),
                 ErrorCodes.NOT_FOUND);
 
+        Console.WriteLine($"{asset.HistoricalAssignments}");
+
         var response = new AssetDetailResponse
         {
             Id = asset.Id,
@@ -62,6 +64,14 @@ public class AssetService(IAssetRepository assetRepository,
             InstalledDate = DateTime.SpecifyKind(asset.InstalledDate, DateTimeKind.Utc),
             State = asset.State,
             Location = asset.Location.ToString(),
+            HistoricalAssignments = asset.HistoricalAssignments.Select(a => new AssetHistoryAssignmentResponse
+            {
+                Id = a.Id,
+                AssignedTo = a.AssignedToUser.Username,
+                AssignedBy = a.AssignedByUser.Username,
+                AssignedDate = DateTime.SpecifyKind(a.AssignedDate, DateTimeKind.Utc),
+                ReturnedDate = DateTime.SpecifyKind(a.ReturnedDate, DateTimeKind.Utc)
+            }).ToList()
         };
 
         return TResult<AssetDetailResponse>.Success(response);
@@ -117,7 +127,7 @@ public class AssetService(IAssetRepository assetRepository,
             Specification = asset.Specification,
             InstalledDate = asset.InstalledDate,
             State = asset.State,
-            Location = asset.Location.ToString(),
+            Location = asset.Location.ToString()
         };
 
         return TResult<AssetDetailResponse>.Success(response);

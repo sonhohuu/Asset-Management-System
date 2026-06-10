@@ -1,6 +1,7 @@
 import type { DetailField } from "@/shared/components/DetailDialog";
-import type { Asset } from "../types/asset.types";
+import type { Asset, HistoricalAssignment } from "../types/asset.types";
 import { formatAssetState } from "./assetStateLabels";
+import { AssetHistoryTable } from "../components/AssetHistoryTable";
 
 export const assetDetailFields: DetailField<Asset>[] = [
   { label: "Asset Code", key: "assetCode" },
@@ -10,4 +11,9 @@ export const assetDetailFields: DetailField<Asset>[] = [
   { label: "State", key: "state", render: (value) => formatAssetState(String(value)) },
   { label: "Location", key: "location" },
   { label: "Specification", key: "specification" },
+  {
+    label: "History",
+    key: "historicalAssignments",
+    render: (assignments) => <AssetHistoryTable assignments={assignments as HistoricalAssignment[]} />,
+  },
 ];

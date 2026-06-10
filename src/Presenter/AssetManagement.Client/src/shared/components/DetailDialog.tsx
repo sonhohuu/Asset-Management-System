@@ -1,4 +1,5 @@
 import React from "react";
+import { cn } from "@/lib/utils";
 
 import { AppDialog } from "./AppDialog";
 import { Spinner } from "@/components/ui/spinner";
@@ -18,6 +19,8 @@ type DetailDialogProps<T> = {
   fields: DetailField<T>[];
   onClose: () => void;
   onCloseComplete?: () => void;
+  className?: string; 
+  contentClassName?: string;
 };
 
 export function DetailDialog<T>({
@@ -29,6 +32,8 @@ export function DetailDialog<T>({
   fields,
   onClose,
   onCloseComplete,
+  className,
+  contentClassName = "w-4/5",
 }: Readonly<DetailDialogProps<T>>) {
   return (
     <AppDialog
@@ -37,7 +42,7 @@ export function DetailDialog<T>({
       onOpenChangeComplete={(open) => !open && onCloseComplete?.()}
       title={title}
       showCloseButton
-      className="md:max-w-lg"
+      className={className ?? "md:max-w-lg"}
     >
       {isLoading && (
         <div className="text-center">
@@ -54,7 +59,7 @@ export function DetailDialog<T>({
       )}
 
       {!isLoading && !error && data && (
-        <div className="grid grid-cols-[140px_1fr] gap-y-4 text-zinc-500">
+        <div className={cn("grid grid-cols-[140px_1fr] gap-y-4 text-zinc-500", contentClassName)}>
           {fields.map((field) => (
             <React.Fragment key={String(field.key)}>
               <span data-testid={`detail-label-${String(field.key)}`}>

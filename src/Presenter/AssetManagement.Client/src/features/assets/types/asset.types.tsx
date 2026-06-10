@@ -34,6 +34,15 @@ export interface Asset {
   installedDate: string;
   state: AssetState;
   location: string;
+  historicalAssignments: HistoricalAssignment[];
+}
+
+export interface HistoricalAssignment {
+  id: string;
+  assignedDate: Date;
+  assignedTo: string;
+  assignedBy: string;
+  returnedDate: Date;
 }
 
 export interface EditAssetRequest {

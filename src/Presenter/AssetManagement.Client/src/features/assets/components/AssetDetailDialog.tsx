@@ -29,6 +29,8 @@ export function AssetDetailDialog({
       fields={assetDetailFields}
       onClose={onClose}
       onCloseComplete={onCloseComplete}
+      className="md:max-w-2xl"
+      contentClassName="w-full"
     />
   );
 }

@@ -9,6 +9,7 @@ public class Assignment : DeletionAudited
     public Guid AssetId { get; set; }
     public Asset Asset { get; set; }
     public DateTime AssignedDate { get; set; }
+    public DateTime ReturnedDate { get; set; }
     public string Note { get; set; }
     public AssignmentState State { get; set; }
 }

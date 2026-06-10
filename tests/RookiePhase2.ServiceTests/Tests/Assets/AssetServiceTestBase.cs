@@ -40,6 +40,7 @@ public abstract class AssetServiceTestBase
         InstalledDate = new DateTime(2023, 1, 10),
         State = AssetState.Available,
         Location = Location.HCM,
+        HistoricalAssignments = new List<Assignment>()
     };
 
     protected static IPaginate<Asset> EmptyAssetPage() =>
