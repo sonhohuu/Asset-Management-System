@@ -130,6 +130,7 @@ export function AppPagination({
                   type="button"
                   variant={isActive ? "default" : "outline"}
                   onClick={() => onPageChange(page)}
+                  id={"page-" + page}
                   className={cn(
                     "h-9 min-w-9 rounded-none border-zinc-300 px-3",
                     "border-l-0",

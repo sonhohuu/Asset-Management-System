@@ -2,6 +2,8 @@ import { apiClient } from "@/api/client";
 import type { ApiResponse } from "@/shared/types/api.types";
 import type { PagedResult } from "@/shared/types/paged.types";
 
+import type { CreateAssignmentFormValues } from "../schemas/assignment.schema";
+import { toUtcDate } from "@/lib/utils";
 import type { AssignmentDetail, AssignmentListItem, GetAssignmentListParams } from "../types/assignment.types";
 
 // TODO: replace with real API call when GET /api/v1/assignments is implemented
@@ -155,4 +157,16 @@ export const assignmentApi = {
     }
     return data;
   },
+
+  async createAssignment(values: CreateAssignmentFormValues): Promise<object> {
+    const { data: apiResponse } = await apiClient.post<ApiResponse<object>>("/assignments", {
+      assetId: values.assetId.trim(),
+      assignedToUserId: values.userId.trim(),
+      assignedDate: toUtcDate(values.assignedDate),
+      note: values.note.trim()
+    });
+    const result = apiResponse.data;
+    console.log(apiResponse);
+    return result;
+  }
 };
