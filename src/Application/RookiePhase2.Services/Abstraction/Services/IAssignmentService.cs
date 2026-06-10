@@ -1,4 +1,5 @@
 using RookiePhase2.Contracts.Requests.Assignments;
+using RookiePhase2.Contracts.Responses.Assignments;
 using RookiePhase2.Services.Common.Models;
 
 namespace RookiePhase2.Services.Abstraction.Services;
@@ -7,4 +8,5 @@ public interface IAssignmentService
 {
     Task<TResult> CreateAssignmentAsync(CreateAssignmentRequest request);
     Task<TResult> UpdateAssignmentAsync(UpdateAssignmentRequest request);
+    Task<TResult<AssignmentDetailResponse>> GetAssignmentByIdAsync(Guid id);
 }

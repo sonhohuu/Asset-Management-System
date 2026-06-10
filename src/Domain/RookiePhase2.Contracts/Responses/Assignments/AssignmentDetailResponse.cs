@@ -1,0 +1,14 @@
+namespace RookiePhase2.Contracts.Responses.Assignments;
+
+public class AssignmentDetailResponse
+{
+    public Guid Id { get; set; }
+    public string AssetCode { get; set; } = null!;
+    public string AssetName { get; set; } = null!;
+    public string Specification { get; set; } = null!;
+    public string AssignedTo { get; set; } = null!;
+    public string AssignedBy { get; set; } = null!;
+    public DateOnly AssignedDate { get; set; }
+    public int State { get; set; }
+    public string? Note { get; set; }
+}
