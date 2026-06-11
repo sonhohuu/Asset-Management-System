@@ -115,8 +115,9 @@ export function EditAssetPage() {
             },
           });
         },
-        onError: () => {
-          toast.error("Failed to update asset. Please try again.");
+        onError: (error: any) => {
+          const errorMessage = error?.response?.data?.message;
+          toast.error(errorMessage);
         },
       },
     );

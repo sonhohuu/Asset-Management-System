@@ -37,4 +37,10 @@ public static class MessageKey
     public const string WeekendDay = "{0} is Saturday or Sunday. Please select a different date";
 
     #endregion
+
+    #region Asset
+
+    public const string InvalidAssignmentState = "Cannot edit this asset since it is already assigned to somebody.";
+
+    #endregion
 }

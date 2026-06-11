@@ -90,4 +90,12 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
     {
         return await context.Assets.AnyAsync();
     }
+
+    public async Task<Asset?> GetAssetByIdWithHistoricalAssignmentAsync(Guid id)
+    {
+        return await context.Assets
+            .Include(item => item.Category)
+            .Include(item => item.HistoricalAssignments)
+            .FirstOrDefaultAsync(item => item.Id == id);
+    }
 }
