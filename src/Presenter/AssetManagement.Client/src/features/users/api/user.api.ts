@@ -60,6 +60,26 @@ export const userApi = {
     };
   },
 
+  async getUserPage(id: string, request: Pick<GetUsersRequest, "sortBy" | "sortDir" | "pageSize">) {
+    const { data: apiResponse } = await apiClient.get<{
+      data: {
+        userId: string;
+        page: number;
+        pageSize: number;
+        totalCount: number;
+        totalPages: number;
+      };
+    }>(`/user/page-of/${id}`, {
+      params: {
+        pageSize: request.pageSize,
+        sortBy: request.sortBy,
+        sortDir: request.sortDir,
+      },
+    });
+
+    return apiResponse.data;
+  },
+
   async createUser(values: CreateUserFormValues): Promise<User> {
     const { data } = await apiClient.post<User>("/user", {
       firstName: values.firstName.trim(),

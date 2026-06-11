@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 
 import type { AssignmentDetail } from "../types/assignment.types";
+import { parseAssignmentUtcDate } from "../utils/assignmentDate";
 
 const STATE_DISPLAY: Record<number, string> = {
   0: "Waiting for Acceptance",
@@ -27,7 +28,7 @@ export const assignmentDetailFields: AssignmentDetailField[] = [
     label: "Assigned Date",
     key: "assignedDate",
     testId: "assignedDate",
-    render: (v) => format(new Date(String(v)), "dd/MM/yyyy"),
+    render: (v) => format(parseAssignmentUtcDate(String(v)), "dd/MM/yyyy"),
   },
   {
     label: "State",

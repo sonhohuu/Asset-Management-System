@@ -29,8 +29,7 @@ const DEFAULT_QUERY_STATE: AssignmentQueryState = {
 
 export function ManageAssignmentPage() {
   const [searchInput, setSearchInput] = useState("");
-  const [queryState, setQueryState] =
-    useState<AssignmentQueryState>(DEFAULT_QUERY_STATE);
+  const [queryState, setQueryState] = useState<AssignmentQueryState>(DEFAULT_QUERY_STATE);
 
   const [selectedAssignmentId, setSelectedAssignmentId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -87,9 +86,7 @@ export function ManageAssignmentPage() {
 
   return (
     <AppPage title="Manage Assignment" className="px-10 py-12">
-      <h1 className="mb-4 text-xl font-semibold text-primary">
-        Assignment List
-      </h1>
+      <h1 className="mb-4 text-xl font-semibold text-primary">Assignment List</h1>
 
       <AssignmentFilters
         search={searchInput}
@@ -97,9 +94,7 @@ export function ManageAssignmentPage() {
         assignedDate={queryState.assignedDate}
         onSearchChange={setSearchInput}
         onSearchSubmit={handleSearchSubmit}
-        onStatesChange={(v) =>
-          setQueryState((s) => ({ ...s, states: v, page: 1 }))
-        }
+        onStatesChange={(v) => setQueryState((s) => ({ ...s, states: v, page: 1 }))}
         onAssignedDateChange={(date) =>
           setQueryState((s) => ({ ...s, assignedDate: date, page: 1 }))
         }
@@ -115,13 +110,9 @@ export function ManageAssignmentPage() {
 
       {isError && (
         <div className="rounded-md border border-destructive/30 bg-destructive/5 p-4">
-          <p className="font-medium text-destructive">
-            Failed to load assignments.
-          </p>
+          <p className="font-medium text-destructive">Failed to load assignments.</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            {error instanceof Error
-              ? error.message
-              : "Unexpected error occurred."}
+            {error instanceof Error ? error.message : "Unexpected error occurred."}
           </p>
         </div>
       )}
@@ -145,9 +136,7 @@ export function ManageAssignmentPage() {
             pageSize={result.pageSize}
             totalPages={result.totalPages}
             onPageChange={(page) => setQueryState((s) => ({ ...s, page }))}
-            onPageSizeChange={(pageSize) =>
-              setQueryState((s) => ({ ...s, pageSize, page: 1 }))
-            }
+            onPageSizeChange={(pageSize) => setQueryState((s) => ({ ...s, pageSize, page: 1 }))}
           />
         </>
       )}
