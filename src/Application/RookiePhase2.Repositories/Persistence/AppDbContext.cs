@@ -17,6 +17,7 @@ public class AppDbContext : DbContext
     public virtual DbSet<Category> Categories { get; set; }
     public virtual DbSet<Asset> Assets { get; set; }
     public virtual DbSet<Assignment> Assignments { get; set; }
+    public virtual DbSet<ReturningRequest> ReturningRequests { get; set; }
     #endregion
 
     private readonly ILogger<AppDbContext> _logger;
