@@ -4,7 +4,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { AppLabel } from "@/shared/components/AppLabel";
 import { AppPage } from "@/shared/components/AppPage";
 import { DateFilter } from "@/shared/components/DateFilter";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { UserRow } from "../users/types/user.types";
 import { SelectUserModal } from "./components/SelectUserModal";
 import { SelectAssetModal } from "@/features/assignments/components/SelectAssetModal";
