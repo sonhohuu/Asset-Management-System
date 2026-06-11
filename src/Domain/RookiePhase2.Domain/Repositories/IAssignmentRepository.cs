@@ -15,5 +15,7 @@ public interface IAssignmentRepository : IRepository<Assignment>
         int pageSize);
 
     Task<Assignment?> GetAssignmentByIdAsync(Guid id);
+    Task<IPaginate<Assignment>> GetMyAssignmentsAsync(
+        Guid userId, string? sortBy, bool sortDesc, int page, int pageSize);
     Task<bool> AnyAsync();
 }

@@ -5,6 +5,7 @@ import type { ColumnDefinition } from "@/shared/components/DataTable";
 import { AssignmentActionCell } from "../components/AssignmentActionCell";
 import { formatAssignmentState } from "./assignmentStateLabels";
 import type { AssignmentListItem } from "../types/assignment.types";
+import { parseAssignmentUtcDate } from "../utils/assignmentDate";
 
 export function createAssignmentTableColumns(
   page: number,
@@ -14,7 +15,7 @@ export function createAssignmentTableColumns(
     {
       key: "no",
       header: "No.",
-      sortable: true,
+      sortable: false,
       testId: "no",
       render: (_row, rowIndex) => (page - 1) * pageSize + rowIndex + 1,
     },
@@ -27,7 +28,7 @@ export function createAssignmentTableColumns(
       header: "Assigned Date",
       sortable: true,
       testId: "assignedDate",
-      render: (row) => format(new Date(row.assignedDate), "dd/MM/yyyy"),
+      render: (row) => format(parseAssignmentUtcDate(row.assignedDate), "dd/MM/yyyy"),
     },
     {
       key: "state",

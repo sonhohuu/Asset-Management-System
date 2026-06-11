@@ -189,8 +189,10 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
         result.Items.Single().Asset.AssetCode.Should().Be("LA000001");
     }
 
-    [Fact]
-    public async Task GetAssignmentsAsync_DefaultSort_ReturnsNewestAssignedDateFirst()
+    [Theory]
+    [InlineData("unknown")]
+    [InlineData("no")]
+    public async Task GetAssignmentsAsync_UnrecognisedSortBy_FallsBackToNewestAssignedDateFirst(string sortBy)
     {
         await SeedAsync(
             MakeAssignment(
@@ -205,7 +207,7 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
                 new DateTime(2024, 5, 1)));
 
         var result = await Sut.GetAssignmentsAsync(
-            Location.HCM, null, null, null, "unknown", false, 1, 10);
+            Location.HCM, null, null, null, sortBy, false, 1, 10);
 
         result.Items.First().Asset.AssetCode.Should().Be("LA000002");
     }

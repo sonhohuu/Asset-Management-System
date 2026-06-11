@@ -22,12 +22,16 @@ const DEFAULT_QUERY_STATE: UserQueryState = {
 };
 
 type SelectUserModalProps = {
+  open?: boolean;
+  initialPage?: number;
   selectedUser: UserRow | null;
   onSave: (user: UserRow) => void;
   onCancel: () => void;
 };
 
 export function SelectUserModal({
+  open = false,
+  initialPage = 1,
   selectedUser,
   onSave,
   onCancel,
@@ -39,6 +43,17 @@ export function SelectUserModal({
   useEffect(() => {
     setDraftSelectedUser(selectedUser);
   }, [selectedUser]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    setQueryState((current) => ({
+      ...current,
+      sortBy: "staffCode",
+      sortOrder: "desc",
+      page: initialPage,
+    }));
+  }, [initialPage, open]);
 
   const {
     data: result,

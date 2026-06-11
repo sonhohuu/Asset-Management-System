@@ -22,6 +22,7 @@ export function UserActionCell({ user, returnState }: UserActionCellProps) {
         <Button
           variant="ghost"
           size="icon-xs"
+          data-testid="manage-user__table__edit-button"
           onClick={(event) => {
             event.stopPropagation();
             navigate(`/users/${user.id}/edit`, { state: { returnState } });
@@ -33,6 +34,7 @@ export function UserActionCell({ user, returnState }: UserActionCellProps) {
         <Button
           variant="ghost"
           size="icon-xs"
+          data-testid="manage-user__table__disable-button"
           disabled={user.hasValidAssignments}
           onClick={(event) => {
             event.stopPropagation();

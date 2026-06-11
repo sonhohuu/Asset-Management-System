@@ -7,9 +7,11 @@ import type { CreateAssignmentFormValues } from "../schemas/assignment.schema";
 import { toUtcDate } from "@/lib/utils";
 import type {
   AssignmentDetail,
+  AssignmentDetailWithUserFullName,
   AssignmentListItem,
   AssignmentState,
   GetAssignmentListParams,
+  UpdateAssignmentRequest,
 } from "../types/assignment.types";
 
 const STATE_MAP: Record<AssignmentState, number> = {
@@ -82,15 +84,30 @@ export const assignmentApi = {
     return data;
   },
 
+  async getAssignmentByIdWithFullName(id: string): Promise<AssignmentDetailWithUserFullName> {
+    const response = await apiClient.get<ApiResponse<AssignmentDetailWithUserFullName>>(
+      `/assignments/with-fullname/${id}`,
+    );
+    const data = response?.data?.data;
+    if (!data) {
+      throw new Error(response?.data?.message ?? "Cannot load assignment detail.");
+    }
+    return data;
+  },
+
   async createAssignment(values: CreateAssignmentFormValues): Promise<object> {
     const { data: apiResponse } = await apiClient.post<ApiResponse<object>>("/assignments", {
       assetId: values.assetId.trim(),
       assignedToUserId: values.userId.trim(),
       assignedDate: toUtcDate(values.assignedDate),
-      note: values.note.trim()
+      note: values.note.trim(),
     });
     const result = apiResponse.data;
     console.log(apiResponse);
     return result;
-  }
+  },
+
+  async updateAssignment(id: string, values: UpdateAssignmentRequest): Promise<void> {
+    await apiClient.put(`/assignments/${id}`, values);
+  },
 };

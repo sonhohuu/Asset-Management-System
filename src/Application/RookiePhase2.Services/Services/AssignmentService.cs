@@ -124,11 +124,12 @@ public class AssignmentService(IAssetRepository assetRepository,
         if (existingAssignment.State != AssignmentState.WaitingForAcceptance)
             return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Assignment", AssignmentState.WaitingForAcceptance), ErrorCodes.BAD_REQUEST);
 
+        var isChangingAsset = existingAssignment.AssetId != request.AssetId;
         var existingAsset = await assetRepository.GetAssetByIdAsync(request.AssetId);
         if (existingAsset == null)
             return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
 
-        if (existingAsset.State != AssetState.Available)
+        if (isChangingAsset && existingAsset.State != AssetState.Available)
             return TResult.Failure(string.Format(MessageKey.InvalidStatus, "Asset", AssetState.Available), ErrorCodes.BAD_REQUEST);
 
         var existingUser = await userRepository.GetUserByIdAsync(request.AssignedToUserId);
@@ -136,8 +137,15 @@ public class AssignmentService(IAssetRepository assetRepository,
             return TResult.Failure(string.Format(MessageKey.NotFound, "User"), ErrorCodes.NOT_FOUND);
 
         var oldAssetId = existingAssignment.AssetId;
-        var oldAsset = await assetRepository.GetAssetByIdAsync(oldAssetId);
-        oldAsset.State = AssetState.Available;
+        Asset? oldAsset = null;
+        if (isChangingAsset)
+        {
+            oldAsset = await assetRepository.GetAssetByIdAsync(oldAssetId);
+            if (oldAsset == null)
+                return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+
+            oldAsset.State = AssetState.Available;
+        }
 
         existingAssignment.AssetId = request.AssetId;
         existingAssignment.AssignedToUserId = request.AssignedToUserId;
@@ -145,16 +153,72 @@ public class AssignmentService(IAssetRepository assetRepository,
         existingAssignment.AssignedByUserId = currentUserService.UserId.Value;
         existingAssignment.Note = request.Note;
 
-        existingAsset.State = AssetState.Assigned;
+        if (isChangingAsset)
+        {
+            existingAsset.State = AssetState.Assigned;
+        }
 
         await assignmentRepository.UpdateAsync(existingAssignment);
         await assignmentRepository.SaveChangesAsync();
 
-        await assetRepository.UpdateAsync(existingAsset);
-        await assetRepository.UpdateAsync(oldAsset);
-        await assetRepository.SaveChangesAsync();
+        if (isChangingAsset)
+        {
+            await assetRepository.UpdateAsync(existingAsset);
+            await assetRepository.UpdateAsync(oldAsset!);
+            await assetRepository.SaveChangesAsync();
+        }
 
         return TResult.Success();
+    }
+
+    public async Task<IPaginate<MyAssignmentListItemResponse>> GetMyAssignmentsAsync(
+        GetMyAssignmentListRequest request)
+    {
+        var userId = currentUserService.UserId!.Value;
+        var sortDesc = "desc".Equals(request.SortDir, StringComparison.OrdinalIgnoreCase);
+
+        var page = await assignmentRepository.GetMyAssignmentsAsync(
+            userId, request.SortBy, sortDesc, request.Page, request.PageSize);
+
+        return new Paginate<MyAssignmentListItemResponse>
+        {
+            Page = page.Page,
+            Size = page.Size,
+            Total = page.Total,
+            TotalPages = page.TotalPages,
+            Items = page.Items.Select(a => new MyAssignmentListItemResponse
+            {
+                Id = a.Id,
+                AssetCode = a.Asset.AssetCode,
+                AssetName = a.Asset.AssetName,
+                Category = a.Asset.Category.Name,
+                AssignedDate = DateOnly.FromDateTime(a.AssignedDate),
+                State = (int)a.State,
+            }).ToList(),
+        };
+    }
+
+    public async Task<TResult<AssignmentDetailResponse>> GetMyAssignmentByIdAsync(Guid id, Guid userId)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null || assignment.AssignedToUserId != userId)
+            return TResult<AssignmentDetailResponse>.Failure(
+                string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        var response = new AssignmentDetailResponse
+        {
+            Id = assignment.Id,
+            AssetCode = assignment.Asset.AssetCode,
+            AssetName = assignment.Asset.AssetName,
+            Specification = assignment.Asset.Specification,
+            AssignedTo = assignment.AssignedToUser.Username,
+            AssignedBy = assignment.AssignedByUser.Username,
+            AssignedDate = assignment.AssignedDate,
+            State = (int)assignment.State,
+            Note = assignment.Note,
+        };
+
+        return TResult<AssignmentDetailResponse>.Success(response);
     }
 
     public async Task<TResult<AssignmentDetailResponse>> GetAssignmentByIdAsync(Guid id)
@@ -172,7 +236,7 @@ public class AssignmentService(IAssetRepository assetRepository,
             Specification = assignment.Asset.Specification,
             AssignedTo = assignment.AssignedToUser.Username,
             AssignedBy = assignment.AssignedByUser.Username,
-            AssignedDate = DateOnly.FromDateTime(assignment.AssignedDate),
+            AssignedDate = assignment.AssignedDate,
             State = (int)assignment.State,
             Note = assignment.Note,
         };
@@ -190,15 +254,45 @@ public class AssignmentService(IAssetRepository assetRepository,
         var response = new AssignmentDetailWithUserFullNameResponse
         {
             Id = assignment.Id,
+            AssetId = assignment.AssetId,
+            AssignedToUserId = assignment.AssignedToUserId,
             AssetCode = assignment.Asset.AssetCode,
             AssetName = assignment.Asset.AssetName,
             Specification = assignment.Asset.Specification,
             AssignedToUsername = assignment.AssignedToUser.Username,
+            AssignedToStaffCode = assignment.AssignedToUser.StaffCode,
             AssignedToFullName = assignment.AssignedToUser.FirstName + " " + assignment.AssignedToUser.LastName,
-            AssignedDate = DateOnly.FromDateTime(assignment.AssignedDate),
+            AssignedDate = assignment.AssignedDate,
             Note = assignment.Note,
         };
 
         return TResult<AssignmentDetailWithUserFullNameResponse>.Success(response);
+    }
+
+    public async Task<TResult> RespondAssignmentAsync(Guid id, Guid userId, RespondAssignmentRequest request)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null || assignment.AssignedToUserId != userId)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        if (assignment.State != AssignmentState.WaitingForAcceptance)
+            return TResult.Failure(
+                "Only 'Waiting for Acceptance' assignments can be responded to.",
+                ErrorCodes.BAD_REQUEST);
+
+        if (request.Action == AssignmentResponseAction.Accept)
+        {
+            assignment.State = AssignmentState.Accepted;
+        }
+        else
+        {
+            assignment.State = AssignmentState.Declined;
+            assignment.Asset.State = AssetState.Available;
+            await assetRepository.UpdateAsync(assignment.Asset);
+        }
+
+        await assignmentRepository.UpdateAsync(assignment);
+        await assignmentRepository.SaveChangesAsync();
+        return TResult.Success();
     }
 }

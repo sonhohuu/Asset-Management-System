@@ -89,6 +89,11 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
         return Task.FromResult(result);
     }
 
+    public async Task<bool> AnyAsync()
+    {
+        return await context.Assignments.AnyAsync();
+    }
+
     public async Task<Assignment?> GetAssignmentByIdAsync(Guid id)
     {
         return await context.Assignments
@@ -107,8 +112,40 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
             .FirstOrDefaultAsync(item => item.Id == id);
     }
 
-    public async Task<bool> AnyAsync()
+    public Task<IPaginate<Assignment>> GetMyAssignmentsAsync(
+        Guid userId, string? sortBy, bool sortDesc, int page, int pageSize)
     {
-        return await context.Assignments.AnyAsync();
+        var allowedStates = new[]
+        {
+            AssignmentState.WaitingForAcceptance,
+            AssignmentState.Accepted,
+            AssignmentState.WaitingForReturning,
+        };
+
+        var today = DateTime.UtcNow.Date;
+
+        var query = context.Assignments
+            .Include(a => a.Asset).ThenInclude(a => a.Category)
+            .Where(a => a.AssignedToUserId == userId
+                     && allowedStates.Contains(a.State)
+                     && a.AssignedDate.Date <= today);
+
+        query = (sortBy, sortDesc) switch
+        {
+            ("assetCode", true) => query.OrderByDescending(a => a.Asset.AssetCode),
+            ("assetCode", false) => query.OrderBy(a => a.Asset.AssetCode),
+            ("assetName", true) => query.OrderByDescending(a => a.Asset.AssetName),
+            ("assetName", false) => query.OrderBy(a => a.Asset.AssetName),
+            ("category", true) => query.OrderByDescending(a => a.Asset.Category.Name),
+            ("category", false) => query.OrderBy(a => a.Asset.Category.Name),
+            ("assignedDate", true) => query.OrderByDescending(a => a.AssignedDate),
+            ("assignedDate", false) => query.OrderBy(a => a.AssignedDate),
+            ("state", true) => query.OrderByDescending(a => a.State),
+            ("state", false) => query.OrderBy(a => a.State),
+            _ => query.OrderBy(a => a.State).ThenBy(a => a.AssignedDate),
+        };
+
+        IPaginate<Assignment> result = new Paginate<Assignment>(query, page, pageSize, 1);
+        return Task.FromResult(result);
     }
 }
