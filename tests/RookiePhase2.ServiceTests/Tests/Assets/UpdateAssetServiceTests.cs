@@ -11,8 +11,8 @@ public class UpdateAssetServiceTests : AssetServiceTestBase
     public async Task UpdateAsset_ValidRequest_ReturnsSuccess()
     {
         // Arrange
-        RepoMock.Setup(r => r.GetAssetByIdAsync(SampleId))
-                .ReturnsAsync(ExistingAsset());
+        RepoMock.Setup(r => r.GetAssetByIdWithHistoricalAssignmentAsync(SampleId))
+        .ReturnsAsync(ExistingAsset());
 
         // Act
         var result = await Sut.UpdateAssetAsync(ValidRequest());
@@ -29,7 +29,7 @@ public class UpdateAssetServiceTests : AssetServiceTestBase
         // Arrange
         var request = ValidRequest();
         var existing = ExistingAsset();
-        RepoMock.Setup(r => r.GetAssetByIdAsync(SampleId))
+        RepoMock.Setup(r => r.GetAssetByIdWithHistoricalAssignmentAsync(SampleId))
                 .ReturnsAsync(existing);
 
         Asset? captured = null;
