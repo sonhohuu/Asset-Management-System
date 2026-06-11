@@ -27,4 +27,16 @@ public class MyAssignmentController(
         var result = await assignmentService.GetMyAssignmentByIdAsync(id, currentUserService.UserId.Value);
         return HandleResult(result);
     }
+
+    [HttpPost("{id}/respond", Name = "RespondAssignment")]
+    public async Task<IActionResult> RespondAssignment(
+        [FromRoute] Guid id,
+        [FromBody] RespondAssignmentRequest request)
+    {
+        if (!currentUserService.UserId.HasValue) return Unauthorized();
+        var result = await assignmentService.RespondAssignmentAsync(id, currentUserService.UserId.Value, request);
+        return result.IsSuccess
+            ? Ok(ApiResponse<object>.Ok("Assignment response recorded."))
+            : HandleResult(result);
+    }
 }

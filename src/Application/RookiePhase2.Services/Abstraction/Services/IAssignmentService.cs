@@ -15,4 +15,5 @@ public interface IAssignmentService
     Task<IPaginate<MyAssignmentListItemResponse>> GetMyAssignmentsAsync(GetMyAssignmentListRequest request);
     Task<TResult<AssignmentDetailResponse>> GetMyAssignmentByIdAsync(Guid id, Guid userId);
     Task<TResult<AssignmentDetailWithUserFullNameResponse>> GetAssignmentByIdWithFullNameAsync(Guid id);
+    Task<TResult> RespondAssignmentAsync(Guid id, Guid userId, RespondAssignmentRequest request);
 }
