@@ -18,4 +18,5 @@ public interface IAssignmentService
     Task<TResult<AssignmentDetailWithUserFullNameResponse>> GetAssignmentByIdWithFullNameAsync(Guid id);
     Task<TResult> RespondAssignmentAsync(Guid id, Guid userId, RespondAssignmentRequest request);
     Task<TResult<IPaginate<AssetHistoryAssignmentResponse>>> GetAssetHistoryAssignmentsAsync(GetAssignmentsByAssetIdRequest request);
+    Task<TResult> DeleteAssignmentAsync(Guid id);
 }
