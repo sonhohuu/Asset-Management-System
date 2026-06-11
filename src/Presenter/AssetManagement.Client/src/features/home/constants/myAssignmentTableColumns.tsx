@@ -14,9 +14,19 @@ const STATE_DISPLAY: Record<number, string> = {
 
 export function createMyAssignmentTableColumns(): ColumnDefinition<MyAssignmentListItem>[] {
   return [
-    { key: "assetCode",    header: "Asset Code",    sortable: true, testId: "assetCode" },
-    { key: "assetName",    header: "Asset Name",    sortable: true, testId: "assetName" },
-    { key: "category",     header: "Category",      sortable: true, testId: "category" },
+    {
+      key: "assetCode",
+      header: "Asset Code",
+      sortable: true,
+      testId: "assetCode",
+    },
+    {
+      key: "assetName",
+      header: "Asset Name",
+      sortable: true,
+      testId: "assetName",
+    },
+    { key: "category", header: "Category", sortable: true, testId: "category" },
     {
       key: "assignedDate",
       header: "Assigned Date",
@@ -35,6 +45,7 @@ export function createMyAssignmentTableColumns(): ColumnDefinition<MyAssignmentL
       key: "actions",
       header: "",
       sortable: false,
+      width: "0px",
       render: (row) => <MyAssignmentActionCell assignment={row} />,
     },
   ];
