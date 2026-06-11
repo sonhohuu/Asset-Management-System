@@ -15,8 +15,8 @@ import { SelectEntityTable } from "./SelectEntityTable";
 const DEFAULT_QUERY_STATE: UserQueryState = {
   search: "",
   types: [],
-  sortBy: "joinedDate",
-  sortOrder: "desc",
+  sortBy: "fullName",
+  sortOrder: "asc",
   page: 1,
   pageSize: 5,
 };

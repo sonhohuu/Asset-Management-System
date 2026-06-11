@@ -34,13 +34,9 @@ export function CreateAssignmentPage() {
   const [form, setForm] = useState<CreateAssignmentFormValues>({
     userId: "",
     assetId: "",
-    assignedDate: undefined as unknown as Date,
+    assignedDate: new Date(),
     note: ""
   });
-
-  useEffect(() => {
-    
-  }, [selectedUser]); 
 
   const [errors, setErrors] = useState<CreateAssignmentFormErrors>({});
 
