@@ -28,9 +28,7 @@ export function EditUserPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnState = (
-    location.state as { returnState?: UserQueryState } | null
-  )?.returnState;
+  const returnState = (location.state as { returnState?: UserQueryState } | null)?.returnState;
 
   const { data: user, isPending: isLoading } = useGetUser(id!);
   const { mutate: editUser, isPending, isSuccess } = useEditUser();
