@@ -1,5 +1,4 @@
 using RookiePhase2.Contracts.Responses.Validators;
-using RookiePhase2.ServiceTests.Tests.Users;
 namespace RookiePhase2.ServiceTests.Tests.Users;
 
 public class CreateUserAsync_Service : UserServiceTestBase

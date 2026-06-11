@@ -24,7 +24,9 @@ const DEFAULT_QUERY_STATE: UserQueryState = {
 type SelectUserModalProps = {
   open?: boolean;
   initialPage?: number;
+  initialPageSize?: number;
   selectedUser: UserRow | null;
+  onPageSizeChange?: (pageSize: number) => void;
   onSave: (user: UserRow) => void;
   onCancel: () => void;
 };
@@ -32,7 +34,9 @@ type SelectUserModalProps = {
 export function SelectUserModal({
   open = false,
   initialPage = 1,
+  initialPageSize = DEFAULT_QUERY_STATE.pageSize,
   selectedUser,
+  onPageSizeChange,
   onSave,
   onCancel,
 }: Readonly<SelectUserModalProps>) {
@@ -49,11 +53,12 @@ export function SelectUserModal({
 
     setQueryState((current) => ({
       ...current,
-      sortBy: "staffCode",
-      sortOrder: "desc",
+      sortBy: "fullName",
+      sortOrder: "asc",
       page: initialPage,
+      pageSize: initialPageSize,
     }));
-  }, [initialPage, open]);
+  }, [initialPage, initialPageSize, open]);
 
   const {
     data: result,
@@ -126,13 +131,14 @@ export function SelectUserModal({
             pageSize={result?.pageSize ?? queryState.pageSize}
             totalPages={result?.totalPages ?? 1}
             onPageChange={handlePageChange}
-            onPageSizeChange={(pageSize) =>
+            onPageSizeChange={(pageSize) => {
+              onPageSizeChange?.(pageSize);
               setQueryState((current) => ({
                 ...current,
                 pageSize,
                 page: 1,
-              }))
-            }
+              }));
+            }}
           />
         )
       }>
