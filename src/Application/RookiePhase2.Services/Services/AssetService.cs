@@ -147,9 +147,12 @@ public class AssetService(IAssetRepository assetRepository,
 
         await validatorService.ValidateAsync(request);
 
-        var existingAsset = await assetRepository.GetAssetByIdAsync(request.Id);
+        var existingAsset = await assetRepository.GetAssetByIdWithHistoricalAssignmentAsync(request.Id);
         if (existingAsset == null)
             return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+        if (existingAsset.HistoricalAssignments.Any(item => item.State == AssignmentState.Accepted || 
+                                                            item.State == AssignmentState.WaitingForAcceptance))
+            return TResult.Failure(string.Format(MessageKey.InvalidAssignmentState), ErrorCodes.BAD_REQUEST);
 
         existingAsset.AssetName = request.Name;
         existingAsset.Specification = request.Specification;
