@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { parse } from "date-fns";
 import { toast } from "sonner";
+import { parse } from "date-fns";
 import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,16 @@ import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { DateFilter } from "@/shared/components/DateFilter";
 import { AppLabel } from "@/shared/components/AppLabel";
+import { AppPage } from "@/shared/components/AppPage";
 
 import { useEditAsset } from "./hooks/useEditAsset";
 import { useGetAsset } from "./hooks/useGetAsset";
-import { editAssetSchema } from "./schemas/asset.schema";
-import type { EditAssetFormValues } from "./schemas/asset.schema";
+import {
+  editAssetSchema,
+  type EditAssetFormValues,
+} from "./schemas/asset.schema";
 import type { AssetQueryState, AssetState } from "./types/asset.types";
+// import { DEFAULT_QUERY_STATE } from "./ManageAssetPage";
 
 const STATES: { value: AssetState; label: string }[] = [
   { value: "Available", label: "Available" },
@@ -127,129 +131,120 @@ export function EditAssetPage() {
   }
 
   return (
-    <>
-      <title>Edit Asset – Online Asset Management</title>
+    <AppPage title="Edit Asset" className="px-10 py-12 max-w-2xl">
+      <h2 className="text-xl font-semibold text-primary mb-6">Edit Asset</h2>
 
-      <div className="p-4 sm:p-8 max-w-2xl">
-        <h2 className="text-xl font-semibold text-primary mb-6">Edit Asset</h2>
-
-        <div className="grid gap-5">
-          {/* Name */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              Name
-            </AppLabel>
-            <div className="grid gap-1">
-              <Input
-                value={form.name}
-                onChange={(e) => handleChange("name", e.target.value)}
-              />
-              {errors.name && (
-                <p className="text-xs text-destructive">{errors.name}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Category - readonly */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2">Category</AppLabel>
-            <div className="relative">
-              <Input
-                value={asset?.categoryName ?? ""}
-                disabled
-                className="pr-10"
-              />
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            </div>
-          </div>
-
-          {/* Specification */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              Specification
-            </AppLabel>
-            <div className="grid gap-1">
-              <Textarea
-                value={form.specification}
-                onChange={(e) => handleChange("specification", e.target.value)}
-                rows={4}
-                className="resize-none"
-              />
-              {errors.specification && (
-                <p className="text-xs text-destructive">
-                  {errors.specification}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* Installed Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              Installed Date
-            </AppLabel>
-            <div className="grid gap-1">
-              <DateFilter
-                placeholder="dd/MM/yyyy"
-                value={form.installedDate}
-                onChange={(date) => handleChange("installedDate", date!)}
-                className="w-full"
-              />
-              {errors.installedDate && (
-                <p className="text-xs text-destructive">
-                  {errors.installedDate}
-                </p>
-              )}
-            </div>
-          </div>
-
-          {/* State */}
-          <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
-            <AppLabel className="sm:pt-2" isRequired>
-              State
-            </AppLabel>
-            <div className="grid gap-1">
-              <RadioGroup
-                value={form.state}
-                onValueChange={(val) =>
-                  handleChange("state", val as AssetState)
-                }
-                className="flex flex-col gap-2"
-              >
-                {STATES.map(({ value, label }) => (
-                  <div key={value} className="flex items-center gap-2">
-                    <RadioGroupItem id={value} value={value} />
-                    <Label
-                      htmlFor={value}
-                      className="cursor-pointer font-normal"
-                    >
-                      {label}
-                    </Label>
-                  </div>
-                ))}
-              </RadioGroup>
-              {errors.state && (
-                <p className="text-xs text-destructive">{errors.state}</p>
-              )}
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
-            <Button onClick={handleSubmit} disabled={isSaveDisabled}>
-              {isPending && <Spinner />}
-              Save
-            </Button>
-            <Button
-              variant="outline"
-              onClick={() => navigate("/assets", { state: { returnState } })}
-              disabled={isPending}
-            >
-              Cancel
-            </Button>
+      <div className="grid gap-5">
+        {/* Name */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="name" className="sm:pt-2" isRequired>
+            Name
+          </AppLabel>
+          <div className="grid gap-1">
+            <Input
+              id="name"
+              value={form.name}
+              onChange={(e) => handleChange("name", e.target.value)}
+            />
+            {errors.name && (
+              <p className="text-xs text-destructive">{errors.name}</p>
+            )}
           </div>
         </div>
+
+        {/* Category - readonly */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel className="sm:pt-2">Category</AppLabel>
+          <div className="relative">
+            <Input
+              value={asset?.categoryName ?? ""}
+              disabled
+              className="pr-10"
+            />
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          </div>
+        </div>
+
+        {/* Specification */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="specification" className="sm:pt-2" isRequired>
+            Specification
+          </AppLabel>
+          <div className="grid gap-1">
+            <Textarea
+              id="specification"
+              value={form.specification}
+              onChange={(e) => handleChange("specification", e.target.value)}
+              rows={4}
+              className="resize-none"
+            />
+            {errors.specification && (
+              <p className="text-xs text-destructive">{errors.specification}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Installed Date */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="installedDate" className="sm:pt-2" isRequired>
+            Installed Date
+          </AppLabel>
+          <div className="grid gap-1">
+            <DateFilter
+              id="installedDate"
+              placeholder="dd/MM/yyyy"
+              value={form.installedDate}
+              onChange={(date) => handleChange("installedDate", date!)}
+              className="w-full"
+            />
+            {errors.installedDate && (
+              <p className="text-xs text-destructive">{errors.installedDate}</p>
+            )}
+          </div>
+        </div>
+
+        {/* State */}
+        <div className="grid grid-cols-1 sm:grid-cols-[160px_1fr] items-start gap-1 sm:gap-4">
+          <AppLabel htmlFor="state" className="sm:pt-2" isRequired>
+            State
+          </AppLabel>
+          <div className="grid gap-1">
+            <RadioGroup
+              id="state"
+              value={form.state}
+              onValueChange={(val) => handleChange("state", val as AssetState)}
+              className="flex flex-col gap-2"
+            >
+              {STATES.map(({ value, label }) => (
+                <div key={value} className="flex items-center gap-2">
+                  <RadioGroupItem id={value} value={value} />
+                  <Label htmlFor={value} className="cursor-pointer font-normal">
+                    {label}
+                  </Label>
+                </div>
+              ))}
+            </RadioGroup>
+            {errors.state && (
+              <p className="text-xs text-destructive">{errors.state}</p>
+            )}
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-2">
+          <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+            {isPending && <Spinner />}
+            Save
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => navigate("/assets", { state: { returnState } })}
+            disabled={isPending}
+          >
+            Cancel
+          </Button>
+        </div>
       </div>
-    </>
+    </AppPage>
   );
 }

@@ -31,6 +31,7 @@ export function AssetActionCell({ asset, returnState }: AssetActionCellProps) {
           <Button
             variant="ghost"
             size="icon-xs"
+            data-testid="manage-asset__table__edit-button"
             disabled={isRecycled || isAssigned}
             onClick={(e) => {
               e.stopPropagation();
@@ -47,6 +48,7 @@ export function AssetActionCell({ asset, returnState }: AssetActionCellProps) {
           <Button
             variant="ghost"
             size="icon-xs"
+            data-testid="manage-asset__table__delete-button"
             disabled={isRecycled || isAssigned}
             onClick={(e) => {
               e.stopPropagation();
@@ -65,6 +67,7 @@ export function AssetActionCell({ asset, returnState }: AssetActionCellProps) {
         onSuccess={() => {
           setDeleteDialogOpen(false);
         }}
+        returnState={returnState}
       />
     </>
   );

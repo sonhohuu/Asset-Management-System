@@ -134,7 +134,7 @@ public class UpdateAssetServiceTests : AssetServiceTestBase
     public async Task UpdateAsset_AssignedState_ReturnsFailure()
     {
         // Act
-        var result = await Sut.UpdateAssetAsync(ValidRequestWith(state: AssetState.Assgined));
+        var result = await Sut.UpdateAssetAsync(ValidRequestWith(state: AssetState.Assigned));
 
         // Assert
         result.IsSuccess.Should().BeFalse();

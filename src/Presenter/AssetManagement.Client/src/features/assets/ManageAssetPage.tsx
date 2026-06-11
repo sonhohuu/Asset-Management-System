@@ -22,7 +22,7 @@ import type {
   GetAssetListParams,
 } from "./types/asset.types";
 
-const DEFAULT_QUERY_STATE: AssetQueryState = {
+export const DEFAULT_QUERY_STATE: AssetQueryState = {
   search: "",
   states: DEFAULT_STATES,
   categories: [],
@@ -54,7 +54,8 @@ export function ManageAssetPage() {
   };
 
   const [queryState, setQueryState] = useState<AssetQueryState>(
-    incomingReturnState ?? (locationState?.newAsset ? postCreateQueryState : DEFAULT_QUERY_STATE),
+    incomingReturnState ??
+      (locationState?.newAsset ? postCreateQueryState : DEFAULT_QUERY_STATE),
   );
 
   // Keep current history entry up to date so browser back button restores filters.
@@ -115,7 +116,10 @@ export function ManageAssetPage() {
   }
 
   function handleSortChange(nextSort: SortState | undefined) {
-    const resolved = nextSort ?? { column: DEFAULT_QUERY_STATE.sortBy!, direction: DEFAULT_QUERY_STATE.sortDir! };
+    const resolved = nextSort ?? {
+      column: DEFAULT_QUERY_STATE.sortBy!,
+      direction: DEFAULT_QUERY_STATE.sortDir!,
+    };
     setQueryState((s) => ({
       ...s,
       sortBy: resolved.column as GetAssetListParams["sortBy"],

@@ -17,6 +17,15 @@ public class UserController(IUserService userService) : BaseController
         var result = await userService.GetUsersAsync(request);
         return Ok(ApiResponse<object>.Ok(result));
     }
+
+    [HttpGet("page-of/{id}", Name = "GetUserPage")]
+    public async Task<IActionResult> GetUserPage(
+        [FromRoute] Guid id,
+        [FromQuery] GetUserPageLookupRequest request)
+    {
+        var result = await userService.GetUserPageAsync(id, request);
+        return HandleResult(result);
+    }
     
     [HttpDelete("{id}", Name = "DisableUser")]
     public async Task<IActionResult> DisableUser(

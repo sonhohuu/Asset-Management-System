@@ -26,15 +26,15 @@ public class GetAssetsAsync_StateFilter : AssetRepositoryTestBase
         await SeedAsync(
             MakeAsset(state: AssetState.Available, assetCode: "LA000001"),
             MakeAsset(state: AssetState.NotAvailable, assetCode: "LA000002"),
-            MakeAsset(state: AssetState.Assgined, assetCode: "LA000003"));
+            MakeAsset(state: AssetState.Assigned, assetCode: "LA000003"));
 
         // Act
         var result = await Sut.GetAssetsAsync(
-            Location.HCM, null, [AssetState.Available, AssetState.Assgined], null, "assetCode", false, 1, 10);
+            Location.HCM, null, [AssetState.Available, AssetState.Assigned], null, "assetCode", false, 1, 10);
 
         // Assert
         result.Total.Should().Be(2);
         result.Items.Select(x => x.State).Should().OnlyContain(x =>
-            x == AssetState.Available || x == AssetState.Assgined);
+            x == AssetState.Available || x == AssetState.Assigned);
     }
 }

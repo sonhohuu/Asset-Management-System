@@ -1,14 +1,12 @@
 import { CalendarIcon } from "lucide-react";
 import { useEffect, useState } from "react";
-import { format, getDaysInMonth, isValid, parse } from "date-fns";
+import { format, getDaysInMonth, isValid, parse, startOfDay } from "date-fns";
 
 import { Button } from "@/components/ui/button";
+import { ButtonGroup } from "@/components/ui/button-group";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 type DateFilterProps = {
@@ -16,7 +14,9 @@ type DateFilterProps = {
   onChange: (date: Date | undefined) => void;
   className?: string;
   placeholder?: string;
-};
+  isDisablePast?: boolean;
+  isDisableFuture?: boolean;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">;
 
 const MAX_DAY_BY_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
@@ -40,11 +40,27 @@ export function DateFilter({
   onChange,
   className,
   placeholder = "dd/MM/yyyy",
+  isDisablePast = false,
+  isDisableFuture = false,
+  ...inputProps
 }: Readonly<DateFilterProps>) {
-  const [inputValue, setInputValue] = useState(
-    value ? format(value, "dd/MM/yyyy") : "",
-  );
+  const [inputValue, setInputValue] = useState(value ? format(value, "dd/MM/yyyy") : "");
   const [open, setOpen] = useState(false);
+
+  function isBlockedDate(date: Date) {
+    const normalizedDate = startOfDay(date).getTime();
+    const today = startOfDay(new Date()).getTime();
+
+    if (isDisablePast && normalizedDate < today) {
+      return true;
+    }
+
+    if (isDisableFuture && normalizedDate > today) {
+      return true;
+    }
+
+    return false;
+  }
 
   useEffect(() => {
     if (value && isValid(value)) {
@@ -66,7 +82,7 @@ export function DateFilter({
         const isFullFormat = /^\d{2}\/\d{2}\/\d{4}$/.test(raw);
         if (isFullFormat) {
           const parsed = parse(raw, "dd/MM/yyyy", new Date());
-          onChange(isValid(parsed) ? parsed : undefined);
+          onChange(isValid(parsed) && !isBlockedDate(parsed) ? parsed : undefined);
         } else {
           onChange(undefined);
         }
@@ -86,8 +102,7 @@ export function DateFilter({
     if (ddRaw.length === 2) {
       const day = parseInt(ddRaw, 10);
       const month = mmRaw !== undefined ? parseInt(mmRaw, 10) : undefined;
-      const year =
-        yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+      const year = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
       if (!isNaN(day)) {
         ddResult = String(clampDay(day, month, year)).padStart(2, "0");
       }
@@ -104,12 +119,9 @@ export function DateFilter({
           mmResult = String(clampMonth(month)).padStart(2, "0");
 
           const day = parseInt(ddResult, 10);
-          const year =
-            yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
+          const year = yyyyRaw && yyyyRaw.length === 4 ? parseInt(yyyyRaw, 10) : undefined;
           if (!isNaN(day)) {
-            ddResult = String(
-              clampDay(day, parseInt(mmResult, 10), year),
-            ).padStart(2, "0");
+            ddResult = String(clampDay(day, parseInt(mmResult, 10), year)).padStart(2, "0");
             result = ddResult;
           }
         }
@@ -125,10 +137,7 @@ export function DateFilter({
           const month = parseInt(mmResult, 10);
           const day = parseInt(ddResult, 10);
           if (!isNaN(year) && !isNaN(month) && !isNaN(day)) {
-            const clampedDay = String(clampDay(day, month, year)).padStart(
-              2,
-              "0",
-            );
+            const clampedDay = String(clampDay(day, month, year)).padStart(2, "0");
             result = clampedDay + "/" + mmResult + "/" + yyyyRaw;
           }
         }
@@ -145,7 +154,7 @@ export function DateFilter({
       const isFullFormat = /^\d{2}\/\d{2}\/\d{4}$/.test(result);
       if (isFullFormat) {
         const parsed = parse(result, "dd/MM/yyyy", new Date());
-        onChange(isValid(parsed) ? parsed : undefined);
+        onChange(isValid(parsed) && !isBlockedDate(parsed) ? parsed : undefined);
       } else {
         onChange(undefined);
       }
@@ -155,6 +164,10 @@ export function DateFilter({
   }
 
   function handleCalendarSelect(date: Date | undefined) {
+    if (date && isBlockedDate(date)) {
+      return;
+    }
+
     onChange(date);
     setInputValue(date ? format(date, "dd/MM/yyyy") : "");
     setOpen(false);
@@ -162,38 +175,35 @@ export function DateFilter({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        render={
-          <Button
-            variant="outline"
-            className={cn(
-              "h-9 w-52 justify-between border-border bg-background p-0 font-normal shadow-none",
-              className,
-            )}
-          />
-        }
-      >
-        <input
+      <ButtonGroup className={cn("w-52", className)}>
+        <Input
+          {...inputProps}
           value={inputValue}
           onChange={handleInputChange}
           placeholder={placeholder}
-          className="h-full flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground"
-          onClick={(e) => e.stopPropagation()}
+          className="h-9 shadow-none focus-visible:ring-0"
         />
-        <span className="flex h-full items-center border-l border-border px-2">
+        <PopoverTrigger
+          render={
+            <Button
+              variant="outline"
+              className="h-9 w-9 shrink-0 shadow-none"
+              aria-label="Open date picker"
+            />
+          }>
           <CalendarIcon className="size-4 text-foreground stroke-3" />
-        </span>
-      </PopoverTrigger>
+        </PopoverTrigger>
+      </ButtonGroup>
 
       <PopoverContent
         align="start"
         sideOffset={0}
-        className="w-auto rounded-t-none border-border p-0 shadow-none"
-      >
+        className="w-auto rounded-t-none border-border p-0 shadow-none">
         <Calendar
           mode="single"
           selected={value}
           onSelect={handleCalendarSelect}
+          disabled={isBlockedDate}
         />
       </PopoverContent>
     </Popover>

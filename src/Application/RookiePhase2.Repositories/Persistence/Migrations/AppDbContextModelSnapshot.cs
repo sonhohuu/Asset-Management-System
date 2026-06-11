@@ -74,6 +74,63 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                     b.ToTable("Assets", (string)null);
                 });
 
+            modelBuilder.Entity("RookiePhase2.Domain.Entities.Assignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("AssignedToUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DeleterId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastModifiedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("ReturnedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("AssignedToUserId");
+
+                    b.ToTable("Assignments", (string)null);
+                });
+
             modelBuilder.Entity("RookiePhase2.Domain.Entities.Category", b =>
                 {
                     b.Property<Guid>("Id")
@@ -246,6 +303,33 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                     b.Navigation("Category");
                 });
 
+            modelBuilder.Entity("RookiePhase2.Domain.Entities.Assignment", b =>
+                {
+                    b.HasOne("RookiePhase2.Domain.Entities.Asset", "Asset")
+                        .WithMany("HistoricalAssignments")
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RookiePhase2.Domain.Entities.User", "AssignedByUser")
+                        .WithMany("AssignmentsCreated")
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("RookiePhase2.Domain.Entities.User", "AssignedToUser")
+                        .WithMany("AssignmentsReceived")
+                        .HasForeignKey("AssignedToUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Asset");
+
+                    b.Navigation("AssignedByUser");
+
+                    b.Navigation("AssignedToUser");
+                });
+
             modelBuilder.Entity("RookiePhase2.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("RookiePhase2.Domain.Entities.User", "User")
@@ -257,6 +341,11 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("RookiePhase2.Domain.Entities.Asset", b =>
+                {
+                    b.Navigation("HistoricalAssignments");
+                });
+
             modelBuilder.Entity("RookiePhase2.Domain.Entities.Category", b =>
                 {
                     b.Navigation("Assets");
@@ -264,6 +353,10 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
 
             modelBuilder.Entity("RookiePhase2.Domain.Entities.User", b =>
                 {
+                    b.Navigation("AssignmentsCreated");
+
+                    b.Navigation("AssignmentsReceived");
+
                     b.Navigation("RefreshTokens");
                 });
 #pragma warning restore 612, 618

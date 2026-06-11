@@ -5,18 +5,15 @@ import type { Paginate } from "@/shared/types/paginate";
 import type { ApiResponse } from "@/shared/types/api.types";
 
 import { format } from "date-fns";
-import type {
-  Asset,
-  EditAssetFormValues,
-} from "../types/asset.types";
+import type { Asset, EditAssetRequest } from "../types/asset.types";
 import type { CreateAssetFormValues } from "../schemas/asset.schema";
 
 const STATE_MAP: Record<string, number> = {
-  Available:           0,
-  NotAvailable:        1,
-  Assigned:            2,
+  Available: 0,
+  NotAvailable: 1,
+  Assigned: 2,
   WaitingForRecycling: 3,
-  Recycled:            4,
+  Recycled: 4,
 };
 
 const STATE_REVERSE: Record<number, string> = {
@@ -28,43 +25,51 @@ const STATE_REVERSE: Record<number, string> = {
 };
 
 export const assetApi = {
-  async getAssets(params: GetAssetListParams): Promise<PagedResult<AssetListItem>> {
-    const { data: apiResponse } = await apiClient.get<{ data: Paginate<{
-      id: string;
-      assetCode: string;
-      assetName: string;
-      categoryName: string;
-      state: number;
-      location?: string;
-    }> }>(
-      "/asset",
-      {
-        params: {
-          ...params,
-          states: params.states?.map((s) => STATE_MAP[s]).filter((n) => n !== undefined),
-        },
-        paramsSerializer: (p) =>
-          Object.entries(p)
-            .flatMap(([k, v]) =>
-              Array.isArray(v)
-                ? v.map((item) => `${encodeURIComponent(k)}=${encodeURIComponent(item)}`)
-                : v != null ? [`${encodeURIComponent(k)}=${encodeURIComponent(v)}`] : [],
-            )
-            .join("&"),
+  async getAssets(
+    params: GetAssetListParams,
+  ): Promise<PagedResult<AssetListItem>> {
+    const { data: apiResponse } = await apiClient.get<{
+      data: Paginate<{
+        id: string;
+        assetCode: string;
+        assetName: string;
+        categoryName: string;
+        state: number;
+        location?: string;
+      }>;
+    }>("/asset", {
+      params: {
+        ...params,
+        states: params.states
+          ?.map((s) => STATE_MAP[s])
+          .filter((n) => n !== undefined),
       },
-    );
+      paramsSerializer: (p) =>
+        Object.entries(p)
+          .flatMap(([k, v]) =>
+            Array.isArray(v)
+              ? v.map(
+                  (item) =>
+                    `${encodeURIComponent(k)}=${encodeURIComponent(item)}`,
+                )
+              : v != null
+                ? [`${encodeURIComponent(k)}=${encodeURIComponent(v)}`]
+                : [],
+          )
+          .join("&"),
+    });
     const p = apiResponse.data;
     return {
       items: p.items.map((item) => ({
-        id:        item.id,
+        id: item.id,
         assetCode: item.assetCode,
         assetName: item.assetName,
-        category:  item.categoryName,
-        state:     STATE_REVERSE[item.state] ?? String(item.state),
-        location:  item.location ?? "",
+        category: item.categoryName,
+        state: STATE_REVERSE[item.state] ?? String(item.state),
+        location: item.location ?? "",
       })),
-      page:       p.page,
-      pageSize:   p.size,
+      page: p.page,
+      pageSize: p.size,
       totalCount: p.total,
       totalPages: p.totalPages,
     };
@@ -84,41 +89,43 @@ export const assetApi = {
   },
 
   async createAsset(values: CreateAssetFormValues): Promise<AssetListItem> {
-    const { data: apiResponse } = await apiClient.post<ApiResponse<{
-      id: string;
-      assetCode: string;
-      assetName: string;
-      categoryName: string;
-      state: number;
-      location: string;
-    }>>("/asset", {
-      assetName:     values.name.trim(),
-      categoryId:    values.categoryId,
+    const { data: apiResponse } = await apiClient.post<
+      ApiResponse<{
+        id: string;
+        assetCode: string;
+        assetName: string;
+        categoryName: string;
+        state: number;
+        location: string;
+      }>
+    >("/asset", {
+      assetName: values.name.trim(),
+      categoryId: values.categoryId,
       specification: values.specification.trim(),
       installedDate: values.installedDate,
-      state:         STATE_MAP[values.state],
+      state: STATE_MAP[values.state],
     });
     const d = apiResponse.data;
     return {
-      id:        d.id,
+      id: d.id,
       assetCode: d.assetCode,
       assetName: d.assetName,
-      category:  d.categoryName,
-      state:     STATE_REVERSE[d.state] ?? "Available",
-      location:  d.location,
+      category: d.categoryName,
+      state: STATE_REVERSE[d.state] ?? "Available",
+      location: d.location,
     };
   },
 
-  async updateAsset(id: string, values: EditAssetFormValues): Promise<void> {
+  async updateAsset(id: string, values: EditAssetRequest): Promise<void> {
     await apiClient.put(`/asset/${id}`, {
-      name:          values.name.trim(),
+      name: values.name.trim(),
       specification: values.specification.trim(),
-      installedDate: values.installedDate!,
-      state:         STATE_MAP[values.state],
+      installedDate: values.installedDate,
+      state: STATE_MAP[values.state],
     });
   },
 
   async deleteAsset(id: string): Promise<void> {
     await apiClient.delete(`/asset/${id}`);
-  }
+  },
 };

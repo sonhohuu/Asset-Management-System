@@ -44,6 +44,39 @@ public class UserService(IUserRepository userRepository,
         };
     }
 
+    public async Task<TResult<UserPageLookupResponse>> GetUserPageAsync(
+        Guid id,
+        GetUserPageLookupRequest request)
+    {
+        var admin = await userRepository.GetUserByIdAsync(currentUserService.UserId!.Value)
+            ?? throw new NotFoundException("Admin user not found.");
+
+        var sortDesc = request.SortDir.Equals("desc", StringComparison.OrdinalIgnoreCase);
+        var orderedUserIds = await userRepository.GetOrderedUserIdsAsync(
+            admin.Location,
+            request.Search?.Trim(),
+            request.Type,
+            request.SortBy,
+            sortDesc);
+
+        var userIndex = orderedUserIds.FindIndex(userId => userId == id);
+        if (userIndex < 0)
+            return TResult<UserPageLookupResponse>.Failure("User not found.", ErrorCodes.NOT_FOUND);
+
+        var totalCount = orderedUserIds.Count;
+        var totalPages = Math.Max(1, (int)Math.Ceiling(totalCount / (double)request.PageSize));
+        var page = (userIndex / request.PageSize) + 1;
+
+        return TResult<UserPageLookupResponse>.Success(new UserPageLookupResponse
+        {
+            UserId = id,
+            Page = page,
+            PageSize = request.PageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages,
+        });
+    }
+
     public async Task<TResult> DisableUser(Guid id)
     {
         var user = await userRepository.GetUserByIdAsync(id);
@@ -53,14 +86,20 @@ public class UserService(IUserRepository userRepository,
             return TResult.Failure("User can't disable yourself", ErrorCodes.BAD_REQUEST);
         }
 
-        if (user != null)
-        {
-            await userRepository.DeleteAsync(user);
-            await userRepository.SaveChangesAsync();
+        if(user == null)
+            return TResult.Failure("User not found.", ErrorCodes.NOT_FOUND);
 
-            return TResult.Success();
-        }
-        return TResult.Failure("User not found", ErrorCodes.BAD_REQUEST);
+        var hasActiveAssignments = user.AssignmentsReceived.Any(a =>
+            a.State != AssignmentState.Declined &&
+            a.State != AssignmentState.Returned);
+
+        if (hasActiveAssignments)
+            return TResult.Failure("Cannot disable user with valid assignments", ErrorCodes.BAD_REQUEST);
+
+        await userRepository.DeleteAsync(user);
+        await userRepository.SaveChangesAsync();
+
+        return TResult.Success();
     }
 
     public async Task<TResult<User>> CreateUser(CreateUserRequest request)

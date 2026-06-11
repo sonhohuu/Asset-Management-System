@@ -6,14 +6,16 @@ import { ManageUserPage } from "@/features/users/ManageUserPage";
 import { ManageAssetPage } from "@/features/assets/ManageAssetPage";
 import { ManageAssignmentPage } from "@/features/assignments/ManageAssignmentPage";
 import { RequestForReturningPage } from "@/features/returning-requests/RequestForReturningPage";
-import { ReportPage } from "@/features/report/ReportPage";
+// TODO: Uncomment when ReportPage is ready
+// import { ReportPage } from "@/features/report/ReportPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ComponentsDemoPage } from "@/pages/ComponentsDemoPage";
 import { CreateUserPage } from "@/features/users/CreateUserPage";
 import { EditUserPage } from "@/features/users/EditUserPage";
 import { EditAssetPage } from "@/features/assets/EditAssetPage";
 import { CreateAssetPage } from "@/features/assets/CreateAssetPage";
-import { CreateCategoryPage } from "@/features/categories/CreateCategoryPage";
+import { CreateAssignmentPage } from "@/features/assignments/CreateAssignmentPage";
+import { EditAssignmentPage } from "@/features/assignments/EditAssignmentPage";
 
 export type UserRole = "Admin" | "Staff";
 
@@ -121,21 +123,28 @@ export const appRoutes: AppRoute[] = [
   },
 
   {
-    path: "/assets/category/create",
-    label: "Manage Asset",
-    title: "Manage Asset",
-    element: <CreateCategoryPage />,
-    allowedRoles: ["Admin"],
-    showInSidebar: false,
-  },
-
-  {
     path: "/assignments",
     label: "Manage Assignment",
     title: "Manage Assignment",
     element: <ManageAssignmentPage />,
     allowedRoles: ["Admin"],
     showInSidebar: true,
+  },
+
+  {
+    path: "/assignments/create",
+    label: "Create New Assignment",
+    title: "Create Assignment",
+    element: <CreateAssignmentPage />,
+    allowedRoles: ["Admin"],
+  },
+
+  {
+    path: "/assignments/:id/edit",
+    label: "Edit Assignment",
+    title: "Edit Assignment",
+    element: <EditAssignmentPage />,
+    allowedRoles: ["Admin"],
   },
 
   {
@@ -147,12 +156,13 @@ export const appRoutes: AppRoute[] = [
     showInSidebar: true,
   },
 
-  {
-    path: "/reports",
-    label: "Report",
-    title: "Report",
-    element: <ReportPage />,
-    allowedRoles: ["Admin"],
-    showInSidebar: true,
-  },
+  // TODO: Uncomment when ReportPage is ready
+  // {
+  //   path: "/reports",
+  //   label: "Report",
+  //   title: "Report",
+  //   element: <ReportPage />,
+  //   allowedRoles: ["Admin"],
+  //   showInSidebar: true,
+  // },
 ];

@@ -22,7 +22,7 @@ public static class AssetsData
             AssetName = "Monitor Samsung 24 inch",
             CategoryId = new Guid("8A8F5D1D-1F39-4A4E-9D8E-0F6F0F9A1002"),
             InstalledDate = new DateTime(2022, 2, 1),
-            State = AssetState.Assgined,
+            State = AssetState.Assigned,
             Location = Location.HCM,
             Specification = "Resolution: 1920x1080, Refresh Rate: 60Hz, Panel Type: IPS, Ports: HDMI, VGA"
         },
@@ -33,7 +33,7 @@ public static class AssetsData
             AssetName = "Personal Computer HP EliteDesk 800 G6",
             CategoryId = new Guid("8A8F5D1D-1F39-4A4E-9D8E-0F6F0F9A1003"),
             InstalledDate = new DateTime(2022, 3, 1),
-            State = AssetState.Assgined,
+            State = AssetState.Assigned,
             Location = Location.HCM,
             Specification = "CPU: Intel Core i5-10500, RAM: 8GB, Storage: 256GB SSD, GPU: Integrated Intel UHD Graphics 630"
         },
@@ -66,7 +66,7 @@ public static class AssetsData
             AssetName = "Personal Computer Dell OptiPlex 7080",
             CategoryId = new Guid("8A8F5D1D-1F39-4A4E-9D8E-0F6F0F9A1003"),
             InstalledDate = new DateTime(2022, 6, 1),
-            State = AssetState.Assgined,
+            State = AssetState.Assigned,
             Location = Location.HCM,
             Specification = "CPU: Intel Core i7-10700, RAM: 16GB, Storage: 512GB SSD, GPU: Integrated Intel UHD Graphics 630"
         },
@@ -99,7 +99,7 @@ public static class AssetsData
             AssetName = "Personal Computer HP ProDesk 600 G6",
             CategoryId = new Guid("8A8F5D1D-1F39-4A4E-9D8E-0F6F0F9A1003"),
             InstalledDate = new DateTime(2022, 9, 1),
-            State = AssetState.Assgined,
+            State = AssetState.Assigned,
             Location = Location.HCM,
             Specification = "CPU: Intel Core i5-10500, RAM: 8GB, Storage: 256GB SSD, GPU: Integrated Intel UHD Graphics 630"
         }

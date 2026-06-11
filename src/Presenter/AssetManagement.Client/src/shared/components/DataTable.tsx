@@ -23,10 +23,12 @@ export type ColumnDefinition<TData> = {
   key: keyof TData | string;
   header: string;
   sortable?: boolean;
+  showHeaderBorder?: boolean;
   width?: string;
   className?: string;
   headerClassName?: string;
-  render?: (row: TData) => ReactNode;
+  testId?: string;
+  render?: (row: TData, rowIndex: number) => ReactNode;
 };
 
 type DataTableProps<TData> = {
@@ -40,6 +42,8 @@ type DataTableProps<TData> = {
   onRowClick?: (row: TData) => void;
 
   className?: string;
+  containerClassName?: string;
+  stickyHeader?: boolean;
   emptyMessage?: string;
 };
 
@@ -51,24 +55,18 @@ export function DataTable<TData>({
   onSort,
   onRowClick,
   className,
+  containerClassName,
+  stickyHeader = false,
   emptyMessage = "no data found.",
 }: Readonly<DataTableProps<TData>>) {
   function getNextSort(column: string): SortState | undefined {
     if (sort?.column !== column) {
-      return {
-        column,
-        direction: "asc",
-      };
+      return { column, direction: "asc" };
     }
-
-    if (sort.direction === "asc") {
-      return {
-        column,
-        direction: "desc",
-      };
-    }
-
-    return undefined;
+    return {
+      column,
+      direction: sort.direction === "asc" ? "desc" : "asc",
+    };
   }
 
   function renderSortIcon(column: ColumnDefinition<TData>) {
@@ -89,6 +87,7 @@ export function DataTable<TData>({
 
   return (
     <Table
+      containerClassName={containerClassName}
       className={cn(
         "min-w-max border-separate border-spacing-x-4 border-spacing-y-0",
         className,
@@ -98,14 +97,18 @@ export function DataTable<TData>({
         <TableRow className="border-0 hover:bg-transparent">
           {columns.map((column, index) => {
             const isLastColumn = index === columns.length - 1;
+            const showHeaderBorder = column.showHeaderBorder ?? true;
 
             return (
               <TableHead
                 key={String(column.key)}
+                data-testid={column.testId}
                 style={{ width: column.width }}
                 className={cn(
-                  "h-8 border-b-2 border-zinc-600 px-0 pb-1 align-bottom text-sm font-semibold text-foreground",
-                  isLastColumn && "border-b-0",
+                  "h-8 px-0 pb-1 align-bottom text-sm font-semibold text-foreground",
+                  stickyHeader && "sticky top-0 z-10 bg-white",
+                  showHeaderBorder && "border-b-2 border-zinc-600",
+                  isLastColumn && showHeaderBorder && "border-b-0",
                   column.sortable && "cursor-pointer select-none",
                   column.headerClassName,
                 )}
@@ -138,9 +141,10 @@ export function DataTable<TData>({
             </TableCell>
           </TableRow>
         ) : (
-          data.map((row) => (
+          data.map((row, rowIndex) => (
             <TableRow
               key={rowKey(row)}
+              id={rowKey(row)}
               onClick={() => onRowClick?.(row)}
               className={cn(
                 "border-0 hover:bg-transparent",
@@ -160,7 +164,7 @@ export function DataTable<TData>({
                     )}
                   >
                     {column.render
-                      ? column.render(row)
+                      ? column.render(row, rowIndex)
                       : String(row[column.key as keyof TData] ?? "")}
                   </TableCell>
                 );

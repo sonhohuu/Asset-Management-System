@@ -3,7 +3,6 @@ using RookiePhase2.Contracts.Responses.Assets;
 using RookiePhase2.Services.Common.Exceptions;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.Asset;
-using RookiePhase2.Domain.Abstraction;
 using RookiePhase2.Domain.Enums;
 
 namespace RookiePhase2.Services.Services;
@@ -62,6 +61,14 @@ public class AssetService(IAssetRepository assetRepository,
             InstalledDate = DateTime.SpecifyKind(asset.InstalledDate, DateTimeKind.Utc),
             State = asset.State,
             Location = asset.Location.ToString(),
+            HistoricalAssignments = asset.HistoricalAssignments.Select(a => new AssetHistoryAssignmentResponse
+            {
+                Id = a.Id,
+                AssignedTo = a.AssignedToUser.Username,
+                AssignedBy = a.AssignedByUser.Username,
+                AssignedDate = DateTime.SpecifyKind(a.AssignedDate, DateTimeKind.Utc),
+                ReturnedDate = DateTime.SpecifyKind(a.ReturnedDate, DateTimeKind.Utc)
+            }).ToList()
         };
 
         return TResult<AssetDetailResponse>.Success(response);
@@ -117,7 +124,7 @@ public class AssetService(IAssetRepository assetRepository,
             Specification = asset.Specification,
             InstalledDate = asset.InstalledDate,
             State = asset.State,
-            Location = asset.Location.ToString(),
+            Location = asset.Location.ToString()
         };
 
         return TResult<AssetDetailResponse>.Success(response);
@@ -166,10 +173,15 @@ public class AssetService(IAssetRepository assetRepository,
 
         if (asset != null)
         {
-            if (asset.State == AssetState.Assgined)
+            if (asset.State == AssetState.Assigned)
             {
                 return TResult.Failure("Cannot delete an assigned asset.", ErrorCodes.BAD_REQUEST);
             }
+            if (asset.HistoricalAssignments != null && asset.HistoricalAssignments.Any())
+            {
+                return TResult.Failure("Cannot delete an asset with historical assignments.", ErrorCodes.BAD_REQUEST);
+            }
+        
             await assetRepository.DeleteAsync(asset);
             await assetRepository.SaveChangesAsync();
             return TResult.Success();

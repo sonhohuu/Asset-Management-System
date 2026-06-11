@@ -105,6 +105,7 @@ export function AppPagination({
               variant="outline"
               disabled={!canGoPrevious}
               onClick={() => onPageChange(pageNumber - 1)}
+              data-testid="paginationPrev"
               className="h-9 rounded-none rounded-l-md border-zinc-300 px-3 text-primary disabled:text-muted-foreground disabled:opacity-60"
             >
               Previous
@@ -130,6 +131,7 @@ export function AppPagination({
                   type="button"
                   variant={isActive ? "default" : "outline"}
                   onClick={() => onPageChange(page)}
+                  id={"page-" + page}
                   className={cn(
                     "h-9 min-w-9 rounded-none border-zinc-300 px-3",
                     "border-l-0",
@@ -150,6 +152,7 @@ export function AppPagination({
               variant="outline"
               disabled={!canGoNext}
               onClick={() => onPageChange(pageNumber + 1)}
+              data-testid="paginationNext"
               className="h-9 rounded-none rounded-r-md border-l-0 border-zinc-300 px-3 text-primary disabled:text-muted-foreground disabled:opacity-60"
             >
               Next

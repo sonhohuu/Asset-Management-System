@@ -6,7 +6,7 @@ export const editAssetSchema = z.object({
     .min(1, "Asset Name is required.")
     .max(50, "Asset Name must be at most 50 characters.")
     .regex(
-      /^[\p{L}\p{N}\s\-/(),. ]+$/u,
+      /^[\p{L}\p{N}\s\-/(),.]+$/u,
       "Asset Name contains invalid characters.",
     ),
 
@@ -21,7 +21,13 @@ export const editAssetSchema = z.object({
   ),
 
   state: z.enum(
-    ["Available", "NotAvailable", "Assigned", "WaitingForRecycling", "Recycled"],
+    [
+      "Available",
+      "NotAvailable",
+      "Assigned",
+      "WaitingForRecycling",
+      "Recycled",
+    ],
     { message: "Invalid state." },
   ),
 });
@@ -34,7 +40,7 @@ export const createAssetSchema = z.object({
     .min(1, "Asset Name is required.")
     .max(50, "Asset Name must be at most 50 characters.")
     .regex(
-      /^[\p{L}\p{N}\s\-/(),. ]+$/u,
+      /^[\p{L}\p{N}\s\-/(),.]+$/u,
       "Asset Name contains invalid characters.",
     ),
 

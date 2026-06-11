@@ -17,6 +17,12 @@ public interface IUserRepository : IRepository<User>
         bool sortDesc,
         int page,
         int pageSize);
+    Task<List<Guid>> GetOrderedUserIdsAsync(
+        Location location,
+        string? search,
+        Role? type,
+        string sortBy,
+        bool sortDesc);
     public Task<User> GetUserByIdAsync(Guid id);
     Task<int> CountUserContainUsernameAsync(string userName);
     Task<int> CountAsync(Expression<Func<User, bool>> predicate);

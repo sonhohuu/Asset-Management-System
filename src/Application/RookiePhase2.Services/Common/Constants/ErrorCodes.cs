@@ -25,6 +25,7 @@ public static class MessageKey
     public const string InvalidFormat = "{0} contains invalid characters.";
     public const string InvalidValue = "Invalid {0}.";
     public const string NotFound = "{0} not found.";
+    public const string InvalidStatus = "{0} cannot be performed when the status is not {1}.";
 
     #endregion
 

@@ -11,7 +11,12 @@ export type UserRow = {
   hasValidAssignments: boolean;
 };
 
-export type UserSortBy = "staffCode" | "fullName" | "joinedDate" | "type" | "createdDate";
+export type UserSortBy =
+  | "staffCode"
+  | "fullName"
+  | "joinedDate"
+  | "type"
+  | "createdDate";
 
 export type SortDir = "asc" | "desc";
 
@@ -39,9 +44,9 @@ export interface CreateUserFormValues {
 export interface CreateUserPayload {
   firstName: string;
   lastName: string;
-  dateOfBirth: string;
+  dateOfBirth: Date;
   gender: number;
-  joinedDate: string;
+  joinedDate: Date;
   type: number;
 }
 

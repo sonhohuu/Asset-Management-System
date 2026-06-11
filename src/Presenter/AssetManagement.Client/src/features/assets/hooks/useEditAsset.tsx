@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { assetApi } from "../api/asset.api";
-import type { EditAssetFormValues } from "../types/asset.types";
+import type { EditAssetFormValues } from "../schemas/asset.schema";
 
 export function useEditAsset() {
   const queryClient = useQueryClient();

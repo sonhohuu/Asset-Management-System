@@ -30,7 +30,9 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
 
     public async Task<User> GetUserByIdAsync(Guid id)
     {
-        return await context.Users.FindAsync(id);
+        return await context.Users
+            .Include(u => u.AssignmentsReceived)
+            .FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public Task<IPaginate<User>> GetUsersAsync(
@@ -72,6 +74,49 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
 
         IPaginate<User> result = new Paginate<User>(query, page, pageSize, 1);
         return Task.FromResult(result);
+    }
+
+    public async Task<List<Guid>> GetOrderedUserIdsAsync(
+        Location location,
+        string? search,
+        Role? type,
+        string sortBy,
+        bool sortDesc)
+    {
+        var query = context.Users.Where(u => u.Location == location);
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var lower = search.ToLower();
+            query = query.Where(u =>
+                (u.FirstName + " " + u.LastName).ToLower().Contains(lower) ||
+                u.StaffCode.ToLower().Contains(lower));
+        }
+
+        if (type.HasValue)
+            query = query.Where(u => u.Role == type.Value);
+
+        query = (sortBy, sortDesc) switch
+        {
+            ("staffCode",   true)  => query.OrderByDescending(u => u.StaffCode).ThenByDescending(u => u.CreatedAtUtc),
+            ("staffCode",   false) => query.OrderBy(u => u.StaffCode).ThenByDescending(u => u.CreatedAtUtc),
+            ("fullName",    true)  => query.OrderByDescending(u => u.FirstName).ThenByDescending(u => u.CreatedAtUtc),
+            ("fullName",    false) => query.OrderBy(u => u.FirstName).ThenByDescending(u => u.CreatedAtUtc),
+            ("username",    true)  => query.OrderByDescending(u => u.Username).ThenByDescending(u => u.CreatedAtUtc),
+            ("username",    false) => query.OrderBy(u => u.Username).ThenByDescending(u => u.CreatedAtUtc),
+            ("type",        true)  => query.OrderByDescending(u => u.Role).ThenByDescending(u => u.CreatedAtUtc),
+            ("type",        false) => query.OrderBy(u => u.Role).ThenByDescending(u => u.CreatedAtUtc),
+            ("joinedDate",  true)  => query.OrderByDescending(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+            ("joinedDate",  false) => query.OrderBy(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+            ("createdDate", true)  => query.OrderByDescending(u => u.CreatedAtUtc),
+            ("createdDate", false) => query.OrderBy(u => u.CreatedAtUtc),
+            ("lastModifiedDate", true) => query.OrderByDescending(a => a.LastModifiedAtUtc),
+            ("lastModifiedDate", false) => query.OrderBy(a => a.LastModifiedAtUtc),
+            (_,             true)  => query.OrderByDescending(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+            (_,             false) => query.OrderBy(u => u.JoinedDate).ThenByDescending(u => u.CreatedAtUtc),
+        };
+
+        return await query.Select(u => u.Id).ToListAsync();
     }
     public async Task<int> CountAsync(Expression<Func<User, bool>> predicate)
     {
