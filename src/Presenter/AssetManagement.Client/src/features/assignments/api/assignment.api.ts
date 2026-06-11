@@ -54,9 +54,7 @@ export const assignmentApi = {
                     `${encodeURIComponent(key)}=${encodeURIComponent(item)}`,
                 )
               : value != null
-                ? [
-                    `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
-                  ]
+                ? [`${encodeURIComponent(key)}=${encodeURIComponent(value)}`]
                 : [],
           )
           .join("&"),
@@ -76,38 +74,61 @@ export const assignmentApi = {
   },
 
   async getAssignmentById(id: string): Promise<AssignmentDetail> {
-    const response = await apiClient.get<ApiResponse<AssignmentDetail>>(`/assignments/${id}`);
+    const response = await apiClient.get<ApiResponse<AssignmentDetail>>(
+      `/assignments/${id}`,
+    );
     const data = response?.data?.data;
     if (!data) {
-      throw new Error(response?.data?.message ?? "Cannot load assignment detail.");
+      throw new Error(
+        response?.data?.message ?? "Cannot load assignment detail.",
+      );
     }
     return data;
   },
 
-  async getAssignmentByIdWithFullName(id: string): Promise<AssignmentDetailWithUserFullName> {
-    const response = await apiClient.get<ApiResponse<AssignmentDetailWithUserFullName>>(
-      `/assignments/with-fullname/${id}`,
-    );
+  async getAssignmentByIdWithFullName(
+    id: string,
+  ): Promise<AssignmentDetailWithUserFullName> {
+    const response = await apiClient.get<
+      ApiResponse<AssignmentDetailWithUserFullName>
+    >(`/assignments/with-fullname/${id}`);
     const data = response?.data?.data;
     if (!data) {
-      throw new Error(response?.data?.message ?? "Cannot load assignment detail.");
+      throw new Error(
+        response?.data?.message ?? "Cannot load assignment detail.",
+      );
     }
     return data;
   },
 
   async createAssignment(values: CreateAssignmentFormValues): Promise<object> {
-    const { data: apiResponse } = await apiClient.post<ApiResponse<object>>("/assignments", {
-      assetId: values.assetId.trim(),
-      assignedToUserId: values.userId.trim(),
-      assignedDate: toUtcDate(values.assignedDate),
-      note: values.note.trim(),
-    });
+    const { data: apiResponse } = await apiClient.post<ApiResponse<object>>(
+      "/assignments",
+      {
+        assetId: values.assetId.trim(),
+        assignedToUserId: values.userId.trim(),
+        assignedDate: toUtcDate(values.assignedDate),
+        note: values.note.trim(),
+      },
+    );
     const result = apiResponse.data;
     console.log(apiResponse);
     return result;
   },
 
-  async updateAssignment(id: string, values: UpdateAssignmentRequest): Promise<void> {
+  async updateAssignment(
+    id: string,
+    values: UpdateAssignmentRequest,
+  ): Promise<void> {
     await apiClient.put(`/assignments/${id}`, values);
+  },
+
+  async deleteAssignment(assignmentId: string): Promise<void> {
+    // TODO: Call the delete assignment API when the endpoint is available.
+    console.warn(
+      "deleteAssignment is not implemented yet. Assignment ID:",
+      assignmentId,
+    );
+    void assignmentId;
   },
 };
