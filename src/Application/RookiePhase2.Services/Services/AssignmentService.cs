@@ -1,4 +1,5 @@
 using RookiePhase2.Contracts.Requests.Assignments;
+using RookiePhase2.Contracts.Responses.Assets;
 using RookiePhase2.Contracts.Responses.Assignments;
 using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Exceptions;
@@ -294,5 +295,42 @@ public class AssignmentService(IAssetRepository assetRepository,
         await assignmentRepository.UpdateAsync(assignment);
         await assignmentRepository.SaveChangesAsync();
         return TResult.Success();
+    }
+
+    public async Task<TResult<IPaginate<AssetHistoryAssignmentResponse>>> GetAssetHistoryAssignmentsAsync(GetAssignmentsByAssetIdRequest request)
+    {
+        var asset = await assetRepository.GetAssetByIdAsync(request.AssetId);
+        if (asset == null)
+            return TResult<IPaginate<AssetHistoryAssignmentResponse>>.Failure(
+                string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+
+        var states = new List<AssignmentState>
+    {
+        AssignmentState.Returned,
+        AssignmentState.Accepted
+    };
+
+        var assignments = await assignmentRepository.GetAssignmentsByAssetIdAsync(
+            request.AssetId,
+            states,
+            sortDesc: true,
+            request.Page,
+            request.PageSize);
+
+        return TResult<IPaginate<AssetHistoryAssignmentResponse>>.Success(new Paginate<AssetHistoryAssignmentResponse>
+        {
+            Page = assignments.Page,
+            Size = assignments.Size,
+            Total = assignments.Total,
+            TotalPages = assignments.TotalPages,
+            Items = assignments.Items.Select(a => new AssetHistoryAssignmentResponse
+            {
+                Id = a.Id,
+                AssignedTo = a.AssignedToUser.Username,
+                AssignedBy = a.AssignedByUser.Username,
+                AssignedDate = DateTime.SpecifyKind(a.AssignedDate, DateTimeKind.Utc),
+                ReturnedDate = DateTime.SpecifyKind(a.ReturnedDate, DateTimeKind.Utc)
+            }).ToList()
+        });
     }
 }

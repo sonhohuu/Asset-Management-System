@@ -148,4 +148,30 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
         IPaginate<Assignment> result = new Paginate<Assignment>(query, page, pageSize, 1);
         return Task.FromResult(result);
     }
+
+    public Task<IPaginate<Assignment>> GetAssignmentsByAssetIdAsync(
+        Guid assetId,
+        List<AssignmentState>? states,
+        bool sortDesc,
+        int page,
+        int pageSize)
+    {
+        var query = context.Assignments
+            .AsNoTracking()
+            .Include(a => a.AssignedToUser)
+            .Include(a => a.AssignedByUser)
+            .Where(a => a.AssetId == assetId);
+
+        if (states is { Count: > 0 })
+        {
+            query = query.Where(a => states.Contains(a.State));
+        }
+
+        query = sortDesc
+            ? query.OrderByDescending(a => a.AssignedDate).ThenByDescending(a => a.CreatedAtUtc)
+            : query.OrderBy(a => a.AssignedDate).ThenByDescending(a => a.CreatedAtUtc);
+
+        IPaginate<Assignment> result = new Paginate<Assignment>(query, page, pageSize, 1);
+        return Task.FromResult(result);
+    }
 }

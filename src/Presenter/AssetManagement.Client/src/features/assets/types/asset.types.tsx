@@ -42,7 +42,7 @@ export interface HistoricalAssignment {
   assignedDate: Date;
   assignedTo: string;
   assignedBy: string;
-  returnedDate: Date;
+  returnedDate: Date | null;
 }
 
 export interface EditAssetRequest {
@@ -69,3 +69,10 @@ export type AssetQueryState = {
   page: number;
   pageSize: number;
 };
+
+export type AssetHistoryQueryState = {
+  page: number;
+  pageSize: number;
+  assetId: string;
+};
+

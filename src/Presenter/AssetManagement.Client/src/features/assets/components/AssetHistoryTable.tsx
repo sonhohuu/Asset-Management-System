@@ -17,12 +17,12 @@ export function AssetHistoryTable({
 
   return (
     <DataTable
-    data={assignments}
-    columns={historyColumns}
-    rowKey={(row) => row.id}
-    emptyMessage="No historical assignments."
-    className="w-full"
-    containerClassName="-mx-4"
-  />
+      data={assignments}
+      columns={historyColumns}
+      rowKey={(row) => row.id}
+      emptyMessage="No historical assignments."
+      className="w-full"
+      containerClassName="-mx-4"
+    />
   );
 }
