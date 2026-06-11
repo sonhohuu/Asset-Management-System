@@ -213,7 +213,7 @@ public class AssignmentService(IAssetRepository assetRepository,
             Specification = assignment.Asset.Specification,
             AssignedTo = assignment.AssignedToUser.Username,
             AssignedBy = assignment.AssignedByUser.Username,
-            AssignedDate = DateOnly.FromDateTime(assignment.AssignedDate),
+            AssignedDate = assignment.AssignedDate,
             State = (int)assignment.State,
             Note = assignment.Note,
         };

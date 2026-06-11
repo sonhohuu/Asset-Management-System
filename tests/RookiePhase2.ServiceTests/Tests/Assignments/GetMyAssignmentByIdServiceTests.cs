@@ -72,7 +72,7 @@ public class GetMyAssignmentByIdServiceTests : AssignmentServiceTestBase
         result.Data.Specification.Should().Be(assignment.Asset.Specification);
         result.Data.AssignedTo.Should().Be(assignment.AssignedToUser.Username);
         result.Data.AssignedBy.Should().Be(assignment.AssignedByUser.Username);
-        result.Data.AssignedDate.Should().Be(DateOnly.FromDateTime(assignment.AssignedDate));
+        result.Data.AssignedDate.Should().Be(assignment.AssignedDate);
         result.Data.State.Should().Be((int)assignment.State);
         result.Data.Note.Should().Be(assignment.Note);
     }

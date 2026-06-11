@@ -29,7 +29,7 @@ public class GetMyAssignmentsControllerTests
         Specification = "Core i7, 16GB RAM",
         AssignedTo = "johndoe",
         AssignedBy = "adminuser",
-        AssignedDate = new DateOnly(2026, 1, 10),
+        AssignedDate = new DateTime(2026, 1, 10),
         State = 0,
         Note = "Handle with care",
     };
