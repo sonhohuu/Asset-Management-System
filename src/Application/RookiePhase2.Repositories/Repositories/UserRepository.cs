@@ -30,7 +30,9 @@ public class UserRepository(AppDbContext context) : Repository<User>(context), I
 
     public async Task<User> GetUserByIdAsync(Guid id)
     {
-        return await context.Users.FindAsync(id);
+        return await context.Users
+            .Include(u => u.AssignmentsReceived)
+            .FirstOrDefaultAsync(u => u.Id == id);
     }
 
     public Task<IPaginate<User>> GetUsersAsync(

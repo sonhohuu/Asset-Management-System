@@ -3,7 +3,6 @@ using RookiePhase2.Contracts.Responses.Assets;
 using RookiePhase2.Services.Common.Exceptions;
 using RookiePhase2.Services.Common.Models;
 using RookiePhase2.Services.Validators.Asset;
-using RookiePhase2.Domain.Abstraction;
 using RookiePhase2.Domain.Enums;
 
 namespace RookiePhase2.Services.Services;

@@ -53,14 +53,20 @@ public class UserService(IUserRepository userRepository,
             return TResult.Failure("User can't disable yourself", ErrorCodes.BAD_REQUEST);
         }
 
-        if (user != null)
-        {
-            await userRepository.DeleteAsync(user);
-            await userRepository.SaveChangesAsync();
+        if(user == null)
+            return TResult.Failure("User not found.", ErrorCodes.NOT_FOUND);
 
-            return TResult.Success();
-        }
-        return TResult.Failure("User not found", ErrorCodes.BAD_REQUEST);
+        var hasActiveAssignments = user.AssignmentsReceived.Any(a =>
+            a.State != AssignmentState.Declined &&
+            a.State != AssignmentState.Returned);
+
+        if (hasActiveAssignments)
+            return TResult.Failure("Cannot disable user with valid assignments", ErrorCodes.BAD_REQUEST);
+
+        await userRepository.DeleteAsync(user);
+        await userRepository.SaveChangesAsync();
+
+        return TResult.Success();
     }
 
     public async Task<TResult<User>> CreateUser(CreateUserRequest request)

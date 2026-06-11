@@ -60,6 +60,7 @@ export function DeleteAssetDialog({
           <p className="text-zinc-600">Do you want to delete this asset?</p>
           <div className="flex gap-2">
             <Button
+              data-testid="delete-asset__confirm-dialog__delete-button"
               disabled={isPending}
               onClick={(event) => {
                 event.stopPropagation();
@@ -70,6 +71,7 @@ export function DeleteAssetDialog({
               Delete
             </Button>
             <Button
+              data-testid="delete-asset__confirm-dialog__cancel-button"
               variant="outline"
               disabled={isPending}
               onClick={(event) => {
@@ -97,6 +99,7 @@ export function DeleteAssetDialog({
           If the asset is not able to be used anymore, please update its state
           in{" "}
           <Link
+            data-testid="delete-asset__cannot-delete-dialog__edit-link"
             to={`/assets/${assetId}/edit`}
             state={{ returnState }}
             className="text-blue-500 underline"
