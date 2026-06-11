@@ -348,7 +348,7 @@ public class AssignmentService(IAssetRepository assetRepository,
                 AssignedTo = a.AssignedToUser.Username,
                 AssignedBy = a.AssignedByUser.Username,
                 AssignedDate = DateTime.SpecifyKind(a.AssignedDate, DateTimeKind.Utc),
-                ReturnedDate = DateTime.SpecifyKind(a.ReturnedDate, DateTimeKind.Utc)
+                ReturnedDate = a.ReturnedDate.HasValue ? DateTime.SpecifyKind(a.ReturnedDate.Value, DateTimeKind.Utc) : null
             }).ToList()
         });
     }

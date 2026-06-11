@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IAssetService, AssetService>();
         services.AddScoped<IAssignmentService, AssignmentService>();
+        services.AddScoped<IReturningRequestService, ReturningRequestService>();
         return services;
     }
 
