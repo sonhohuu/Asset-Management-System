@@ -31,6 +31,9 @@ export function AssignmentDetailDialog({
       title="Detailed Assignment Information"
       showCloseButton
       className="md:max-w-lg"
+      testId="assignmentDetailModal"
+      titleTestId="modalTitle"
+      closeButtonTestId="closeButton"
     >
       {isLoading && (
         <div className="text-center">
@@ -56,7 +59,7 @@ export function AssignmentDetailDialog({
             return (
               <React.Fragment key={field.testId}>
                 <span>{field.label}</span>
-                <span data-testid={field.testId} className="wrap-break-word">
+                <span data-testid={field.testId} className="wrap-break-word min-w-0">
                   {display}
                 </span>
               </React.Fragment>
