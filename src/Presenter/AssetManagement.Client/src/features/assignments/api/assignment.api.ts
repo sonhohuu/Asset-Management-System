@@ -124,11 +124,6 @@ export const assignmentApi = {
   },
 
   async deleteAssignment(assignmentId: string): Promise<void> {
-    // TODO: Call the delete assignment API when the endpoint is available.
-    console.warn(
-      "deleteAssignment is not implemented yet. Assignment ID:",
-      assignmentId,
-    );
-    void assignmentId;
+    await apiClient.delete(`/assignments/${assignmentId}`);
   },
 };

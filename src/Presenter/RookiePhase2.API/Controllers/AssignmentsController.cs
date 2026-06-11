@@ -42,6 +42,17 @@ public class AssignmentsController(IAssignmentService assignmentService) : BaseC
         return HandleResult(result);
     }
 
+    [HttpDelete("{id}", Name = "DeleteAssignment")]
+    public async Task<IActionResult> DeleteAssignment(
+        [FromRoute] Guid id,
+        CancellationToken cancellationToken)
+    {
+        var result = await assignmentService.DeleteAssignmentAsync(id);
+        return result.IsSuccess
+            ? Ok(ApiResponse<object>.Ok("Assignment Deleted."))
+            : HandleResult(result);
+    }
+
     [HttpPut("{id}", Name = "UpdateAssignment")]
     public async Task<IActionResult> UpdateAssignment(
     [FromRoute] Guid id,

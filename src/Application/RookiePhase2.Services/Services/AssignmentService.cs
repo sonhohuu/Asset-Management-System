@@ -297,6 +297,25 @@ public class AssignmentService(IAssetRepository assetRepository,
         return TResult.Success();
     }
 
+    public async Task<TResult> DeleteAssignmentAsync(Guid id)
+    {
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(id);
+        if (assignment == null)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Assignment"), ErrorCodes.NOT_FOUND);
+
+        if (assignment.State != AssignmentState.WaitingForAcceptance)
+            return TResult.Failure(
+                "Only assignments in 'Waiting for Acceptance' state can be deleted.",
+                ErrorCodes.BAD_REQUEST);
+
+        assignment.Asset.State = AssetState.Available;
+        await assetRepository.UpdateAsync(assignment.Asset);
+        await assignmentRepository.DeleteAsync(assignment);
+        await assignmentRepository.SaveChangesAsync();
+
+        return TResult.Success();
+    }
+
     public async Task<TResult<IPaginate<AssetHistoryAssignmentResponse>>> GetAssetHistoryAssignmentsAsync(GetAssignmentsByAssetIdRequest request)
     {
         var asset = await assetRepository.GetAssetByIdAsync(request.AssetId);
