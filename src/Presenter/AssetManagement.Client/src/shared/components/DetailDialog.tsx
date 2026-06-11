@@ -68,7 +68,7 @@ export function DetailDialog<T>({
 
               <span
                 data-testid={`detail-value-${String(field.key)}`}
-                className="break-all"
+                className="wrap-break-word"
               >
                 {field.render
                   ? field.render(data[field.key], data)

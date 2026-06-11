@@ -14,7 +14,7 @@ export function createAssignmentTableColumns(
     {
       key: "no",
       header: "No.",
-      sortable: true,
+      sortable: false,
       testId: "no",
       render: (_row, rowIndex) => (page - 1) * pageSize + rowIndex + 1,
     },
