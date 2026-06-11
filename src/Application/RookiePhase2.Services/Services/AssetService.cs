@@ -164,7 +164,7 @@ public class AssetService(IAssetRepository assetRepository,
     
     public async Task<TResult> DeleteAsset(Guid id)
     {
-        var asset = await assetRepository.GetAssetByIdAsync(id);
+        var asset = await assetRepository.GetAssetByIdAsyncWithFullHistoriesAsync(id);
 
         if (asset == null)
         {
