@@ -81,13 +81,13 @@ public class UserService(IUserRepository userRepository,
     {
         var user = await userRepository.GetUserByIdAsync(id);
 
+        if (user == null)
+            return TResult.Failure("User not found.", ErrorCodes.NOT_FOUND);
+
         if (user.Id == currentUserService.UserId)
         {
             return TResult.Failure("User can't disable yourself", ErrorCodes.BAD_REQUEST);
         }
-
-        if(user == null)
-            return TResult.Failure("User not found.", ErrorCodes.NOT_FOUND);
 
         var hasActiveAssignments = user.AssignmentsReceived.Any(a =>
             a.State != AssignmentState.Declined &&

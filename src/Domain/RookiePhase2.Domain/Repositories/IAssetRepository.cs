@@ -17,5 +17,6 @@ public interface IAssetRepository : IRepository<Asset>
         int pageSize);
     Task<Asset?> GetAssetByIdAsync(Guid id);
     Task<Asset?> GetAssetByIdWithHistoricalAssignmentAsync(Guid id);
+    Task<Asset?> GetAssetByIdAsyncWithFullHistoriesAsync(Guid id);
     public Task<bool> AnyAsync();
 }
