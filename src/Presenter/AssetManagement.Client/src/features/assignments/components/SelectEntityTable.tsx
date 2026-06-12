@@ -7,6 +7,7 @@ import {
 
 type SelectEntityTableProps<TData> = {
   data: TData[];
+  testId: string;
   columns: ColumnDefinition<TData>[];
   rowKey: (row: TData) => string;
   sort?: SortState;
@@ -22,6 +23,7 @@ type SelectEntityTableProps<TData> = {
 export function SelectEntityTable<TData>({
   data,
   columns,
+  testId,
   rowKey,
   sort,
   onSort,
@@ -41,6 +43,7 @@ export function SelectEntityTable<TData>({
     >
       <DataTable
         data={data}
+        testId={testId}
         columns={columns}
         rowKey={rowKey}
         sort={sort}

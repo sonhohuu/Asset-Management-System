@@ -156,6 +156,7 @@ export function SelectAssetModal({
         {!isPending && !isError && (
           <SelectEntityTable<AssetListItem>
             data={result?.items ?? []}
+            testId="create-assignment__select-user__table"
             columns={selectAssetSelectionTableColumns()}
             rowKey={(asset) => asset.id}
             sort={sort}

@@ -47,4 +47,21 @@ public class ReturningRequestsController(
 
         return HandleResult(result);
     }
+
+    [HttpPut("complete/{id}")]
+    public async Task<IActionResult> CompleteRequest(Guid id)
+    {
+        var result = await returningRequestService.CompleteRequestAsync(id);
+        if (!result.IsSuccess)
+        {
+            switch (result.ErrorCode)
+            {
+                case ErrorCodes.NOT_FOUND:
+                    return NotFound(ApiResponse<string>.Fail(result.Error, result.ErrorCode));
+                case ErrorCodes.BAD_REQUEST:
+                    return BadRequest(ApiResponse<string>.Fail(result.Error, result.ErrorCode));
+            }
+        }
+        return NoContent();
+    }
 }

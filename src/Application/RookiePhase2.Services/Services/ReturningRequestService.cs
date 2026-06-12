@@ -11,6 +11,23 @@ public class ReturningRequestService(
     ICurrentUserService currentUserService,
     IAssignmentRepository assignmentRepository) : IReturningRequestService
 {
+    public async Task<TResult> CompleteRequestAsync(Guid id)
+    {
+        ReturningRequest? request = await returningRequestRepository.GetReturningRequestByIdAsync(id);
+        //Check if exists
+        if (request == null)
+            return TResult.Failure(string.Format(MessageKey.NotFound, "Returning request"), ErrorCodes.NOT_FOUND);
+        //Check if state is Waiting for returning or not
+        if (request.State != ReturningRequestState.WaitingForReturning)
+            return TResult.Failure("Cannot complete request that has state different from Waiting for Returning.", ErrorCodes.BAD_REQUEST);
+        request.State = ReturningRequestState.Completed;
+        request.AcceptedByUserId = currentUserService.UserId;
+        request.Assignment.ReturnedDate = DateTime.UtcNow;
+        request.Assignment.Asset.State = AssetState.Available;
+        await returningRequestRepository.SaveChangesAsync();
+        return TResult.Success();
+    }
+
     public async Task<IPaginate<ReturningRequestListItemResponse>>
         GetReturningRequestsAsync(GetReturningRequestListRequest request)
     {
