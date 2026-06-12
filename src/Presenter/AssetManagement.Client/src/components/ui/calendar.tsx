@@ -222,6 +222,7 @@ function CalendarNav({ className, onPreviousClick, onNextClick }: NavProps) {
     >
       <div className="flex items-center">
         <Button
+          data-testid="prevYearBtn"
           variant="ghost"
           size="icon"
           className="size-(--cell-size) p-0"
@@ -233,6 +234,7 @@ function CalendarNav({ className, onPreviousClick, onNextClick }: NavProps) {
         </Button>
 
         <Button
+          data-testid="prevMonthBtn"
           variant="ghost"
           size="icon"
           className="size-(--cell-size) p-0"
@@ -246,6 +248,7 @@ function CalendarNav({ className, onPreviousClick, onNextClick }: NavProps) {
 
       <div className="flex items-center">
         <Button
+          data-testid="nextMonthBtn"
           variant="ghost"
           size="icon"
           className="size-(--cell-size) p-0"
@@ -257,6 +260,7 @@ function CalendarNav({ className, onPreviousClick, onNextClick }: NavProps) {
         </Button>
 
         <Button
+          data-testid="nextYearBtn"
           variant="ghost"
           size="icon"
           className="size-(--cell-size) p-0"

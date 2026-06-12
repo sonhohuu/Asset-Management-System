@@ -18,6 +18,7 @@ public static class SeedingExtension
         await seeder.CategorySeeding();
         await seeder.AssetSeeding();
         await seeder.AssignmentSeeding();
+        await seeder.ReturningRequestSeeding();
         await seeder.SaveChangesAsync();
         return app;
     }
