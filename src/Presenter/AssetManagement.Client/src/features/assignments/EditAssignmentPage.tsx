@@ -367,12 +367,13 @@ export function EditAssignmentPage() {
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+          <Button data-testid="saveBtn" onClick={handleSubmit} disabled={isSaveDisabled}>
             {isSaving && <Spinner />}
             Save
           </Button>
           <Button
             variant="outline"
+            data-testid="cancelBtn"
             onClick={() => navigate("/assignments", { state: { returnState } })}
             disabled={isSaving}>
             Cancel

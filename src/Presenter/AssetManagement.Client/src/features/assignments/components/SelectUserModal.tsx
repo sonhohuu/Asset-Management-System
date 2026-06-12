@@ -170,6 +170,7 @@ export function SelectUserModal({
         {!isPending && !isError && (
           <SelectEntityTable<UserRow>
             data={result?.items ?? []}
+            testId="create-assignment__select-user__table"
             columns={selectUserTableColumns()}
             rowKey={(user) => user.id}
             sort={sort}

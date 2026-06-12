@@ -76,4 +76,8 @@ export const returningRequestApi = {
   async cancelReturningRequest(returningRequestId: string): Promise<void> {
     await apiClient.post(`/returning-requests/${returningRequestId}/cancel`);
   },
+
+  async completeRequest(id: string): Promise<void> {
+    await apiClient.put(`/returning-requests/complete/${id}`);
+  }
 };
