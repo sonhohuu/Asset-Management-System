@@ -1,6 +1,7 @@
 export type ReturningRequestState =
   | "WaitingForReturning"
-  | "Completed";
+  | "Completed"
+  | "Cancelled";
 
 export interface ReturningRequestListItem {
   id: string;

@@ -245,8 +245,7 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
 
                     b.HasIndex("AcceptedByUserId");
 
-                    b.HasIndex("AssignmentId")
-                        .IsUnique();
+                    b.HasIndex("AssignmentId");
 
                     b.HasIndex("RequestedByUserId");
 

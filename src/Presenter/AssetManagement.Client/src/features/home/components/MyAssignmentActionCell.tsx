@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Check, X, RotateCcw } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import type { MyAssignmentListItem } from "../types/myAssignment.types";
+import { CreateReturningRequestDialog } from "./CreateReturningRequestDialog";
 import { RespondAssignmentDialog } from "./RespondAssignmentDialog";
 
 type Props = { assignment: MyAssignmentListItem };
@@ -10,7 +11,11 @@ type Props = { assignment: MyAssignmentListItem };
 type DialogState = { open: boolean; action: "Accept" | "Decline" };
 
 export function MyAssignmentActionCell({ assignment }: Readonly<Props>) {
-  const [dialog, setDialog] = useState<DialogState>({ open: false, action: "Accept" });
+  const [dialog, setDialog] = useState<DialogState>({
+    open: false,
+    action: "Accept",
+  });
+  const [returnDialogOpen, setReturnDialogOpen] = useState(false);
 
   const isWFA = assignment.state === 0;
   const isAccepted = assignment.state === 1;
@@ -56,8 +61,9 @@ export function MyAssignmentActionCell({ assignment }: Readonly<Props>) {
           size="icon-xs"
           variant="ghost"
           disabled={!isAccepted}
+          data-testid="returnBtn"
           className="text-blue-500"
-          onClick={() => { /* stub — return flow */ }}
+          onClick={() => setReturnDialogOpen(true)}
         >
           <RotateCcw className="size-4" />
         </Button>
@@ -69,6 +75,13 @@ export function MyAssignmentActionCell({ assignment }: Readonly<Props>) {
         open={dialog.open}
         onOpenChange={(open) => setDialog((s) => ({ ...s, open }))}
         onSuccess={() => setDialog((s) => ({ ...s, open: false }))}
+      />
+
+      <CreateReturningRequestDialog
+        assignmentId={assignment.id}
+        open={returnDialogOpen}
+        onOpenChange={setReturnDialogOpen}
+        onSuccess={() => setReturnDialogOpen(false)}
       />
     </div>
   );

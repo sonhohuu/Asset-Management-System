@@ -66,7 +66,7 @@ export function createReturningRequestTableColumns(
       header: "State",
       sortable: true,
       testId: "sortState",
-      render: (row) => formatReturningRequestState(row.state),
+      render: (row) => <span data-testid="stateLbl">{formatReturningRequestState(row.state)}</span>,
     },
     {
       key: "actions",

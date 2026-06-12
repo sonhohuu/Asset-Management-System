@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using RookiePhase2.Contracts.Requests.ReturningRequests;
 using RookiePhase2.Contracts.Responses.ReturningRequests;
 
@@ -82,5 +83,53 @@ public class GetReturningRequestsControllerTests
                 value.SortBy == "returnedDate" &&
                 value.SortDir == "asc")),
             Times.Once);
+    }
+
+    [Fact]
+    public async Task CancelReturningRequest_WhenSuccess_ReturnsNoContent()
+    {
+        var returningRequestId = Guid.NewGuid();
+        _service
+            .Setup(item => item.CancelReturningRequest(returningRequestId))
+            .ReturnsAsync(TResult.Success());
+        var controller = new ReturningRequestsController(_service.Object);
+
+        var result = await controller.CancelReturningRequest(returningRequestId);
+
+        result.Should().BeOfType<NoContentResult>();
+        _service.Verify(item => item.CancelReturningRequest(returningRequestId), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateReturningRequest_WhenSuccess_ReturnsCreated()
+    {
+        var assignmentId = Guid.NewGuid();
+        _service
+            .Setup(item => item.CreateReturningRequest(assignmentId))
+            .ReturnsAsync(TResult.Success());
+        var controller = new ReturningRequestsController(_service.Object);
+
+        var result = await controller.CreateReturningRequest(assignmentId);
+
+        result.Should().BeOfType<StatusCodeResult>()
+            .Which.StatusCode.Should().Be(StatusCodes.Status201Created);
+        _service.Verify(item => item.CreateReturningRequest(assignmentId), Times.Once);
+    }
+
+    [Fact]
+    public async Task CancelReturningRequest_WhenNotFound_ReturnsNotFound()
+    {
+        var returningRequestId = Guid.NewGuid();
+        _service
+            .Setup(item => item.CancelReturningRequest(returningRequestId))
+            .ReturnsAsync(TResult.Failure("Returning request not found.", ErrorCodes.NOT_FOUND));
+        var controller = new ReturningRequestsController(_service.Object);
+
+        var result = await controller.CancelReturningRequest(returningRequestId);
+
+        var notFound = result.Should().BeOfType<NotFoundObjectResult>().Subject;
+        var response = notFound.Value.Should().BeOfType<ApiResponse<object>>().Subject;
+        response.Success.Should().BeFalse();
+        response.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND.ToString());
     }
 }

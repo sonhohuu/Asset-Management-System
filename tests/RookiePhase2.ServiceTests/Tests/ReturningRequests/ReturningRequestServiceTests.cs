@@ -1,4 +1,5 @@
 using RookiePhase2.Contracts.Requests.ReturningRequests;
+using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.ServiceTests.Tests.ReturningRequests;
 
@@ -6,6 +7,7 @@ public class ReturningRequestServiceTests
 {
     private readonly Mock<IReturningRequestRepository> _repository = new();
     private readonly Mock<ICurrentUserService> _currentUser = new();
+    private readonly Mock<IAssignmentRepository> _assignmentRepository = new();
 
     [Fact]
     public async Task ResolvesLocationTrimsSearchAndParsesSortDirection()
@@ -22,9 +24,7 @@ public class ReturningRequestServiceTests
                 2,
                 10))
             .ReturnsAsync(new Paginate<ReturningRequest>());
-        var sut = new ReturningRequestService(
-            _repository.Object,
-            _currentUser.Object);
+        var sut = BuildSut();
         var request = new GetReturningRequestListRequest
         {
             Search = "  laptop  ",
@@ -60,9 +60,7 @@ public class ReturningRequestServiceTests
             .Setup(item => item.GetReturningRequestsAsync(
                 Location.HCM, null, null, null, "createdDate", true, 1, 5))
             .ReturnsAsync(page);
-        var sut = new ReturningRequestService(
-            _repository.Object,
-            _currentUser.Object);
+        var sut = BuildSut();
 
         var result = await sut.GetReturningRequestsAsync(
             new GetReturningRequestListRequest());
@@ -95,9 +93,7 @@ public class ReturningRequestServiceTests
     public async Task InvalidCurrentLocationThrows()
     {
         _currentUser.Setup(item => item.Location).Returns("invalid");
-        var sut = new ReturningRequestService(
-            _repository.Object,
-            _currentUser.Object);
+        var sut = BuildSut();
 
         var action = () => sut.GetReturningRequestsAsync(
             new GetReturningRequestListRequest());
@@ -105,6 +101,135 @@ public class ReturningRequestServiceTests
         await action.Should().ThrowAsync<NotFoundException>()
             .WithMessage("Admin location not found.");
     }
+
+    [Fact]
+    public async Task CreateReturningRequest_WhenAssignmentBelongsToAnotherUser_ReturnsNotFound()
+    {
+        var assignmentId = Guid.NewGuid();
+        var currentUserId = Guid.NewGuid();
+        _currentUser.Setup(item => item.UserId).Returns(currentUserId);
+        _assignmentRepository
+            .Setup(item => item.GetAssignmentByIdAsync(assignmentId))
+            .ReturnsAsync(new Assignment
+            {
+                Id = assignmentId,
+                AssignedToUserId = Guid.NewGuid(),
+                State = AssignmentState.Accepted,
+                Asset = new Asset { State = AssetState.Assigned },
+            });
+
+        var result = await BuildSut().CreateReturningRequest(assignmentId);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
+        _repository.Verify(item => item.InsertAsync(It.IsAny<ReturningRequest>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task CreateReturningRequest_WhenValid_CreatesRequestAndUpdatesAssignmentState()
+    {
+        var assignmentId = Guid.NewGuid();
+        var currentUserId = Guid.NewGuid();
+        var assignment = new Assignment
+        {
+            Id = assignmentId,
+            AssignedToUserId = currentUserId,
+            State = AssignmentState.Accepted,
+            Asset = new Asset { State = AssetState.Assigned },
+        };
+
+        _currentUser.Setup(item => item.UserId).Returns(currentUserId);
+        _assignmentRepository
+            .Setup(item => item.GetAssignmentByIdAsync(assignmentId))
+            .ReturnsAsync(assignment);
+        _repository
+            .Setup(item => item.InsertAsync(It.IsAny<ReturningRequest>()))
+            .Returns(Task.CompletedTask);
+        _repository
+            .Setup(item => item.SaveChangesAsync())
+            .Returns(Task.CompletedTask);
+
+        var result = await BuildSut().CreateReturningRequest(assignmentId);
+
+        result.IsSuccess.Should().BeTrue();
+        assignment.State.Should().Be(AssignmentState.WaitingForReturning);
+        _repository.Verify(item => item.InsertAsync(It.Is<ReturningRequest>(request =>
+            request.AssignmentId == assignmentId &&
+            request.RequestedByUserId == currentUserId &&
+            request.State == ReturningRequestState.WaitingForReturning)), Times.Once);
+        _repository.Verify(item => item.SaveChangesAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task CancelReturningRequest_WhenRequestNotFound_ReturnsNotFound()
+    {
+        var returningRequestId = Guid.NewGuid();
+        _currentUser.Setup(item => item.UserId).Returns(Guid.NewGuid());
+        _repository
+            .Setup(item => item.GetReturningRequestByIdAsync(returningRequestId))
+            .ReturnsAsync((ReturningRequest?)null);
+
+        var result = await BuildSut().CancelReturningRequest(returningRequestId);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
+    }
+
+    [Fact]
+    public async Task CancelReturningRequest_WhenStateInvalid_ReturnsBadRequest()
+    {
+        var returningRequestId = Guid.NewGuid();
+        _currentUser.Setup(item => item.UserId).Returns(Guid.NewGuid());
+        _repository
+            .Setup(item => item.GetReturningRequestByIdAsync(returningRequestId))
+            .ReturnsAsync(new ReturningRequest
+            {
+                Id = returningRequestId,
+                State = ReturningRequestState.Completed,
+                Assignment = new Assignment { State = AssignmentState.WaitingForReturning, Asset = new Asset() },
+            });
+
+        var result = await BuildSut().CancelReturningRequest(returningRequestId);
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.BAD_REQUEST);
+    }
+
+    [Fact]
+    public async Task CancelReturningRequest_WhenValid_CancelsRequestAndRestoresAssignmentState()
+    {
+        var returningRequestId = Guid.NewGuid();
+        var adminId = Guid.NewGuid();
+        var returningRequest = new ReturningRequest
+        {
+            Id = returningRequestId,
+            State = ReturningRequestState.WaitingForReturning,
+            Assignment = new Assignment
+            {
+                State = AssignmentState.WaitingForReturning,
+                Asset = new Asset { State = AssetState.Assigned },
+            },
+        };
+
+        _currentUser.Setup(item => item.UserId).Returns(adminId);
+        _repository
+            .Setup(item => item.GetReturningRequestByIdAsync(returningRequestId))
+            .ReturnsAsync(returningRequest);
+        _repository
+            .Setup(item => item.SaveChangesAsync())
+            .Returns(Task.CompletedTask);
+
+        var result = await BuildSut().CancelReturningRequest(returningRequestId);
+
+        result.IsSuccess.Should().BeTrue();
+        returningRequest.State.Should().Be(ReturningRequestState.Cancelled);
+        returningRequest.AcceptedByUserId.Should().Be(adminId);
+        returningRequest.Assignment.State.Should().Be(AssignmentState.Accepted);
+        _repository.Verify(item => item.SaveChangesAsync(), Times.Once);
+    }
+
+    private ReturningRequestService BuildSut() =>
+        new(_repository.Object, _currentUser.Object, _assignmentRepository.Object);
 
     private static ReturningRequest BuildEntity(
         string assetCode,
