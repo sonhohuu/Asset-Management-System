@@ -29,6 +29,7 @@ export function ReturningRequestTable({
       onSort={onSort}
       emptyMessage="No data found."
       className={className}
+      testId="returningRequestTable"
     />
   );
 }

@@ -45,6 +45,7 @@ type DataTableProps<TData> = {
   containerClassName?: string;
   stickyHeader?: boolean;
   emptyMessage?: string;
+  testId?: string;
 };
 
 export function DataTable<TData>({
@@ -58,6 +59,7 @@ export function DataTable<TData>({
   containerClassName,
   stickyHeader = false,
   emptyMessage = "no data found.",
+  testId,
 }: Readonly<DataTableProps<TData>>) {
   function getNextSort(column: string): SortState | undefined {
     if (sort?.column !== column) {
@@ -87,6 +89,7 @@ export function DataTable<TData>({
 
   return (
     <Table
+      data-testid={testId}
       containerClassName={containerClassName}
       className={cn(
         "min-w-max border-separate border-spacing-x-4 border-spacing-y-0",

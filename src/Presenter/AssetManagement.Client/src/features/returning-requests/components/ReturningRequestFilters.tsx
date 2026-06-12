@@ -50,6 +50,7 @@ export function ReturningRequestFilters({
           placeholder="Returned Date"
           value={returnedDate}
           onChange={onReturnedDateChange}
+          triggerTestId="returnedDateFilterTrigger"
         />
       </div>
 

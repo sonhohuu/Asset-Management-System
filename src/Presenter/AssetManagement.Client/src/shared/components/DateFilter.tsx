@@ -16,6 +16,7 @@ type DateFilterProps = {
   placeholder?: string;
   isDisablePast?: boolean;
   isDisableFuture?: boolean;
+  triggerTestId?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">;
 
 const MAX_DAY_BY_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -42,6 +43,7 @@ export function DateFilter({
   placeholder = "dd/MM/yyyy",
   isDisablePast = false,
   isDisableFuture = false,
+  triggerTestId,
   ...inputProps
 }: Readonly<DateFilterProps>) {
   const [inputValue, setInputValue] = useState(value ? format(value, "dd/MM/yyyy") : "");
@@ -72,7 +74,7 @@ export function DateFilter({
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
     const isAdding = e.target.value.length > inputValue.length;
 
-    let raw = e.target.value.replace(/[^\d/]/g, "");
+    const raw = e.target.value.replace(/[^\d/]/g, "");
 
     if (!isAdding) {
       setInputValue(raw);
@@ -187,6 +189,7 @@ export function DateFilter({
           render={
             <Button
               variant="outline"
+              data-testid={triggerTestId}
               className="h-9 w-9 shrink-0 shadow-none"
               aria-label="Open date picker"
             />
