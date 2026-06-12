@@ -24,6 +24,7 @@ public class ReturningRequestService(
         request.AcceptedByUserId = currentUserService.UserId;
         request.Assignment.ReturnedDate = DateTime.UtcNow;
         request.Assignment.Asset.State = AssetState.Available;
+        request.Assignment.State = AssignmentState.Returned;
         await returningRequestRepository.SaveChangesAsync();
         return TResult.Success();
     }
