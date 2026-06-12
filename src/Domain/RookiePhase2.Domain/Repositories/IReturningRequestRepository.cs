@@ -14,5 +14,6 @@ public interface IReturningRequestRepository : IRepository<ReturningRequest>
         int page,
         int pageSize);
 
+    Task<ReturningRequest?> GetReturningRequestByIdAsync(Guid id);
     Task<bool> AnyAsync();
 }

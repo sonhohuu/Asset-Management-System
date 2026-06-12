@@ -99,4 +99,15 @@ public class ReturningRequestRepository(AppDbContext context)
     }
 
     public Task<bool> AnyAsync() => context.ReturningRequests.AnyAsync();
+
+    public async Task<ReturningRequest?> GetReturningRequestByIdAsync(Guid id)
+    {
+        return await context.ReturningRequests
+            .Include(item => item.Assignment)
+                .ThenInclude(assignment => assignment.Asset)
+            .Include(item => item.RequestedByUser)
+            .Include(item => item.AcceptedByUser)
+            .FirstOrDefaultAsync(item => item.Id == id);
+    }
+
 }

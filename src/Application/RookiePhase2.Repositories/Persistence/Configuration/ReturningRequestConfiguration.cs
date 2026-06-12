@@ -25,8 +25,7 @@ public class ReturningRequestConfiguration : IEntityTypeConfiguration<ReturningR
 
         #region Foreign Keys
 
-        builder.HasIndex(item => item.AssignmentId)
-            .IsUnique();
+        builder.HasIndex(item => item.AssignmentId);
 
         builder.HasOne(item => item.Assignment)
             .WithMany(item => item.ReturningRequests)

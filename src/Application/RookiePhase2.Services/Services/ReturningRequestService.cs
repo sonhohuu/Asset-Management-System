@@ -2,12 +2,14 @@ using RookiePhase2.Contracts.Requests.ReturningRequests;
 using RookiePhase2.Contracts.Responses.ReturningRequests;
 using RookiePhase2.Domain.Enums;
 using RookiePhase2.Services.Common.Exceptions;
+using RookiePhase2.Services.Common.Models;
 
 namespace RookiePhase2.Services.Services;
 
 public class ReturningRequestService(
     IReturningRequestRepository returningRequestRepository,
-    ICurrentUserService currentUserService) : IReturningRequestService
+    ICurrentUserService currentUserService,
+    IAssignmentRepository assignmentRepository) : IReturningRequestService
 {
     public async Task<IPaginate<ReturningRequestListItemResponse>>
         GetReturningRequestsAsync(GetReturningRequestListRequest request)
@@ -49,5 +51,68 @@ public class ReturningRequestService(
                 State = item.State,
             }).ToList(),
         };
+    }
+
+    public async Task<TResult> CreateReturningRequest(Guid assignmentId)
+    {
+        if (!currentUserService.UserId.HasValue)
+        {
+            return TResult.Failure("Unauthorized.", ErrorCodes.UNAUTHORIZED);
+        }
+
+        var assignment = await assignmentRepository.GetAssignmentByIdAsync(assignmentId);
+        if (assignment == null)
+        {
+            return TResult.Failure("Assignment not found.", ErrorCodes.NOT_FOUND);
+        }
+        if (assignment.AssignedToUserId != currentUserService.UserId.Value)
+        {
+            return TResult.Failure("Assignment not found.", ErrorCodes.NOT_FOUND);
+        }
+        if (assignment.State != AssignmentState.Accepted
+                || assignment.Asset.State != AssetState.Assigned)
+        {
+            return TResult.Failure("Unable To Create Returning Request While Exist Invalid State of Assignment or Asset.", ErrorCodes.BAD_REQUEST);
+        }
+
+        var returningRequest = new ReturningRequest
+        {
+            AssignmentId = assignmentId,
+            RequestedByUserId = currentUserService.UserId.Value,
+            State = ReturningRequestState.WaitingForReturning,
+        };
+
+        assignment.State = AssignmentState.WaitingForReturning;
+
+        await returningRequestRepository.InsertAsync(returningRequest);
+        await returningRequestRepository.SaveChangesAsync();
+
+        return TResult.Success();
+    }
+
+    public async Task<TResult> CancelReturningRequest(Guid returningRequestId)
+    {
+        if (!currentUserService.UserId.HasValue)
+        {
+            return TResult.Failure("Unauthorized.", ErrorCodes.UNAUTHORIZED);
+        }
+
+        var returningRequest = await returningRequestRepository.GetReturningRequestByIdAsync(returningRequestId);
+        if (returningRequest == null)
+        {
+            return TResult.Failure("Returning request not found.", ErrorCodes.NOT_FOUND);
+        }
+        if (returningRequest.State != ReturningRequestState.WaitingForReturning)
+        {
+            return TResult.Failure("Unable To Cancel Returning Request While Exist Invalid State of Returning Request.", ErrorCodes.BAD_REQUEST);
+        }
+
+        returningRequest.AcceptedByUserId = currentUserService.UserId.Value;
+        returningRequest.State = ReturningRequestState.Cancelled;
+        returningRequest.Assignment.State = AssignmentState.Accepted;
+
+        await returningRequestRepository.SaveChangesAsync();
+
+        return TResult.Success();
     }
 }

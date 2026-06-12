@@ -1,27 +1,29 @@
+import { useState } from "react";
 import { Check, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
 import type { ReturningRequestListItem } from "../types/returningRequest.types";
+import { CancelReturningRequestDialog } from "./CancelReturningRequestDialog";
 
 type ReturningRequestActionCellProps = {
   request: ReturningRequestListItem;
 };
 
-export function ReturningRequestActionCell({
-  request,
-}: Readonly<ReturningRequestActionCellProps>) {
+export function ReturningRequestActionCell({ request }: Readonly<ReturningRequestActionCellProps>) {
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const canAct = request.state === "WaitingForReturning";
 
   return (
-    <div className="flex items-center justify-end gap-1">
+    <div
+      className="flex items-center justify-end gap-1"
+      onClick={(event) => event.stopPropagation()}>
       <Button
         type="button"
         variant="ghost"
         size="icon-xs"
         disabled={!canAct}
-        aria-label="Complete returning request"
-      >
+        aria-label="Complete returning request">
         <Check className="size-5 stroke-[3] text-destructive" />
       </Button>
       <Button
@@ -30,9 +32,17 @@ export function ReturningRequestActionCell({
         size="icon-xs"
         disabled={!canAct}
         aria-label="Cancel returning request"
-      >
+        onClick={() => setCancelDialogOpen(true)}
+        data-testid="cancelBtn">
         <X className="size-5 stroke-[3] text-foreground" />
       </Button>
+
+      <CancelReturningRequestDialog
+        returningRequestId={request.id}
+        open={cancelDialogOpen}
+        onOpenChange={setCancelDialogOpen}
+        onSuccess={() => setCancelDialogOpen(false)}
+      />
     </div>
   );
 }

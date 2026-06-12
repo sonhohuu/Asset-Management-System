@@ -12,11 +12,13 @@ import type {
 const STATE_MAP: Record<ReturningRequestState, number> = {
   WaitingForReturning: 0,
   Completed: 1,
+  Cancelled: 2,
 };
 
 const STATE_REVERSE: Record<number, ReturningRequestState> = {
   0: "WaitingForReturning",
   1: "Completed",
+  2: "Cancelled",
 };
 
 type ReturningRequestListApiItem = Omit<
@@ -65,5 +67,13 @@ export const returningRequestApi = {
       totalCount: page.total,
       totalPages: page.totalPages,
     };
+  },
+
+  async createReturningRequest(assignmentId: string): Promise<void> {
+    await apiClient.post(`/returning-requests/${assignmentId}`);
+  },
+
+  async cancelReturningRequest(returningRequestId: string): Promise<void> {
+    await apiClient.post(`/returning-requests/${returningRequestId}/cancel`);
   },
 };

@@ -20,6 +20,7 @@ export const RETURNING_REQUEST_STATE_LABEL_TO_API: Record<
 const STATE_DISPLAY: Record<ReturningRequestState, string> = {
   WaitingForReturning: "Waiting for returning",
   Completed: "Completed",
+  Cancelled: "Cancelled",
 };
 
 export function formatReturningRequestState(
