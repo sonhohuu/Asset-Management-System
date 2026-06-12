@@ -42,15 +42,13 @@ export function ReturningRequestActionCell({ request }: Readonly<ReturningReques
           data-testid="cancelBtn">
           <X className="size-5 stroke-[3] text-foreground" />
         </Button>
-
-        
       </div>
       <CancelReturningRequestDialog
-          returningRequestId={request.id}
-          open={cancelDialogOpen}
-          onOpenChange={setCancelDialogOpen}
-          onSuccess={() => setCancelDialogOpen(false)}
-        />
+        returningRequestId={request.id}
+        open={cancelDialogOpen}
+        onOpenChange={setCancelDialogOpen}
+        onSuccess={() => setCancelDialogOpen(false)}
+      />
       <CompleteReturningRequestDialog
         requestId={request.id}
         open={openCompleteDialog}
