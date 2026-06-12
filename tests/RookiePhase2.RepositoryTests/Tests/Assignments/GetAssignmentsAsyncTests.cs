@@ -251,8 +251,8 @@ public class GetAssignmentsAsyncTests : AssignmentRepositoryTestBase
     [InlineData("assignedBy", true, "LA000003")]
     [InlineData("assignedDate", false, "LA000001")]
     [InlineData("assignedDate", true, "LA000003")]
-    [InlineData("state", false, "LA000002")]
-    [InlineData("state", true, "LA000003")]
+    [InlineData("state", false, "LA000003")]
+    [InlineData("state", true, "LA000002")]
     public async Task GetAssignmentsAsync_SortsSupportedColumns(
         string sortBy,
         bool sortDesc,

@@ -59,8 +59,16 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
             ("assetName",   false) => query.OrderBy(a => a.AssetName).ThenByDescending(a => a.CreatedAtUtc),
             ("category",    true)  => query.OrderByDescending(a => a.Category.Name).ThenByDescending(a => a.CreatedAtUtc),
             ("category",    false) => query.OrderBy(a => a.Category.Name).ThenByDescending(a => a.CreatedAtUtc),
-            ("state",       true)  => query.OrderByDescending(a => a.State).ThenByDescending(a => a.CreatedAtUtc),
-            ("state",       false) => query.OrderBy(a => a.State).ThenByDescending(a => a.CreatedAtUtc),
+            ("state",       true)  => query.OrderByDescending(a =>
+                a.State == AssetState.Assigned ? 0 :
+                a.State == AssetState.Available ? 1 :
+                a.State == AssetState.NotAvailable ? 2 :
+                a.State == AssetState.Recycled ? 3 : 4).ThenByDescending(a => a.CreatedAtUtc),
+            ("state",       false) => query.OrderBy(a =>
+                a.State == AssetState.Assigned ? 0 :
+                a.State == AssetState.Available ? 1 :
+                a.State == AssetState.NotAvailable ? 2 :
+                a.State == AssetState.Recycled ? 3 : 4).ThenByDescending(a => a.CreatedAtUtc),
             ("createdDate", true)  => query.OrderByDescending(a => a.CreatedAtUtc),
             ("createdDate", false) => query.OrderBy(a => a.CreatedAtUtc),
             ("lastModifiedDate", true) => query.OrderByDescending(a => a.LastModifiedAtUtc),
