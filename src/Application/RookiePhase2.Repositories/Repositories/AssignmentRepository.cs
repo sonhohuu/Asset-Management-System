@@ -75,10 +75,18 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
                 .OrderBy(a => a.AssignedDate)
                 .ThenByDescending(a => a.CreatedAtUtc),
             ("state", true) => query
-                .OrderByDescending(a => a.State)
+                .OrderByDescending(a =>
+                    a.State == AssignmentState.Accepted ? 0 :
+                    a.State == AssignmentState.Declined ? 1 :
+                    a.State == AssignmentState.Returned ? 2 :
+                    a.State == AssignmentState.WaitingForAcceptance ? 3 : 4)
                 .ThenByDescending(a => a.CreatedAtUtc),
             ("state", false) => query
-                .OrderBy(a => a.State)
+                .OrderBy(a =>
+                    a.State == AssignmentState.Accepted ? 0 :
+                    a.State == AssignmentState.Declined ? 1 :
+                    a.State == AssignmentState.Returned ? 2 :
+                    a.State == AssignmentState.WaitingForAcceptance ? 3 : 4)
                 .ThenByDescending(a => a.CreatedAtUtc),
             _ => query
                 .OrderByDescending(a => a.AssignedDate)
@@ -140,8 +148,12 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
             ("category", false) => query.OrderBy(a => a.Asset.Category.Name),
             ("assignedDate", true) => query.OrderByDescending(a => a.AssignedDate),
             ("assignedDate", false) => query.OrderBy(a => a.AssignedDate),
-            ("state", true) => query.OrderByDescending(a => a.State),
-            ("state", false) => query.OrderBy(a => a.State),
+            ("state", true) => query.OrderByDescending(a =>
+                a.State == AssignmentState.Accepted ? 0 :
+                a.State == AssignmentState.WaitingForAcceptance ? 1 : 2),
+            ("state", false) => query.OrderBy(a =>
+                a.State == AssignmentState.Accepted ? 0 :
+                a.State == AssignmentState.WaitingForAcceptance ? 1 : 2),
             _ => query.OrderBy(a => a.State).ThenBy(a => a.AssignedDate),
         };
 

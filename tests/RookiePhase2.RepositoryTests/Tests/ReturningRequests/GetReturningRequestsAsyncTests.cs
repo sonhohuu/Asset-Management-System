@@ -121,8 +121,8 @@ public class GetReturningRequestsAsyncTests : ReturningRequestRepositoryTestBase
     [InlineData("acceptedBy", true, "LA000002")]
     [InlineData("returnedDate", false, "LA000001")]
     [InlineData("returnedDate", true, "LA000002")]
-    [InlineData("state", false, "LA000001")]
-    [InlineData("state", true, "LA000002")]
+    [InlineData("state", false, "LA000002")]
+    [InlineData("state", true, "LA000001")]
     public async Task SortsEverySupportedColumn(
         string sortBy,
         bool sortDesc,
