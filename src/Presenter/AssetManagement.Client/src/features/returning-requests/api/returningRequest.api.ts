@@ -21,10 +21,7 @@ const STATE_REVERSE: Record<number, ReturningRequestState> = {
   2: "Cancelled",
 };
 
-type ReturningRequestListApiItem = Omit<
-  ReturningRequestListItem,
-  "state"
-> & {
+type ReturningRequestListApiItem = Omit<ReturningRequestListItem, "state"> & {
   state: number;
 };
 
@@ -43,14 +40,9 @@ export const returningRequestApi = {
         Object.entries(queryParams)
           .flatMap(([key, value]) =>
             Array.isArray(value)
-              ? value.map(
-                  (item) =>
-                    `${encodeURIComponent(key)}=${encodeURIComponent(item)}`,
-                )
+              ? value.map((item) => `${encodeURIComponent(key)}=${encodeURIComponent(item)}`)
               : value != null
-                ? [
-                    `${encodeURIComponent(key)}=${encodeURIComponent(value)}`,
-                  ]
+                ? [`${encodeURIComponent(key)}=${encodeURIComponent(value)}`]
                 : [],
           )
           .join("&"),
@@ -79,5 +71,5 @@ export const returningRequestApi = {
 
   async completeRequest(id: string): Promise<void> {
     await apiClient.put(`/returning-requests/complete/${id}`);
-  }
+  },
 };
