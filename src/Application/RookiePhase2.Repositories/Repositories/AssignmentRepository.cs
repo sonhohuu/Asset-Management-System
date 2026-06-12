@@ -103,15 +103,6 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 
-    public async Task<Assignment?> GetAssginmentByIdWithUserFullNameAsync(Guid id)
-    {
-        return await context.Assignments
-            .Include(item => item.Asset)
-            .Include(item => item.AssignedToUser)
-            .Include(item => item.AssignedByUser)
-            .FirstOrDefaultAsync(item => item.Id == id);
-    }
-
     public Task<IPaginate<Assignment>> GetMyAssignmentsAsync(
         Guid userId, string? sortBy, bool sortDesc, int page, int pageSize)
     {
