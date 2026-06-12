@@ -27,9 +27,9 @@ export function ReturningRequestTable({
       rowKey={(row) => row.id}
       sort={sort}
       onSort={onSort}
-      emptyMessage="No data found."
+      emptyMessage="No requests found."
       className={className}
-      testId="returningRequestTable"
+      testId="requestTable"
     />
   );
 }
