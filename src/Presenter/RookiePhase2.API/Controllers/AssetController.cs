@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using RookiePhase2.Contracts.Requests.Assets;
-using RookiePhase2.Contracts.Responses.Assets;
-using RookiePhase2.Domain.Entities;
+using RookiePhase2.Contracts.Requests.Assignments;
 using RookiePhase2.Services.Common.Constants;
 
 namespace RookiePhase2.API.Controllers;
@@ -11,7 +10,7 @@ namespace RookiePhase2.API.Controllers;
 [ApiVersion("1.0")]
 [Route("api/v{version:apiVersion}/[controller]")]
 [Authorize(Policy = AppPolicy.AdminOnly)]
-public class AssetController(IAssetService assetService) : BaseController
+public class AssetController(IAssetService assetService, IAssignmentService assignmentService) : BaseController
 {
     [HttpGet]
     public async Task<IActionResult> GetAssets([FromQuery] GetAssetListRequest request)
@@ -54,5 +53,12 @@ public class AssetController(IAssetService assetService) : BaseController
         return result.IsSuccess
             ? Ok(ApiResponse<object>.Ok("Asset Deleted."))
             : BadRequest(ApiResponse<object>.Fail(result.Error, result.ErrorCode));
+    }
+
+    [HttpGet("history")]
+    public async Task<IActionResult> GetAssignmentsByAssetId([FromQuery] GetAssignmentsByAssetIdRequest request)
+    {
+        var result = await assignmentService.GetAssetHistoryAssignmentsAsync(request);
+        return HandleResult(result);
     }
 }

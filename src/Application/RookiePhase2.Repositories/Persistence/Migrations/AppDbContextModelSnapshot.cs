@@ -114,7 +114,7 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("ReturnedDate")
+                    b.Property<DateTime?>("ReturnedDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("State")
@@ -215,6 +215,41 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("RookiePhase2.Domain.Entities.ReturningRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AcceptedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AssignmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("State")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AcceptedByUserId");
+
+                    b.HasIndex("AssignmentId");
+
+                    b.HasIndex("RequestedByUserId");
+
+                    b.ToTable("ReturningRequests", (string)null);
                 });
 
             modelBuilder.Entity("RookiePhase2.Domain.Entities.User", b =>
@@ -341,9 +376,40 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("RookiePhase2.Domain.Entities.ReturningRequest", b =>
+                {
+                    b.HasOne("RookiePhase2.Domain.Entities.User", "AcceptedByUser")
+                        .WithMany("ReturningRequestsAccepted")
+                        .HasForeignKey("AcceptedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("RookiePhase2.Domain.Entities.Assignment", "Assignment")
+                        .WithMany("ReturningRequests")
+                        .HasForeignKey("AssignmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("RookiePhase2.Domain.Entities.User", "RequestedByUser")
+                        .WithMany("ReturningRequestsCreated")
+                        .HasForeignKey("RequestedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AcceptedByUser");
+
+                    b.Navigation("Assignment");
+
+                    b.Navigation("RequestedByUser");
+                });
+
             modelBuilder.Entity("RookiePhase2.Domain.Entities.Asset", b =>
                 {
                     b.Navigation("HistoricalAssignments");
+                });
+
+            modelBuilder.Entity("RookiePhase2.Domain.Entities.Assignment", b =>
+                {
+                    b.Navigation("ReturningRequests");
                 });
 
             modelBuilder.Entity("RookiePhase2.Domain.Entities.Category", b =>
@@ -358,6 +424,10 @@ namespace RookiePhase2.Repositories.Persistence.Migrations
                     b.Navigation("AssignmentsReceived");
 
                     b.Navigation("RefreshTokens");
+
+                    b.Navigation("ReturningRequestsAccepted");
+
+                    b.Navigation("ReturningRequestsCreated");
                 });
 #pragma warning restore 612, 618
         }

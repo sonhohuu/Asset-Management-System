@@ -1,5 +1,5 @@
 import { apiClient } from "@/api/client";
-import type { GetAssetListParams, AssetListItem } from "../types/asset.types";
+import type { GetAssetListParams, AssetListItem, HistoricalAssignment, AssetHistoryQueryState } from "../types/asset.types";
 import type { PagedResult } from "@/shared/types/paged.types";
 import type { Paginate } from "@/shared/types/paginate";
 import type { ApiResponse } from "@/shared/types/api.types";
@@ -85,6 +85,41 @@ export const assetApi = {
       ...data,
       installedDate: format(new Date(data.installedDate), "dd/MM/yyyy"),
       state: STATE_REVERSE[data.state] ?? "Available",
+    };
+  },
+
+  async getAssetHistory(
+    params: AssetHistoryQueryState,
+  ): Promise<PagedResult<HistoricalAssignment>> {
+    const { data: apiResponse } = await apiClient.get<{
+      data: Paginate<{
+        id: string;
+        assignedDate: Date;
+        assignedTo: string;
+        assignedBy: string;
+        returnedDate: Date | null;
+      }>;
+    }>(`/asset/history`, {
+      params: {
+        page: params.page,
+        pageSize: params.pageSize,
+        assetId: params.assetId,
+      },
+    });
+
+    const p = apiResponse.data;
+    return {
+      items: p.items.map((item) => ({
+        id: item.id,
+        assignedDate: item.assignedDate,
+        assignedTo: item.assignedTo,
+        assignedBy: item.assignedBy,
+        returnedDate: item.returnedDate ?? null,
+      })),
+      page: p.page,
+      pageSize: p.size,
+      totalCount: p.total,
+      totalPages: p.totalPages,
     };
   },
 

@@ -78,16 +78,34 @@ public class AssetRepository(AppDbContext context) : Repository<Asset>(context),
         return await context.Assets
             .Include(x => x.Category)
             .Include(x => x.HistoricalAssignments
-                .Where(h => h.State == AssignmentState.Returned))
+                .Where(h => h.State == AssignmentState.Returned || h.State == AssignmentState.Accepted))
                 .ThenInclude(h => h.AssignedToUser)
             .Include(x => x.HistoricalAssignments
-                .Where(h => h.State == AssignmentState.Returned))
+                .Where(h => h.State == AssignmentState.Returned || h.State == AssignmentState.Accepted))
                 .ThenInclude(h => h.AssignedByUser)
+            .FirstOrDefaultAsync(x => x.Id == id);
+    }
+
+    public async Task<Asset?> GetAssetByIdAsyncWithFullHistoriesAsync(Guid id)
+    {
+        return await context.Assets
+            .Include(x => x.HistoricalAssignments
+                .Where(h => h.State != AssignmentState.Declined))
+            .Include(x => x.HistoricalAssignments
+                .Where(h => h.State != AssignmentState.Declined))
             .FirstOrDefaultAsync(x => x.Id == id);
     }
 
     public async Task<bool> AnyAsync()
     {
         return await context.Assets.AnyAsync();
+    }
+
+    public async Task<Asset?> GetAssetByIdWithHistoricalAssignmentAsync(Guid id)
+    {
+        return await context.Assets
+            .Include(item => item.Category)
+            .Include(item => item.HistoricalAssignments)
+            .FirstOrDefaultAsync(item => item.Id == id);
     }
 }

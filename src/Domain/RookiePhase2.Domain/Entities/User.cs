@@ -18,4 +18,6 @@ public class User : DeletionAudited
 
     public virtual ICollection<Assignment> AssignmentsCreated { get; set; }
     public virtual ICollection<Assignment> AssignmentsReceived { get; set; }
+    public virtual ICollection<ReturningRequest> ReturningRequestsCreated { get; set; }
+    public virtual ICollection<ReturningRequest> ReturningRequestsAccepted { get; set; }
 }

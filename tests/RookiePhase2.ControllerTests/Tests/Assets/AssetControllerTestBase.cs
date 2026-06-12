@@ -6,11 +6,12 @@ namespace RookiePhase2.ControllerTests.Tests.Assets;
 public abstract class AssetControllerTestBase
 {
     protected Mock<IAssetService> ServiceMock { get; } = new();
+    protected Mock<IAssignmentService> AssignmentMock { get; } = new();
     protected AssetController Sut { get; }
 
     protected AssetControllerTestBase()
     {
-        Sut = new AssetController(ServiceMock.Object);
+        Sut = new AssetController(ServiceMock.Object, AssignmentMock.Object);
     }
 
     protected static readonly Guid SampleId =

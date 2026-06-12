@@ -52,13 +52,13 @@ export function RespondAssignmentDialog({
       : "Do you want to decline this assignment?";
 
   return (
-    <div data-testid="confirmDlg">
-      <AppDialog
-        open={open}
-        onOpenChange={onOpenChange}
-        title="Are you sure?"
-        className="sm:max-w-md"
-      >
+    <AppDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Are you sure?"
+      className="sm:max-w-md"
+      testId="confirmDlg"
+    >
         <div className="grid gap-6">
           <p className="text-zinc-600">{bodyText}</p>
 
@@ -89,6 +89,5 @@ export function RespondAssignmentDialog({
           </div>
         </div>
       </AppDialog>
-    </div>
   );
 }

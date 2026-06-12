@@ -19,7 +19,8 @@ type AppPaginationProps = {
   pageSize: number;
   totalPages: number;
   onPageChange: (pageNumber: number) => void;
-  onPageSizeChange: (pageSize: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
+  showPageSizeSelector?: boolean;
   className?: string;
 };
 
@@ -63,6 +64,7 @@ export function AppPagination({
   totalPages,
   onPageChange,
   onPageSizeChange,
+  showPageSizeSelector = true,
   className,
 }: Readonly<AppPaginationProps>) {
   const visiblePages = getVisiblePages(pageNumber, totalPages);
@@ -76,26 +78,28 @@ export function AppPagination({
         className,
       )}
     >
-      <div className="flex flex-row items-center gap-2">
-        <span className="text-sm text-muted-foreground">Rows per page</span>
+      {showPageSizeSelector && (
+        <div className="flex flex-row items-center gap-2">
+          <span className="text-sm text-muted-foreground">Rows per page</span>
 
-        <Select
-          value={pageSize}
-          onValueChange={(value) => onPageSizeChange(Number(value))}
-        >
-          <SelectTrigger className="h-9 w-20 border-zinc-300 shadow-none">
-            <SelectValue />
-          </SelectTrigger>
+          <Select
+            value={pageSize}
+            onValueChange={(value) => onPageSizeChange?.(Number(value))}
+          >
+            <SelectTrigger className="h-9 w-20 border-zinc-300 shadow-none">
+              <SelectValue />
+            </SelectTrigger>
 
-          <SelectContent className="w-20">
-            {pageSizeOptions.map((option) => (
-              <SelectItem key={option} value={option}>
-                {option}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+            <SelectContent className="w-20">
+              {pageSizeOptions.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      )}
 
       <Pagination className="mx-0 w-fit">
         <PaginationContent className="gap-0">
@@ -131,7 +135,7 @@ export function AppPagination({
                   type="button"
                   variant={isActive ? "default" : "outline"}
                   onClick={() => onPageChange(page)}
-                  id={"page-" + page}
+                  data-testid={"page__" + page}
                   className={cn(
                     "h-9 min-w-9 rounded-none border-zinc-300 px-3",
                     "border-l-0",

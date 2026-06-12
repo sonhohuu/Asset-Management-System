@@ -111,6 +111,7 @@ export function CreateAssignmentPage() {
                   render={
                     <ButtonGroup className="w-full sm:w-auto">
                       <Input
+                        id="user"
                         value={selectedUser?.fullName ?? ""}
                         readOnly
                         className="h-9 w-full border-border bg-background px-3 shadow-none focus-visible:ring-0 sm:w-auto"
@@ -147,13 +148,12 @@ export function CreateAssignmentPage() {
                 className="w-full sm:w-auto"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  // onSearchSubmit();
                 }}>
                 <PopoverTrigger
                   render={
                     <ButtonGroup className="w-full sm:w-auto">
                       <Input
-                        id="assetList"
+                        id="asset"
                         value={selectedAsset?.assetName ?? ""}
                         readOnly
                         className="h-9 w-full border-border bg-background px-3 shadow-none focus-visible:ring-0 sm:w-auto"
@@ -206,7 +206,7 @@ export function CreateAssignmentPage() {
           </AppLabel>
           <div className="grid gap-1">
             <Textarea
-              id="specification"
+              id="note"
               value={form.note}
               onChange={(e) => handleChange("note", e.target.value)}
               rows={4}
@@ -221,10 +221,13 @@ export function CreateAssignmentPage() {
 
         {/* Actions */}
         <div className="flex justify-end gap-3 pt-2">
-          <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+          <Button
+            data-testid="saveBtn"
+            onClick={handleSubmit} disabled={isSaveDisabled}>
             Save
           </Button>
           <Button
+            data-testid="cancelBtn"
             variant="outline"
             onClick={() => navigate("/assignments")}
             disabled={isPending}

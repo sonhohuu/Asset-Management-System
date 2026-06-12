@@ -34,6 +34,7 @@ export const myAssignmentApi = {
   },
 
   async respondAssignment(id: string, action: "Accept" | "Decline"): Promise<void> {
-    await apiClient.post(`/my-assignment/${id}/respond`, { action });
+    const ACTION_VALUE = { Accept: 0, Decline: 1 } as const;
+    await apiClient.post(`/my-assignment/${id}/respond`, { action: ACTION_VALUE[action] });
   },
 };

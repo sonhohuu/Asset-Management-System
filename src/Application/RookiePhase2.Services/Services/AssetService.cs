@@ -67,7 +67,7 @@ public class AssetService(IAssetRepository assetRepository,
                 AssignedTo = a.AssignedToUser.Username,
                 AssignedBy = a.AssignedByUser.Username,
                 AssignedDate = DateTime.SpecifyKind(a.AssignedDate, DateTimeKind.Utc),
-                ReturnedDate = DateTime.SpecifyKind(a.ReturnedDate, DateTimeKind.Utc)
+                ReturnedDate = a.ReturnedDate.HasValue ? DateTime.SpecifyKind(a.ReturnedDate.Value, DateTimeKind.Utc) : null
             }).ToList()
         };
 
@@ -147,9 +147,12 @@ public class AssetService(IAssetRepository assetRepository,
 
         await validatorService.ValidateAsync(request);
 
-        var existingAsset = await assetRepository.GetAssetByIdAsync(request.Id);
+        var existingAsset = await assetRepository.GetAssetByIdWithHistoricalAssignmentAsync(request.Id);
         if (existingAsset == null)
             return TResult.Failure(string.Format(MessageKey.NotFound, "Asset"), ErrorCodes.NOT_FOUND);
+        if (existingAsset.HistoricalAssignments.Any(item => item.State == AssignmentState.Accepted ||
+                                                            item.State == AssignmentState.WaitingForAcceptance))
+            return TResult.Failure(string.Format(MessageKey.InvalidAssignmentState), ErrorCodes.BAD_REQUEST);
 
         existingAsset.AssetName = request.Name;
         existingAsset.Specification = request.Specification;
@@ -161,10 +164,10 @@ public class AssetService(IAssetRepository assetRepository,
 
         return TResult.Success();
     }
-    
+
     public async Task<TResult> DeleteAsset(Guid id)
     {
-        var asset = await assetRepository.GetAssetByIdAsync(id);
+        var asset = await assetRepository.GetAssetByIdAsyncWithFullHistoriesAsync(id);
 
         if (asset == null)
         {
@@ -181,7 +184,7 @@ public class AssetService(IAssetRepository assetRepository,
             {
                 return TResult.Failure("Cannot delete an asset with historical assignments.", ErrorCodes.BAD_REQUEST);
             }
-        
+
             await assetRepository.DeleteAsync(asset);
             await assetRepository.SaveChangesAsync();
             return TResult.Success();

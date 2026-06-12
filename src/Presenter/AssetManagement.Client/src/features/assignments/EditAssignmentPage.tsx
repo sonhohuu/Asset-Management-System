@@ -25,7 +25,7 @@ import type { AssignmentQueryState } from "./types/assignment.types";
 import { parseAssignmentUtcDate } from "./utils/assignmentDate";
 
 type EditAssignmentFormErrors = Partial<Record<keyof EditAssignmentFormValues, string>>;
-const USER_MODAL_PAGE_SIZE = 5;
+const DEFAULT_USER_MODAL_PAGE_SIZE = 5;
 
 export function EditAssignmentPage() {
   const { id } = useParams<{ id: string }>();
@@ -54,6 +54,7 @@ export function EditAssignmentPage() {
   });
   const [errors, setErrors] = useState<EditAssignmentFormErrors>({});
   const [currentUserModalPage, setCurrentUserModalPage] = useState(1);
+  const [userModalPageSize, setUserModalPageSize] = useState(DEFAULT_USER_MODAL_PAGE_SIZE);
   const [isResolvingUserModalPage, setIsResolvingUserModalPage] = useState(false);
   const userModalRequestIdRef = useRef(0);
 
@@ -80,6 +81,34 @@ export function EditAssignmentPage() {
     }));
   }, [assignment]);
 
+  useEffect(() => {
+    if (!isSelectUserOpen || !selectedUser) return;
+
+    const selectedUserId = selectedUser.id;
+    const requestId = userModalRequestIdRef.current + 1;
+    userModalRequestIdRef.current = requestId;
+
+    async function resolveCurrentUserPage() {
+      try {
+        const pageLookup = await userApi.getUserPage(selectedUserId, {
+          sortBy: "fullName",
+          sortDir: "asc",
+          pageSize: userModalPageSize,
+        });
+
+        if (userModalRequestIdRef.current === requestId) {
+          setCurrentUserModalPage(pageLookup.page);
+        }
+      } catch {
+        if (userModalRequestIdRef.current === requestId) {
+          setCurrentUserModalPage(1);
+        }
+      }
+    }
+
+    void resolveCurrentUserPage();
+  }, [isSelectUserOpen, selectedUser, userModalPageSize]);
+
   async function handleUserModalOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
       userModalRequestIdRef.current += 1;
@@ -101,9 +130,9 @@ export function EditAssignmentPage() {
 
     try {
       const pageLookup = await userApi.getUserPage(selectedUser.id, {
-        sortBy: "staffCode",
-        sortDir: "desc",
-        pageSize: USER_MODAL_PAGE_SIZE,
+        sortBy: "fullName",
+        sortDir: "asc",
+        pageSize: userModalPageSize,
       });
 
       if (userModalRequestIdRef.current === requestId) {
@@ -246,7 +275,9 @@ export function EditAssignmentPage() {
           <SelectUserModal
             open={isSelectUserOpen}
             initialPage={currentUserModalPage}
+            initialPageSize={userModalPageSize}
             selectedUser={selectedUser}
+            onPageSizeChange={setUserModalPageSize}
             onSave={(user) => {
               setSelectedUser(user);
               handleChange("userId", user.id);
@@ -336,12 +367,13 @@ export function EditAssignmentPage() {
         </div>
 
         <div className="flex justify-end gap-3 pt-2">
-          <Button onClick={handleSubmit} disabled={isSaveDisabled}>
+          <Button data-testid="saveBtn" onClick={handleSubmit} disabled={isSaveDisabled}>
             {isSaving && <Spinner />}
             Save
           </Button>
           <Button
             variant="outline"
+            data-testid="cancelBtn"
             onClick={() => navigate("/assignments", { state: { returnState } })}
             disabled={isSaving}>
             Cancel

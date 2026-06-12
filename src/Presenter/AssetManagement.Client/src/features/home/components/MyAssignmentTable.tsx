@@ -26,7 +26,7 @@ export function MyAssignmentTable({
       sort={sort}
       onSort={onSort}
       onRowClick={onRowClick}
-      emptyMessage="no data found."
+      emptyMessage="No assignments found."
       className={className}
     />
   );

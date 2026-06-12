@@ -19,6 +19,9 @@ type AppDialogProps = {
   children: ReactNode;
   className?: string;
   overlayClassName?: string;
+  testId?: string;
+  titleTestId?: string;
+  closeButtonTestId?: string;
 };
 
 export function AppDialog({
@@ -30,6 +33,9 @@ export function AppDialog({
   children,
   className,
   overlayClassName = "bg-white/50",
+  testId,
+  titleTestId,
+  closeButtonTestId,
   ...props
 }: DialogPrimitive.Root.Props & AppDialogProps) {
   return (
@@ -48,6 +54,7 @@ export function AppDialog({
       <DialogOverlay className={overlayClassName} />
       <DialogContent
         showCloseButton={false}
+        data-testid={testId}
         className={cn(
           "gap-0 overflow-hidden rounded-2xl border border-zinc-500 p-0 shadow-none",
           className,
@@ -59,13 +66,14 @@ export function AppDialog({
             showCloseButton ? "justify-between" : "",
           )}
         >
-          <DialogTitle className="text-lg font-bold text-primary">
+          <DialogTitle className="text-lg font-bold text-primary" data-testid={titleTestId}>
             {title}
           </DialogTitle>
 
           {showCloseButton && (
             <DialogClose
               data-slot="dialog-close"
+              data-testid={closeButtonTestId}
               render={<Button size="icon" variant="ghost" />}
             >
               <XSquare className="size-6 stroke-3 text-primary" />
