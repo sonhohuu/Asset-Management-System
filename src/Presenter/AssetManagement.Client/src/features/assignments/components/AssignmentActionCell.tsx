@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 
 import type { AssignmentListItem } from "../types/assignment.types";
 import { DeleteAssignmentDialog } from "./DeleteAssignmentDialog";
+import { CreateReturningRequestDialog } from "@/features/home/components/CreateReturningRequestDialog";
 
 interface AssignmentActionCellProps {
   assignment: AssignmentListItem;
@@ -16,6 +17,8 @@ export function AssignmentActionCell({
   assignment,
 }: AssignmentActionCellProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [returnDialogOpen, setReturnDialogOpen] = useState(false);
+
   const isWaiting = assignment.state === "WaitingForAcceptance";
   const isAccepted = assignment.state === "Accepted";
 
@@ -59,11 +62,13 @@ export function AssignmentActionCell({
 
         <span className={!isAccepted ? "cursor-default" : undefined}>
           <Button
+            data-testid="returnBtn"
             variant="ghost"
             size="icon-xs"
             disabled={!isAccepted}
             onClick={(e) => {
               e.stopPropagation();
+              setReturnDialogOpen(true);
             }}
           >
             <RotateCcw className="size-4 text-blue-500" />
@@ -77,6 +82,15 @@ export function AssignmentActionCell({
         onOpenChange={setDeleteDialogOpen}
         onSuccess={() => {
           setDeleteDialogOpen(false);
+        }}
+      />
+
+      <CreateReturningRequestDialog
+        assignmentId={assignment.id}
+        open={returnDialogOpen}
+        onOpenChange={setReturnDialogOpen}
+        onSuccess={() => {
+          setReturnDialogOpen(false);
         }}
       />
     </>

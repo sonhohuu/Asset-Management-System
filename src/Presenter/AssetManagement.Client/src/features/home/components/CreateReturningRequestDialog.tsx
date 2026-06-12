@@ -27,6 +27,7 @@ export function CreateReturningRequestDialog({
     mutate(assignmentId, {
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["my-assignments"] });
+        queryClient.invalidateQueries({ queryKey: ["assignments"] });
         queryClient.invalidateQueries({ queryKey: ["returning-requests"] });
         toast.success("Returning request created.");
         onSuccess();
@@ -43,9 +44,12 @@ export function CreateReturningRequestDialog({
       onOpenChange={onOpenChange}
       title="Are you sure?"
       className="sm:max-w-md"
-      testId="createReturningRequestDlg">
+      testId="createReturningRequestDlg"
+    >
       <div className="grid gap-6">
-        <p className="text-zinc-600">Do you want to create a returning request for this asset?</p>
+        <p className="text-zinc-600">
+          Do you want to create a returning request for this asset?
+        </p>
 
         <div className="flex gap-2">
           <Button
@@ -54,7 +58,8 @@ export function CreateReturningRequestDialog({
             onClick={(event) => {
               event.stopPropagation();
               handleSubmit();
-            }}>
+            }}
+          >
             {isPending && <Spinner />}
             Yes
           </Button>
@@ -66,7 +71,8 @@ export function CreateReturningRequestDialog({
             onClick={(event) => {
               event.stopPropagation();
               onOpenChange(false);
-            }}>
+            }}
+          >
             No
           </Button>
         </div>
