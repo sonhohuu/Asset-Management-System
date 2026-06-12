@@ -10,6 +10,5 @@ public interface IReturningRequestService
         GetReturningRequestListRequest request);
     Task<TResult> CreateReturningRequest(Guid assignmentId);
     Task<TResult> CancelReturningRequest(Guid returningRequestId);
-
     Task<TResult> CompleteRequestAsync(Guid id);
 }
