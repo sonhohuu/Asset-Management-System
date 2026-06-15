@@ -93,7 +93,6 @@ export function CategorySelect({
         },
         onError: (err) => {
           toast.error(err.response?.data.message);
-          setNewCategory({ name: "", prefix: "" });
         },
       },
     );

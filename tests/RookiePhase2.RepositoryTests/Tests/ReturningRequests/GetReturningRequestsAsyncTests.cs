@@ -37,7 +37,7 @@ public class GetReturningRequestsAsyncTests : ReturningRequestRepositoryTestBase
     }
 
     [Fact]
-    public async Task FiltersByOneOrMultipleStates()
+    public async Task FiltersByOneOrMultipleVisibleStates()
     {
         await SeedAsync(
             MakeRequest("LA000001", "Waiting", "staff1",
@@ -55,21 +55,23 @@ public class GetReturningRequestsAsyncTests : ReturningRequestRepositoryTestBase
             ReturningRequestState.Completed,
             ReturningRequestState.Cancelled,
         ]);
+        var cancelled = await GetAsync(
+            states: [ReturningRequestState.Cancelled]);
 
         waiting.Items.Should().ContainSingle();
         waiting.Items.Single().State.Should().Be(
             ReturningRequestState.WaitingForReturning);
-        completedAndCancelled.Total.Should().Be(2);
+        completedAndCancelled.Total.Should().Be(1);
         completedAndCancelled.Items.Select(item => item.State)
             .Should().BeEquivalentTo(
             [
                 ReturningRequestState.Completed,
-                ReturningRequestState.Cancelled,
             ]);
+        cancelled.Items.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task EmptyStatesDoesNotApplyStateFilter()
+    public async Task EmptyStatesDoesNotApplyAdditionalStateFilter()
     {
         await SeedAsync(
             MakeRequest("LA000001", "Waiting", "staff1",
@@ -81,7 +83,12 @@ public class GetReturningRequestsAsyncTests : ReturningRequestRepositoryTestBase
 
         var result = await GetAsync(states: []);
 
-        result.Total.Should().Be(3);
+        result.Total.Should().Be(2);
+        result.Items.Select(item => item.State).Should().BeEquivalentTo(
+        [
+            ReturningRequestState.WaitingForReturning,
+            ReturningRequestState.Completed,
+        ]);
     }
 
     [Fact]
@@ -121,8 +128,8 @@ public class GetReturningRequestsAsyncTests : ReturningRequestRepositoryTestBase
     [InlineData("acceptedBy", true, "LA000002")]
     [InlineData("returnedDate", false, "LA000001")]
     [InlineData("returnedDate", true, "LA000002")]
-    [InlineData("state", false, "LA000001")]
-    [InlineData("state", true, "LA000002")]
+    [InlineData("state", false, "LA000002")]
+    [InlineData("state", true, "LA000001")]
     public async Task SortsEverySupportedColumn(
         string sortBy,
         bool sortDesc,

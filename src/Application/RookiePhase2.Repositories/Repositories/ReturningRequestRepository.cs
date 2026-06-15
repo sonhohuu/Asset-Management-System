@@ -19,7 +19,10 @@ public class ReturningRequestRepository(AppDbContext context)
                 .ThenInclude(assignment => assignment.Asset)
             .Include(item => item.RequestedByUser)
             .Include(item => item.AcceptedByUser)
-            .Where(item => item.Assignment.Asset.Location == location);
+            .Where(item =>
+                item.Assignment.Asset.Location == location &&
+                (item.State == ReturningRequestState.WaitingForReturning ||
+                item.State == ReturningRequestState.Completed));
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -85,10 +88,14 @@ public class ReturningRequestRepository(AppDbContext context)
                 .OrderBy(item => item.Assignment.ReturnedDate)
                 .ThenByDescending(item => item.CreatedAtUtc),
             ("state", true) => query
-                .OrderByDescending(item => item.State)
+                .OrderByDescending(item =>
+                    item.State == ReturningRequestState.Cancelled ? 0 :
+                    item.State == ReturningRequestState.Completed ? 1 : 2)
                 .ThenByDescending(item => item.CreatedAtUtc),
             ("state", false) => query
-                .OrderBy(item => item.State)
+                .OrderBy(item =>
+                    item.State == ReturningRequestState.Cancelled ? 0 :
+                    item.State == ReturningRequestState.Completed ? 1 : 2)
                 .ThenByDescending(item => item.CreatedAtUtc),
             _ => query.OrderByDescending(item => item.CreatedAtUtc),
         };

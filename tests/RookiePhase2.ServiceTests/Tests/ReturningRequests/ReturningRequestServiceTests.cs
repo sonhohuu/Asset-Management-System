@@ -8,6 +8,7 @@ public class ReturningRequestServiceTests
     private readonly Mock<IReturningRequestRepository> _repository = new();
     private readonly Mock<ICurrentUserService> _currentUser = new();
     private readonly Mock<IAssignmentRepository> _assignmentRepository = new();
+    private readonly ReturningRequestService _service;
 
     [Fact]
     public async Task ResolvesLocationTrimsSearchAndParsesSortDirection()
@@ -261,5 +262,103 @@ public class ReturningRequestServiceTests
                 ? ReturningRequestState.WaitingForReturning
                 : ReturningRequestState.Completed,
         };
+    }
+    [Fact]
+    public async Task CompleteRequestAsync_WhenRequestNotFound_ReturnsNotFound()
+    {
+        // Arrange
+        var requestId = Guid.NewGuid();
+
+        _repository
+            .Setup(item => item.GetReturningRequestByIdAsync(requestId))
+            .ReturnsAsync((ReturningRequest?)null);
+
+        // Act
+        var result = await BuildSut().CompleteRequestAsync(requestId);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.NOT_FOUND);
+
+        _repository.Verify(
+            item => item.SaveChangesAsync(),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task CompleteRequestAsync_WhenRequestStateIsInvalid_ReturnsBadRequest()
+    {
+        // Arrange
+        var requestId = Guid.NewGuid();
+
+        _repository
+            .Setup(item => item.GetReturningRequestByIdAsync(requestId))
+            .ReturnsAsync(new ReturningRequest
+            {
+                Id = requestId,
+                State = ReturningRequestState.Completed,
+                Assignment = new Assignment
+                {
+                    Asset = new Asset()
+                }
+            });
+
+        // Act
+        var result = await BuildSut().CompleteRequestAsync(requestId);
+
+        // Assert
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.BAD_REQUEST);
+
+        _repository.Verify(
+            item => item.SaveChangesAsync(),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task CompleteRequestAsync_WhenRequestIsValid_UpdatesRequestSuccessfully()
+    {
+        // Arrange
+        var requestId = Guid.NewGuid();
+        var currentUserId = Guid.NewGuid();
+
+        _currentUser
+            .Setup(item => item.UserId)
+            .Returns(currentUserId);
+
+        var request = new ReturningRequest
+        {
+            Id = requestId,
+            State = ReturningRequestState.WaitingForReturning,
+            Assignment = new Assignment
+            {
+                State = AssignmentState.Accepted,
+                Asset = new Asset
+                {
+                    State = AssetState.Assigned
+                }
+            }
+        };
+
+        _repository
+            .Setup(item => item.GetReturningRequestByIdAsync(requestId))
+            .ReturnsAsync(request);
+
+        // Act
+        var result = await BuildSut().CompleteRequestAsync(requestId);
+
+        // Assert
+        result.IsSuccess.Should().BeTrue();
+
+        request.State.Should().Be(ReturningRequestState.Completed);
+        request.AcceptedByUserId.Should().Be(currentUserId);
+
+        request.Assignment.State.Should().Be(AssignmentState.Returned);
+        request.Assignment.Asset.State.Should().Be(AssetState.Available);
+        request.Assignment.ReturnedDate.Should().NotBeNull();
+
+        _repository.Verify(
+            item => item.SaveChangesAsync(),
+            Times.Once);
     }
 }

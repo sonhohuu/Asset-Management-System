@@ -49,6 +49,7 @@ public class ReturningRequestsController(
     }
 
     [HttpPut("complete/{id}")]
+    [Authorize(Policy = AppPolicy.AdminOnly)]
     public async Task<IActionResult> CompleteRequest(Guid id)
     {
         var result = await returningRequestService.CompleteRequestAsync(id);

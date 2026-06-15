@@ -47,11 +47,14 @@ export function AssignmentFilters({
           selectedValues={selectedStates}
           onChange={onStatesChange}
           width={52}
+          testId="stateDropdown"
         />
         <DateFilter
           placeholder="Assigned Date"
           value={assignedDate}
           onChange={onAssignedDateChange}
+          data-testid="assignedDateTxb"
+          triggerTestId="assignedDatebtn"
         />
       </div>
 
@@ -65,19 +68,21 @@ export function AssignmentFilters({
         >
           <ButtonGroup className="w-full sm:w-auto">
             <Input
+              data-testid="searchTextbox"
               placeholder="Search..."
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               maxLength={50}
               className="h-9 w-full border-border bg-background px-3 shadow-none focus-visible:ring-0 sm:w-auto"
             />
-            <Button type="submit" variant="outline" aria-label="Search">
+            <Button data-testid="searchIcon" type="submit" variant="outline" aria-label="Search">
               <Search />
             </Button>
           </ButtonGroup>
         </form>
 
         <Button
+          data-testid="createBtn"
           type="button"
           className="w-full sm:w-auto"
           onClick={() => navigate("/assignments/create")}

@@ -118,6 +118,8 @@ export function SelectUserModal({
 
   return (
     <SelectionPopover
+      saveId="selectUserSaveBtn"
+      cancelId="cancelBtn"
       //title="Select User"
       onSave={handleSave}
       onCancel={onCancel}
@@ -144,6 +146,8 @@ export function SelectUserModal({
       }>
       <div className="space-y-4">
         <SelectEntityFilters
+          searchId="selectUserSearchTxb"
+          searchButtonId="selectUserSearchBtn"
           title="Select User"
           search={searchInput}
           onSearchChange={setSearchInput}
