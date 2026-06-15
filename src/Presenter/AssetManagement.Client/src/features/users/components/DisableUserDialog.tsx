@@ -34,9 +34,15 @@ export function DisableUserDialog({
       },
       onError: (error: any) => {
         const errorCode = error?.response?.data?.errorCode;
+        const message = error?.response?.data?.message;
+
         if (errorCode === "BAD_REQUEST") {
           onOpenChange(false);
-          setCannotDisableOpen(true);
+          if (message?.includes("yourself")) {
+            toast.error("You cannot disable your own account.");
+          } else {
+            setCannotDisableOpen(true);
+          }
         } else {
           toast.error("Failed to disable user");
         }
