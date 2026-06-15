@@ -86,7 +86,7 @@ export function AppPagination({
             value={pageSize}
             onValueChange={(value) => onPageSizeChange?.(Number(value))}
           >
-            <SelectTrigger className="h-9 w-20 border-zinc-300 shadow-none">
+            <SelectTrigger data-testid="pageSizeBtn" className="h-9 w-20 border-zinc-300 shadow-none">
               <SelectValue />
             </SelectTrigger>
 
