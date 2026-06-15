@@ -5,6 +5,8 @@ import { PopoverContent } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 
 type SelectionPopoverProps = {
+  saveId: string;
+  cancelId: string;
   children: ReactNode;
   footerContent?: ReactNode;
   onSave: () => void;
@@ -15,6 +17,8 @@ type SelectionPopoverProps = {
 };
 
 export function SelectionPopover({
+  saveId, 
+  cancelId,
   children,
   footerContent,
   onSave,
@@ -38,11 +42,11 @@ export function SelectionPopover({
         <div className="min-w-0 flex-1">{footerContent}</div>
       </div>
       <div className="flex justify-end shrink-0 gap-3 my-4 px-6">
-        <Button type="button" onClick={onSave} disabled={saveDisabled}>
+        <Button data-testid={saveId} type="button" onClick={onSave} disabled={saveDisabled}>
           Save
         </Button>
 
-        <Button type="button" variant="outline" onClick={onCancel}>
+        <Button data-testid={cancelId} type="button" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
       </div>

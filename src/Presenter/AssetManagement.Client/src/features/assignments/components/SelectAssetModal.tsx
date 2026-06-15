@@ -105,6 +105,8 @@ export function SelectAssetModal({
 
   return (
     <SelectionPopover
+      saveId="selectAssetSaveBtn"
+      cancelId="cancelBtn"
       onSave={handleSave}
       onCancel={onCancel}
       saveDisabled={isPending || isError || !draftSelectedAsset}
@@ -130,6 +132,8 @@ export function SelectAssetModal({
     >
       <div className="space-y-4">
         <SelectEntityFilters
+          searchId="selectUserSearchTxb"
+          searchButtonId="selectAssetSearchBtn"
           title="Select Asset"
           search={searchInput}
           onSearchChange={setSearchInput}
