@@ -83,7 +83,7 @@ public class ReturningRequestService(
         {
             return TResult.Failure("Assignment not found.", ErrorCodes.NOT_FOUND);
         }
-        if (assignment.AssignedToUserId != currentUserService.UserId.Value)
+        if (assignment.AssignedToUserId != currentUserService.UserId.Value && currentUserService.Role != Role.Admin.ToString())
         {
             return TResult.Failure("Assignment not found.", ErrorCodes.NOT_FOUND);
         }
