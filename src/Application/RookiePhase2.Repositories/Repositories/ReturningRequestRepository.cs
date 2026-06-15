@@ -19,7 +19,10 @@ public class ReturningRequestRepository(AppDbContext context)
                 .ThenInclude(assignment => assignment.Asset)
             .Include(item => item.RequestedByUser)
             .Include(item => item.AcceptedByUser)
-            .Where(item => item.Assignment.Asset.Location == location);
+            .Where(item =>
+                item.Assignment.Asset.Location == location &&
+                (item.State == ReturningRequestState.WaitingForReturning ||
+                item.State == ReturningRequestState.Completed));
 
         if (!string.IsNullOrWhiteSpace(search))
         {

@@ -8,16 +8,13 @@ import type { SortState } from "@/shared/components/DataTable";
 
 import { ReturningRequestFilters } from "./components/ReturningRequestFilters";
 import { ReturningRequestTable } from "./components/ReturningRequestTable";
-import {
-  DEFAULT_RETURNING_REQUEST_STATES,
-  RETURNING_REQUEST_STATE_LABEL_TO_API,
-} from "./constants/returningRequestStateLabels";
+import { RETURNING_REQUEST_STATE_LABEL_TO_API } from "./constants/returningRequestStateLabels";
 import { useReturningRequests } from "./hooks/useReturningRequests";
 import type { ReturningRequestQueryState } from "./types/returningRequest.types";
 
 const DEFAULT_QUERY_STATE: ReturningRequestQueryState = {
   search: "",
-  states: DEFAULT_RETURNING_REQUEST_STATES,
+  states: [],
   returnedDate: undefined,
   sortBy: "createdDate",
   sortDir: "desc",
@@ -64,9 +61,7 @@ export function RequestForReturningPage() {
 
   return (
     <AppPage title="Request for Returning" className="px-10 py-12">
-      <h1 className="mb-4 text-xl font-semibold text-primary">
-        Request List
-      </h1>
+      <h1 className="mb-4 text-xl font-semibold text-primary">Request List</h1>
 
       <ReturningRequestFilters
         search={searchInput}
@@ -96,9 +91,7 @@ export function RequestForReturningPage() {
       {result.isPending && (
         <div className="flex items-center justify-center py-20">
           <Spinner className="mr-2" />
-          <p className="text-muted-foreground">
-            Loading returning requests...
-          </p>
+          <p className="text-muted-foreground">Loading returning requests...</p>
         </div>
       )}
 
