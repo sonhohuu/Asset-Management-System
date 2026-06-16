@@ -18,7 +18,6 @@ export function createReturningRequestTableColumns(
     {
       key: "no",
       header: "No.",
-      sortable: true,
       testId: "sortNo",
       render: (_row, index) => (page - 1) * pageSize + index + 1,
     },
@@ -66,7 +65,11 @@ export function createReturningRequestTableColumns(
       header: "State",
       sortable: true,
       testId: "sortState",
-      render: (row) => <span data-testid="stateLbl">{formatReturningRequestState(row.state)}</span>,
+      render: (row) => (
+        <span data-testid="stateLbl">
+          {formatReturningRequestState(row.state)}
+        </span>
+      ),
     },
     {
       key: "actions",
