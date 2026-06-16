@@ -132,7 +132,7 @@ export function SelectAssetModal({
     >
       <div className="space-y-4">
         <SelectEntityFilters
-          searchId="selectUserSearchTxb"
+          searchId="selectAssetSearchTxb"
           searchButtonId="selectAssetSearchBtn"
           title="Select Asset"
           search={searchInput}
