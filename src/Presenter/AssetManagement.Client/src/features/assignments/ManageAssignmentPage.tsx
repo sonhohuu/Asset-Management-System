@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { format } from "date-fns";
 
 import { AppPage } from "@/shared/components/AppPage";
 import { AppPagination } from "@/shared/components/AppPagination";
@@ -54,7 +53,7 @@ export function ManageAssignmentPage() {
     search: queryState.search || undefined,
     states: apiStates.length > 0 ? apiStates : undefined,
     assignedDate: queryState.assignedDate
-      ? format(queryState.assignedDate, "yyyy-MM-dd")
+      ? queryState.assignedDate.toISOString()
       : undefined,
     sortBy: queryState.sortBy,
     sortDir: queryState.sortDir,
