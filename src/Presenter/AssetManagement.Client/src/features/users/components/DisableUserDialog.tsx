@@ -15,6 +15,11 @@ type DisableUserDialogProps = {
   onSuccess: () => void;
 };
 
+export const ERROR_MESSAGES = {
+  CANNOT_DISABLE_SELF: "User can't disable yourself",
+  HAS_ACTIVE_ASSIGNMENTS: "Cannot disable user with valid assignments",
+} as const;
+
 export function DisableUserDialog({
   userId,
   open,
@@ -23,7 +28,7 @@ export function DisableUserDialog({
 }: DisableUserDialogProps) {
   const { mutate, isPending } = useDeleteUser();
   const queryClient = useQueryClient();
-  const [cannotDisableOpen, setCannotDisableOpen] = useState(false);
+  const [cannotDisableDialogOpen, setCannotDisableDialogOpen] = useState(false);
 
   function handleDisable() {
     mutate(userId, {
@@ -36,12 +41,13 @@ export function DisableUserDialog({
         const errorCode = error?.response?.data?.errorCode;
         const message = error?.response?.data?.message;
 
+        onOpenChange(false);
+
         if (errorCode === "BAD_REQUEST") {
-          onOpenChange(false);
-          if (message?.includes("yourself")) {
-            toast.error("You cannot disable your own account.");
-          } else {
-            setCannotDisableOpen(true);
+          if (message === ERROR_MESSAGES.CANNOT_DISABLE_SELF) {
+            toast.error(message);
+          } else if (message === ERROR_MESSAGES.HAS_ACTIVE_ASSIGNMENTS) {
+            setCannotDisableDialogOpen(true);
           }
         } else {
           toast.error("Failed to disable user");
@@ -88,8 +94,8 @@ export function DisableUserDialog({
       </AppDialog>
 
       <AppDialog
-        open={cannotDisableOpen}
-        onOpenChange={setCannotDisableOpen}
+        open={cannotDisableDialogOpen}
+        onOpenChange={setCannotDisableDialogOpen}
         title="Can not disable user"
         showCloseButton
         className="sm:max-w-md"

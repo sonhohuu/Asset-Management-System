@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type SelectEntityFiltersProps = {
+  searchId: string;
+  searchButtonId: string;
   title: string;
   search: string;
   onSearchChange: (value: string) => void;
@@ -15,6 +17,8 @@ type SelectEntityFiltersProps = {
 };
 
 export function SelectEntityFilters({
+  searchId,
+  searchButtonId,
   title,
   search,
   onSearchChange,
@@ -36,6 +40,7 @@ export function SelectEntityFilters({
 
           <ButtonGroup>
             <Input
+              data-testid={searchId}
               placeholder={placeholder}
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
@@ -43,7 +48,9 @@ export function SelectEntityFilters({
               className="h-9 border-border bg-background px-3 shadow-none focus-visible:ring-0"
             />
 
-            <Button type="submit" variant="outline" aria-label="Search">
+            <Button
+              data-testid={searchButtonId}
+              type="submit" variant="outline" aria-label="Search">
               <Search />
             </Button>
           </ButtonGroup>

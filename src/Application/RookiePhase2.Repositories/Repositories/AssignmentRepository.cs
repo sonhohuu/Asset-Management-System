@@ -38,8 +38,9 @@ public class AssignmentRepository(AppDbContext context) : Repository<Assignment>
 
         if (assignedDate.HasValue)
         {
-            var date = assignedDate.Value.Date;
-            query = query.Where(a => a.AssignedDate.Date == date);
+            var utcStart = assignedDate.Value.ToUniversalTime();
+            var utcEnd = utcStart.AddHours(24);
+            query = query.Where(a => a.AssignedDate >= utcStart && a.AssignedDate < utcEnd);
         }
 
         query = (sortBy, sortDesc) switch

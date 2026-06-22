@@ -33,6 +33,7 @@ export function AssignmentActionCell({
       >
         <span className={!isWaiting ? "cursor-default" : undefined}>
           <Button
+            data-testid="editBtn"
             variant="ghost"
             size="icon-xs"
             disabled={!isWaiting}
